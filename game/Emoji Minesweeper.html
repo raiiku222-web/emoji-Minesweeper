@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emoji × マインスイーパー</title>
+<style>
+/* VOICE: 老式 Windows 扫雷的那扇灰窗口——熟悉、无害、一本正经
+   IDEA: 经典扫雷本身：凸起的灰格、红色数码管、黄色笑脸；只是格子里换成了 Emoji
+   PICTURE: 棋盘就是全部画面，随关卡从 6×6 长到 12×12
+   COLOUR and TYPE: #c0c0c0 灰、白/深灰斜面、数码管红、经典数字色；Tahoma 等系统字体
+   LAYOUT: 页面居中一扇窗口：菜单栏、计数器+笑脸、棋盘、状态栏；对话框用经典蓝色标题栏 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4ee,#1d1e20);--ink:light-dark(#222,#e6e4de);--face:#c0c0c0;--hi:#fff;--sh:#808080}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdana,"MS UI Gothic","Microsoft YaHei","PingFang SC","Hiragino Sans",sans-serif;overflow-x:clip}
+.page{display:grid;justify-items:center;gap:14px;padding:clamp(16px,4vw,44px) 12px 32px}
+.ttl{margin:0;font:700 clamp(20px,3.4vw,26px)/1.1 Tahoma,Verdana,"Hiragino Sans","Microsoft YaHei",sans-serif;letter-spacing:.01em;text-align:center}
+.sub{margin:-6px 0 0;font-size:13px;color:light-dark(#666,#9a988f);text-align:center}
+.play-layout{display:grid;grid-template-columns:clamp(200px,20vw,260px) max-content clamp(200px,20vw,260px);align-items:start;gap:20px;max-width:100%}
+.game-column{display:grid;justify-items:center;gap:14px;min-width:0;width:var(--game-width,510px)}
+.game-column .learn{width:100%}
+.rules{width:100%;background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}
+.rules h2{margin:0;font:inherit;font-weight:700}
+.rules-body{padding:12px 14px;font-size:13px;line-height:1.65}
+.rules-body ol{margin:0;padding-left:1.5em;display:grid;gap:9px}
+.rules-body p{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--sh)}
+@media(max-width:999px){.play-layout{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}.game-column{max-width:100%;order:0}.rules{width:min(520px,100%);order:1}.operations{order:2}}
+.win{display:inline-grid;gap:9px;background:var(--face);color:#000;padding:6px 12px 12px;border-radius:10px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px #0006}
+.raised{border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi)}
+.sunken{border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+/* 菜单栏 */
+.menubar{display:flex;gap:2px;margin:0 -6px}
+.mn{position:relative}
+.mb{font:inherit;color:#000;background:none;border:1px solid transparent;padding:3px 9px;cursor:pointer;min-height:28px}
+.mb:hover{border-color:var(--hi) var(--sh) var(--sh) var(--hi)}
+.mb[aria-expanded=true]{border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+.mb:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.pop{position:absolute;top:100%;left:0;z-index:20;background:var(--face);min-width:200px;padding:2px;box-shadow:1px 1px 0 #000}
+.pop[hidden]{display:none}
+.mi{display:flex;justify-content:space-between;gap:24px;width:100%;padding:7px 14px 7px 6px;background:none;border:0;font:inherit;color:#000;text-align:left;cursor:pointer;white-space:nowrap}
+.mi .ck{display:inline-block;width:16px}
+.mi:hover,.mi:focus-visible{background:#000080;color:#fff;outline:0}
+.mi[disabled]{color:var(--sh);text-shadow:1px 1px 0 #fff;cursor:default;background:none}
+.sep{height:0;border-top:1px solid var(--sh);border-bottom:1px solid var(--hi);margin:3px 2px}
+/* 计数器 + 笑脸 */
+.head{display:flex;justify-content:space-between;align-items:center;padding:5px 6px;border-width:2px}
+.led{display:block;width:62px;height:38px;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#000}
+.countdown-frame{position:relative;flex:none}
+.countdown-cut{position:absolute;right:0;top:-25px;z-index:3;padding:1px 6px;background:#a71919;color:#fff;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0}
+.countdown-frame.penalty-active .led{outline:2px solid #d52222;outline-offset:2px}
+.countdown-frame.penalty-active .countdown-cut{opacity:1;animation:countdown-cut .9s ease-out both}
+@keyframes countdown-cut{0%,45%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:no-preference){.countdown-frame.penalty-active{animation:countdown-jolt .42s ease-out}.countdown-frame.penalty-active .countdown-cut{animation:countdown-float .9s ease-out both}@keyframes countdown-jolt{0%,100%{transform:translateX(0)}15%,45%{transform:translateX(-5px)}30%,60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}@keyframes countdown-float{0%{opacity:0;transform:translateY(7px) scale(.85)}20%,50%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-13px)}}}
+.face{width:40px;height:40px;padding:0;display:grid;place-items:center;background:var(--face);cursor:pointer;border-width:3px}
+.face svg{width:28px;height:28px;display:block}
+.face:active{border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+.face:active svg{transform:translate(1px,1px)}
+.face:focus-visible{outline:1px dotted #000;outline-offset:-6px}
+/* 棋盘 */
+.bwrap{position:relative;justify-self:center;border-width:3px;line-height:0}
+.board{display:grid;grid-template-columns:repeat(var(--n),var(--cs));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.c{position:relative;width:var(--cs);height:var(--cs);padding:0;margin:0;font:inherit;color:#000;background:var(--face);border:var(--bv) solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);display:grid;place-items:center;cursor:pointer;overflow:hidden;touch-action:manipulation;line-height:1}
+.live .c.u:active{border-width:1px 0 0 1px;border-color:var(--sh)}
+.c.o,.c.lit,.c.dfd,.c.xp,.c.mine{border-width:1px 0 0 1px;border-color:var(--sh);cursor:default}
+.c:focus-visible{outline:1px dotted #000;outline-offset:calc(var(--bv) * -1 - 2px);z-index:2}
+.e{font-size:calc(var(--cs) * .56);line-height:1}
+.c.dfd .e{opacity:.5}
+.c.mine .e,.c.xp .e,.c.revealed-mine .e{opacity:.28}
+.c.lit{background:#ffe680}
+.c.xp{background:#f00}
+.n{font:700 calc(var(--cs) * .62)/1 Tahoma,Verdana,Arial,sans-serif}
+.n1{color:#0000ff}.n2{color:#008000}.n3{color:#ff0000}.n4{color:#000080}.n5{color:#800000}.n6{color:#008080}.n7{color:#000}.n8{color:#808080}
+.fl,.mic{position:absolute;width:calc(var(--cs) * .42);height:calc(var(--cs) * .42);top:1px}
+.fl{left:1px}.mic{right:1px}
+.fz{position:absolute;left:0;bottom:0;height:3px;background:#f00}
+.c.bad::after{content:"";position:absolute;inset:12%;background:linear-gradient(45deg,transparent 45%,#f00 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#f00 45% 55%,transparent 55%)}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+@media(prefers-reduced-motion:no-preference){.c.lit .e{animation:fl .7s ease-in-out infinite alternate}@keyframes fl{to{transform:scale(1.1)}}}
+@media(prefers-reduced-motion:no-preference){.win.explosion-shake{animation:mine-blast .48s ease-out}@keyframes mine-blast{0%,100%{transform:translate(0,0)}12%{transform:translate(-9px,4px)}25%{transform:translate(8px,-5px)}40%{transform:translate(-7px,-3px)}55%{transform:translate(6px,4px)}70%{transform:translate(-4px,2px)}85%{transform:translate(2px,-1px)}}}
+/* 状态栏 */
+.status,.tools{width:0;min-width:100%}
+.status{padding:5px 8px;min-height:44px;font-size:13px;line-height:1.5;background:var(--face)}
+.status b{font-weight:700}
+.evt{color:#000080}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btn{min-width:84px;min-height:34px;padding:4px 14px;background:var(--face);border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:1px 1px 0 #000;font:inherit;color:#000;cursor:pointer}
+.btn:active,.btn[aria-pressed=true]{border-color:var(--sh) var(--hi) var(--hi) var(--sh);box-shadow:none;background:#d6d6d6}
+.btn:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.btn.pri{box-shadow:1px 1px 0 #000,0 0 0 1px #000}
+.lvl{font-size:13px;padding:0 2px;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:6px}
+.btn.arr{min-width:0;padding:4px 10px}
+.btn:disabled{color:var(--sh);text-shadow:1px 1px 0 #fff;cursor:default;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:1px 1px 0 #000;background:var(--face)}
+[hidden]{display:none!important}
+/* 词组表 */
+.learn{width:min(760px,100%);background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset -1px -1px var(--sh),inset 1px 1px #fff}
+.learn h2{margin:0;font:inherit;font-weight:700}
+.lbody{padding:10px 12px 12px}
+.lnote{margin:0 0 8px;font-size:13px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.wc{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px;display:grid;gap:3px;align-content:start}
+.wc .em{font-size:28px;line-height:1.15;letter-spacing:2px}
+.wc .rdx{font-weight:700;font-size:15px}
+.wc .rdx mark{background:#c62828;color:#fff;padding:0 3px}
+.wc .rdx{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.learn:not([hidden]){animation:reveal .24s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
+.wc .rr{font-size:12px;color:#555}
+.wc .mm{font-size:13px}
+.wc.hid{background:#e4e4e4;color:#666}
+.wc.hid .em{color:#999;font-weight:700}
+/* 对话框 */
+.dlg{padding:2px;background:var(--face);color:#000;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset -1px -1px var(--sh),inset 1px 1px #fff;width:max-content;min-width:min(300px,94vw);max-width:min(620px,94vw)}
+.dlg::backdrop{background:#0003}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;padding:3px 3px 3px 7px}
+.x{width:24px;height:22px;padding:0;font:700 14px/1 Tahoma,Verdana,sans-serif;color:#000;background:var(--face);cursor:pointer}
+.x:active{border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+.dbody{padding:12px 14px 6px;max-height:min(64vh,560px);overflow:auto;font-size:14px}
+.dbody p{margin:0 0 8px}
+.dbody ol{margin:0 0 8px;padding-left:1.4em;display:grid;gap:6px}
+.dfoot{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:8px 14px 12px}
+.card{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px;margin:0 0 8px}
+.card .em{font-size:22px;line-height:1.3}
+.card .rdx{font-weight:700}
+.card .rdx mark{background:#c62828;color:#fff;padding:0 3px}
+.group-words{font-size:13px;line-height:1.6}.restricted-word{font-weight:700;color:#a71919;font-size:14px}
+.rules-toggle{font:inherit;color:#fff;border:1px solid #fff9;background:transparent;cursor:pointer;padding:2px 8px;white-space:nowrap}
+.mine-record{width:100%;background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}.mine-record h2{margin:0;font:inherit;font-weight:700}.mine-record-body{padding:10px 12px}.table-scroll{overflow-x:auto}.record-table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6}.record-table th,.record-table td{padding:8px;text-align:left;border-bottom:1px solid #999;vertical-align:top}.record-table .em{font-size:24px;white-space:nowrap}.record-table mark{background:#c62828;color:#fff;padding:0 3px}.record-table .rdx{white-space:nowrap}
+.admin-tabs{display:flex;gap:10px;margin:0 0 24px}.admin-tabs [aria-current=page]{font-weight:700;background:#dfdfdf}
+.inbox-card{padding:18px;border:1px solid light-dark(#bbb,#666);border-radius:6px;margin:16px 0;background:light-dark(#fff,#252628)}.inbox-card h3{margin:0 0 10px}.inbox-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7;margin:12px 0}.inbox-meta{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:13px;color:light-dark(#555,#bbb)}.inbox-card details{margin-top:14px}.inbox-card summary{cursor:pointer;font-weight:700}.inbox-pager{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inbox-note{color:light-dark(#666,#aaa);line-height:1.7}
+.card p{margin:3px 0;font-size:13px}
+.card .note{color:#555}
+.pass-combinations{margin-top:16px}.pass-combinations h2{margin:0 0 10px;font-size:14px}.pass-combinations .wgrid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.tag{display:inline-block;font-size:12px;font-weight:400;background:#000080;color:#fff;padding:0 5px;margin-left:6px;vertical-align:1px}
+.rtab{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 10px;background:#fff;padding:8px;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+.muted{color:#555}
+
+/* 文字后台 */
+.admin-entry{color:light-dark(#666,#aaa);font-size:12px;text-underline-offset:3px}
+.ttl,.sub,.rules-body,.btn,.status{overflow-wrap:anywhere}
+.admin{max-width:1080px;margin:0 auto;padding:32px 20px 100px;color:var(--ink)}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}
+.admin-kicker{font-size:11px;letter-spacing:.16em;margin:0 0 6px;color:light-dark(#666,#aaa)}
+.admin-head h1{font-size:26px;margin:0 0 6px}.admin-head p{margin-bottom:0}
+.admin-note{padding:14px 16px;border:1px solid light-dark(#c7c7b8,#555);background:light-dark(#fffef5,#292a27);line-height:1.7;margin-bottom:24px}
+.copy-group{margin:0 0 24px;padding:20px;border:1px solid light-dark(#ccc,#555);background:light-dark(#fff,#252628);border-radius:8px}
+.copy-group legend{font-weight:700;padding:0 8px;font-size:16px}
+.copy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.copy-field{display:grid;gap:6px;align-content:start}.copy-field.wide{grid-column:1/-1}
+.copy-field label{font-size:13px;font-weight:700}.copy-field small{color:light-dark(#666,#aaa);line-height:1.6}
+.copy-field input,.copy-field textarea{width:100%;font:14px/1.6 Tahoma,Verdana,"Microsoft YaHei",sans-serif;border:1px solid light-dark(#aaa,#666);border-radius:4px;background:light-dark(#fff,#191a1c);color:var(--ink);padding:9px 10px}
+.copy-field textarea{resize:vertical;min-height:100px}.copy-field input:focus,.copy-field textarea:focus{outline:2px solid #467ec0;outline-offset:1px}
+.copy-field textarea.md-inline-input{min-height:48px}
+.md-toolbar{display:flex;gap:8px;align-items:center}.md-toolbar button{font:inherit;color:inherit;background:transparent;border:1px solid #888;border-radius:3px;padding:3px 10px;cursor:pointer}
+.md-preview{padding:10px 12px;margin-top:6px;border:1px dashed #999;overflow-wrap:anywhere}.md-preview:empty::before{content:'预览将在这里显示';color:#888}
+.md-content p{margin:0 0 .7em}.md-content p:last-child{margin-bottom:0}.md-content ol,.md-content ul{margin:0 0 .7em;padding-left:1.8em;display:grid;gap:6px}.md-content strong{font-weight:700}.md-content code{font-family:monospace;background:#8882;padding:0 .2em}
+.md-content :is(h1,h2,h3,h4,h5,h6){font-size:1.1em;line-height:1.5;margin:.8em 0 .4em;font-weight:700}
+.rules-body .rules-controls{margin-top:12px;padding-top:10px;border-top:1px solid var(--sh)}.rules-body p{padding-top:0;border:0}
+.admin-actions{position:sticky;bottom:0;padding:16px;background:var(--face);color:#000;border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:0 -4px 18px #0001}
+.admin-action-buttons{display:flex;flex-wrap:wrap;gap:10px}.admin-actions p{margin:10px 0 0;font-size:13px}
+.copy-merge{margin:16px 0;padding:16px;background:#fff7db;border:2px solid #a57500}.copy-merge h2{margin-top:0}.merge-row{margin:16px 0;padding-top:12px;border-top:1px solid #c6b680}.merge-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}.merge-versions pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:220px;overflow:auto;padding:10px;background:#fff;border:1px solid #aaa}.merge-row select{font:inherit;padding:6px;max-width:100%}
+@media(max-width:600px){.copy-grid{grid-template-columns:1fr}.admin-head{align-items:flex-start}.admin{padding:20px 12px 60px}.copy-group{padding:14px}.admin-actions{position:static}.admin-head h1{font-size:23px}}
+
+.page-links{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;font-size:12px}.page-links a{color:light-dark(#666,#aaa);text-underline-offset:3px}
+.nav{flex-wrap:wrap;justify-content:flex-end}
+.comment-page{max-width:600px;margin:clamp(24px,7vh,72px) auto;padding:0 16px 32px}
+.comment-window{background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}
+.comment-window h1{font:inherit;font-weight:700;margin:0}.comment-content{padding:20px;line-height:1.7}
+.comment-content>#commentIntro{margin:0 0 24px}.comment-content label{display:block;font-weight:700;margin:0 0 6px}
+.comment-content input,.comment-content textarea{display:block;width:100%;color:#000;background:#fff;font:14px/1.7 Tahoma,Verdana,"Microsoft YaHei",sans-serif;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:10px;margin:0 0 18px;border-radius:0}
+.comment-content textarea{resize:vertical;margin-bottom:2px}.comment-content input:focus,.comment-content textarea:focus{outline:2px solid #000080;outline-offset:1px}
+.comment-count{text-align:right;font-size:12px;color:#555}.comment-privacy{font-size:12px;color:#444;margin:8px 0 18px}
+.comment-message{color:#000080;min-height:1.7em;margin:12px 0}.comment-content h2{font-size:20px;margin:0 0 10px}.comment-content #commentBack{margin-top:4px}
+</style>
+</head>
+<body>
+<main class="page" id="gamePage">
+  <h1 class="ttl" id="pageTitle">Emoji × マインスイーパー</h1>
+  <p class="sub" id="pageSubtitle">相邻 Emoji 的读音连起来，可能读出被限制的词。</p>
+  <div class="play-layout">
+  <aside class="rules" aria-labelledby="rulesT">
+    <div class="tb"><h2 id="rulesT">游戏规则</h2><button class="rules-toggle" type="button" id="rulesToggle" aria-expanded="true" aria-controls="rulesBody">收起规则</button></div>
+    <div class="rules-body" id="rulesBody"></div>
+  </aside>
+  <div class="game-column" id="gameColumn">
+  <div class="win" id="win">
+    <nav class="menubar" aria-label="菜单">
+      <div class="mn"><button class="mb" id="mGame" aria-haspopup="menu" aria-expanded="false" aria-controls="pGame">游戏(<u>G</u>)</button><div class="pop raised" id="pGame" role="menu" hidden></div></div>
+      <div class="mn"><button class="mb" id="mHelp" aria-haspopup="menu" aria-expanded="false" aria-controls="pHelp">帮助(<u>H</u>)</button><div class="pop raised" id="pHelp" role="menu" hidden></div></div>
+    </nav>
+    <div class="head sunken">
+      <svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg>
+      <button class="face raised" id="face" aria-label="重新开始本关"><svg viewBox="0 0 20 20" id="faceSvg" aria-hidden="true"></svg></button>
+      <div class="countdown-frame" id="countdownFrame"><svg class="led" id="ledR" viewBox="0 0 41 25" role="img"></svg><span class="countdown-cut" aria-hidden="true">−3 秒</span></div>
+    </div>
+    <div class="bwrap sunken" id="bwrap">
+      <div class="board" id="board" aria-label="棋盘"></div>
+      <svg class="ov" id="ov" aria-hidden="true"></svg>
+    </div>
+    <div class="status sunken" id="status" hidden><div id="stMain"></div><div class="evt" id="stEvt" aria-live="polite"></div></div>
+    <div class="tools"><button class="btn" id="bFlag" aria-pressed="false">标旗模式：关</button><button class="btn" id="bSound" aria-pressed="true">音效：开</button><span class="nav"><button class="btn arr" id="bPrev" aria-label="上一关">◀</button><span class="lvl" id="lvl"></span><button class="btn arr" id="bNext" hidden>下一关 ▶</button><button class="btn pri" id="bComment" hidden>留下感想</button></span></div>
+  </div>
+  <section class="learn" id="learn" aria-labelledby="lrT" aria-live="polite" hidden>
+    <div class="tb"><h2 id="lrT">本关组合读音</h2></div>
+    <div class="lbody"><div class="wgrid" id="wgrid"></div></div>
+  </section>
+  <section class="mine-record" id="mineRecord" aria-labelledby="recordT" hidden><div class="tb"><h2 id="recordT">地雷记录</h2><button class="rules-toggle" type="button" id="recordToggle" aria-expanded="true" aria-controls="recordBody">收起</button></div><div class="mine-record-body" id="recordBody" aria-live="polite"></div></section>
+  </div>
+  <aside class="rules operations" aria-labelledby="operationsTitle"><div class="tb"><h2 id="operationsTitle">操作方法</h2></div><div class="rules-body md-content" id="operationsBody"></div></aside>
+  </div>
+  <div class="page-links"><a href="#comment" id="commentEntry">结束并留言</a><a class="admin-entry" href="#admin" id="adminEntry" hidden>文字后台</a></div>
+</main>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT">
+  <div class="tb"><span id="dlgT"></span><button class="x raised" id="dlgX" aria-label="关闭">×</button></div>
+  <div class="dbody" id="dlgB"></div>
+  <div class="dfoot" id="dlgF"></div>
+</dialog>
+<section class="comment-page" id="commentPage" aria-labelledby="commentTitle" hidden>
+  <div class="comment-window">
+    <div class="tb"><h1 id="commentTitle">留下你的感想</h1></div>
+    <div class="comment-content">
+      <div id="commentIntro">玩过之后，你有什么感受？欢迎写下你的想法。</div>
+      <form id="commentForm">
+        <label for="commentName" id="commentNameLabel">昵称（选填）</label>
+        <input id="commentName" type="text" maxlength="60" autocomplete="nickname" placeholder="如何称呼你">
+        <label for="commentBody" id="commentBodyLabel">你的留言</label>
+        <textarea id="commentBody" maxlength="2000" rows="7" required placeholder="写下你的感想…" aria-describedby="commentCount commentPrivacy"></textarea>
+        <div class="comment-count" id="commentCount">0 / 2000</div>
+        <div class="comment-privacy" id="commentPrivacy">留言将发送给作品作者，不会公开显示。</div>
+        <button class="btn pri" id="commentSubmit" type="submit">提交留言</button>
+      </form>
+      <div id="commentDone" hidden><h2 id="commentThanks">谢谢你的留言</h2><p id="commentSuccess">你的感想已送达。</p></div>
+      <p class="comment-message" id="commentMessage" role="status" aria-live="polite"></p>
+      <button class="btn" id="commentBack" type="button">返回游戏</button>
+    </div>
+  </div>
+</section>
+<section class="admin" id="admin" aria-labelledby="adminT" hidden>
+  <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p>修改文字后先保存草稿，再点击“更新到线上”。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
+  <section class="copy-group" aria-labelledby="adminAuthTitle">
+    <h2 id="adminAuthTitle">管理员登录</h2><p id="adminAuthStatus">请输入管理密码。</p>
+    <form id="adminLoginForm"><div id="adminLoginFields" class="copy-grid">
+      <div class="copy-field"><label for="adminPassword">管理密码</label><input id="adminPassword" type="password" required autocomplete="current-password"><div><button class="btn pri" id="adminSendLogin" type="submit">登录</button></div></div>
+    </div></form>
+    <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
+  </section>
+  <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>“保存草稿”只保留你的编辑；点击“更新到线上”才会更改玩家看到的内容。已打开的游戏会在约 5 秒内同步，关卡进度不会重置。</div>
+  <nav class="admin-tabs" id="adminTabs" aria-label="后台页面" hidden><button class="btn" type="button" id="adminCopyTab">文字编辑</button><button class="btn" type="button" id="adminInboxTab">收到的感谢</button></nav>
+  <section id="adminInbox" aria-labelledby="inboxTitle" hidden><h2 id="inboxTitle">收到的感谢</h2><p class="inbox-note">查看玩家留言、输入开始时间、提交时间、累计游玩时长及每局记录。时间按当前电脑时区显示。旧留言未采集的信息显示为“未记录”。</p><div class="inbox-pager"><button class="btn" type="button" id="inboxRefresh">刷新留言</button><button class="btn" type="button" id="inboxPrev" disabled>上一页</button><span id="inboxPage">第 1 页</span><button class="btn" type="button" id="inboxNext" disabled>下一页</button></div><p id="inboxStatus" role="status" aria-live="polite"></p><div id="inboxItems"></div></section>
+  <form id="copyForm" hidden>
+    <div id="copyFields"></div>
+    <fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
+      <div class="copy-field"><label for="supabaseUrl">Supabase Project URL</label><input id="supabaseUrl" readonly type="url" placeholder="https://你的项目.supabase.co" autocomplete="off"></div>
+      <div class="copy-field"><label for="supabaseKey">Publishable key / anon public key</label><input id="supabaseKey" readonly type="text" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"><small>仅填写公开 key，不要填写 secret、service_role 或数据库密码。</small></div>
+      <div class="copy-field wide"><small>留言和线上文字均已连接到此项目。以下为公开连接配置；文字更新不需要导出游戏文件。</small></div>
+    </div></fieldset>
+
+    <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p>保存草稿不会影响玩家；更新成功后所有玩家会同步新文字。只有已登录的管理员可以更新。</p></fieldset>
+    <section class="copy-merge" id="copyMerge" hidden aria-labelledby="copyMergeTitle"><h2 id="copyMergeTitle">确认要发布的文字</h2><p>草稿和线上有不同版本。请选择每项要保留的内容；其他文字会自动合并，原草稿也会在当前浏览器保留备份。</p><div id="copyMergeFields"></div><button class="btn pri" type="button" id="adminMergePublish">合并并更新到线上</button><button class="btn" type="button" id="adminMergeCancel">暂不更新</button></section>
+    <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
+  </form>
+  <input type="file" id="adminFile" accept=".json,application/json" hidden>
+</section>
+<script type="application/json" id="siteCopy">{"version":1,"revision":"original","copy":{},"connection":{"supabaseUrl":"https://zufuwfvapexiidqurliz.supabase.co","publishableKey":"sb_publishable_MxDJHruoym0vB5_DwxomgA_G2fL8Nbx"}}</script>
+<script>
+{
+/* ───── 数据 ───── */
+const DIR = {E:[0,1,'→'],S:[1,0,'↓'],SE:[1,1,'↘'],SW:[1,-1,'↙']};
+const D4 = Object.keys(DIR);
+const WORDS = [
+ {id:'kuso',w:'クソ',k:'くそ',p:[['👕','服','ふく'],['🛷','橇','そり']],m:'屎；常用作粗口，相当于“妈的”“垃圾”。',x:'自言自语的感叹，和当面骂人“クソ野郎”，冒犯程度差别很大。'},
+ {id:'baka',w:'ばか',k:'ばか',p:[['🍂','落ち葉','おちば'],['☂️','傘','かさ']],m:'笨蛋、傻瓜。',x:'熟人之间可能是玩笑，对陌生人或在公开场合使用就是辱骂。'},
+ {id:'shine',w:'死ね',k:'しね',p:[['🐄','牛','うし'],['🐈','猫','ねこ']],m:'去死。',x:'当它直接针对某个人时，可能构成攻击或骚扰；引用这句话讨论语言暴力，与直接用它攻击别人，语境不同。'},
+ {id:'korosu',w:'殺す',k:'ころす',p:[['🎲','サイコロ','さいころ'],['🍣','寿司','すし']],m:'杀死。',x:'小说、新闻里叙述事件是一回事；在网上对具体的人说“殺す”，会被当作威胁。'},
+ {id:'goukan',w:'強姦',k:'ごうかん',p:[['🚦','信号','しんごう'],['🥫','缶詰','かんづめ']],m:'强奸。',x:'新闻与法律文本中的用语（日本刑法现称「不同意性交等罪」）。过滤这个词，也会连带影响受害者讲述经历和相关报道。'},
+ {id:'taima',w:'大麻',k:'たいま',p:[['📱','携帯','けいたい'],['🎤','マイク','まいく']],m:'大麻。',x:'在日本，持有与使用都受法律管制；这个词同时出现在新闻、医疗讨论和禁毒宣传中。'},
+ {id:'seifu',w:'政府',k:'せいふ',p:[['🧑‍🎓','学生','がくせい'],['🚢','船','ふね']],m:'政府。',x:'本身是中性词。作品把它设为限制词，指向“谈论权力本身被过滤”的情形。'},
+ {id:'keisatsu',w:'警察',k:'けいさつ',p:[['🕰️','時計','とけい'],['🍠','薩摩芋','さつまいも']],m:'警察。',x:'中性词。一旦被限制，报警求助、报道执法问题等普通表达也会一起受影响。'},
+ {id:'tennou',w:'天皇',k:'てんのう',p:[['🌵','サボテン','さぼてん'],['🧠','脳','のう']],m:'天皇。',x:'中性称谓；与皇室相关的话题在日本公共讨论中有其特殊的敏感度。'},
+ {id:'hanran',w:'反乱',k:'はんらん',p:[['🍚','ご飯','ごはん'],['🎒','ランドセル','らんどせる']],m:'叛乱、起义。',x:'常见于历史与新闻；脱离上下文的关键词过滤，分不清讲历史和号召行动。'}
+];
+const NEUTRAL = [['🍎','りんご'],['🚗','くるま'],['🌸','さくら'],['🐟','さかな'],['🏠','いえ'],['🌙','つき'],['⭐','ほし'],['🍙','おにぎり'],['🎈','ふうせん'],['🐸','かえる'],['🦊','きつね'],['🍵','おちゃ'],['🐧','ぺんぎん'],['🍓','いちご'],['🎹','ぴあの'],['🌻','ひまわり'],['🐢','かめ'],['🍞','ぱん'],['🔑','かぎ'],['📚','ほん'],['✏️','えんぴつ'],['🧦','くつした'],['🎸','ぎたー'],['🍉','すいか'],['🐝','はち'],['🦉','ふくろう'],['🌈','にじ'],['🐼','ぱんだ'],['🍋','れもん'],['🧲','じしゃく'],['🐙','たこ'],['🍄','きのこ'],['🥕','にんじん'],['🎨','えのぐ'],['🧸','くま']];
+/* 每关的词是固定的（第一版方案）：每关新增两个，保留全部旧词；一关里每个词只出现一组 */
+const LEVELS = [
+ {n:6, add:['kuso','baka'],       hint:'full', hintLabel:'完整敏感词', touch:[0,0]},
+ {n:8, add:['shine','korosu'],    hint:'full', hintLabel:'完整敏感词', touch:[0,0]},
+ {n:10,add:['goukan','taima'],    hint:'masked', hintLabel:'屏蔽词读音用星号遮盖',   touch:[1,2]},
+ {n:11,add:['seifu','keisatsu'],  hint:'none', hintLabel:'只显示在燃烧',     touch:[1,2]},
+ {n:12,add:['tennou','hanran'],   hint:'none', hintLabel:'只显示在燃烧',     touch:[2,3]}
+];
+const TABLE_GROUPS = [2,3,5,6,8];
+/* 不允许意外读音：雷组只用词库里的常规写法。
+   以下四对 Emoji 连读会意外读出限制词（例 🍣🐈 す【しね】こ），棋盘上永远不让它们相邻 */
+const ACCIDENTAL = [['🍣','🐈'],['🍂','🥫'],['🎤','🛷'],['🧑‍🎓','👕']];
+/* 每个 Emoji 的“另一半”：常规写法 + 四对意外读音 */
+const COUNTER = new Map();
+const addCounter = (a, b) => { for (const [x, y] of [[a, b], [b, a]]) { if (!COUNTER.has(x)) COUNTER.set(x, new Set()); COUNTER.get(x).add(y); } };
+WORDS.forEach(w => addCounter(w.p[0][0], w.p[1][0]));
+ACCIDENTAL.forEach(([x, y]) => addCounter(x, y));
+const READ = new Map();
+WORDS.forEach(w => w.p.forEach(([e,,r]) => READ.set(e, r)));
+NEUTRAL.forEach(([e,r]) => READ.set(e, r));
+const NEU = NEUTRAL.map(a => a[0]);
+const TARGETS = WORDS.map(w => w.k);
+const wordById = id => WORDS.find(w => w.id === id);
+const WRITTEN_WORDS = {kuso:'糞', baka:'馬鹿'};
+const writtenWord = w => WRITTEN_WORDS[w.id] || w.w;
+
+let N = 6;
+/* 雷组间距：默认不同雷组互不相邻（共用格的两组除外）；
+   第 3～5 关按 touch:[最少,最多] 安排几对“两组相贴”，每簇最多两组，
+   让玩家无法断定“一组雷周围除了另一半都安全” */
+let GAP = 1;
+/* 可复现的随机数：同一个棋盘编号（关卡 + 种子）生成同一张棋盘 */
+let rng = Math.random;
+const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const rand = n => Math.floor(rng() * n);
+const pick = a => a[rand(a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nb = i => { const r = Math.floor(i / N), c = i % N, out = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < N && cc >= 0 && cc < N) out.push(rr * N + cc); } return out; };
+
+/* 读音跨越：目标词必须从第一格开始、在最后一格结束（两格各贡献至少一个假名） */
+function spanHits(rs){
+  const s = rs.join(''), first = rs[0].length, lastStart = s.length - rs[rs.length - 1].length, hits = [];
+  for (const t of TARGETS) { let p = s.indexOf(t); while (p !== -1) { if (p < first && p + t.length > lastStart) hits.push(t); p = s.indexOf(t, p + 1); } }
+  return hits;
+}
+/* 一组雷里，某一格贡献给词的那几个假名（按实际摆放的两个 Emoji 计算） */
+function rdOf(k, e1, e2){ const r1 = READ.get(e1), s = r1 + READ.get(e2), p = s.indexOf(k); return {r1, s, p}; }
+function contrib(k, e1, e2, j){ const {r1, p} = rdOf(k, e1, e2); return j === 0 ? k.slice(0, r1.length - p) : k.slice(r1.length - p); }
+function breakdown(k, e1, e2){ const {s, p} = rdOf(k, e1, e2); return {pre: s.slice(0, p), mid: k, post: s.slice(p + k.length)}; }
+const levelWords = lv => LEVELS.slice(0, lv + 1).flatMap(l => l.add);
+const learnedWords = lv => LEVELS.slice(0, lv).flatMap(l => l.add);
+
+/* ───── 生成：一次尝试 ─────
+   mode 'all'：本关全部词各一组（2/4/6/8/10 组）
+   mode 'table'：按规则文档第六节的雷组数（2/3/5/6/8），新词必有，其余从旧词里抽 */
+function buildOnce(lv, mode, start){
+  const L = LEVELS[lv]; N = L.n;
+  const cnt = N * N;
+  const grid = Array(cnt).fill(null), gAt = Array.from({length: cnt}, () => []), groups = [];
+  const forbid = new Set([start, ...nb(start)]);
+  const isReg = (a, b, t) => gAt[a].some(id => groups[id].cells[0] === a && groups[id].cells[1] === b && groups[id].w.k === t);
+  const fits = (i, e) => {
+    /* 互为另一半的两个 Emoji 只有真正组成一组雷时才能相邻（周围 8 格）；意外读音对永远不相邻 */
+    const cp = COUNTER.get(e);
+    if (cp) for (const n of nb(i)) if (grid[n] !== null && cp.has(grid[n]) && !gAt[i].some(id => groups[id].cells.includes(n) && groups[id].e.includes(grid[n]) && groups[id].e.includes(e))) return false;
+    const r = Math.floor(i / N), c = i % N;
+    for (const d of D4) {
+      const [dr, dc] = DIR[d];
+      for (const len of [2, 3]) for (let k = 0; k < len; k++) {
+        const cells = [], rs = []; let ok = true;
+        for (let j = 0; j < len; j++) {
+          const rr = r + (j - k) * dr, cc = c + (j - k) * dc;
+          if (rr < 0 || rr >= N || cc < 0 || cc >= N) { ok = false; break; }
+          const ci = rr * N + cc, em = ci === i ? e : grid[ci];
+          if (em === null) { ok = false; break; }
+          cells.push(ci); rs.push(READ.get(em));
+        }
+        if (!ok) continue;
+        for (const t of spanHits(rs)) if (!(len === 2 && isReg(cells[0], cells[1], t))) return false;
+      }
+    }
+    return true;
+  };
+  const inLine = (a, d, sg) => { const r = Math.floor(a / N) + sg * DIR[d][0], c = a % N + sg * DIR[d][1]; return r >= 0 && r < N && c >= 0 && c < N ? r * N + c : -1; };
+  /* specs: [{w, e1, e2, a, b}]，a→b 为读向。touch ≥ 0 时必须贴住第 touch 组、且只能贴它。全部成功才保留，否则回滚 */
+  const place = (specs, touch = -1) => {
+    const want = new Map();
+    for (const sp of specs) for (const [i, e] of [[sp.a, sp.e1], [sp.b, sp.e2]]) {
+      if (i < 0 || grid[i] !== null || forbid.has(i) || (want.has(i) && want.get(i) !== e)) return false;
+      want.set(i, e);
+    }
+    let touched = false;
+    if (GAP) for (const i of want.keys()) {
+      const r = Math.floor(i / N), c = i % N;
+      for (let dr = -GAP; dr <= GAP; dr++) for (let dc = -GAP; dc <= GAP; dc++) {
+        const rr = r + dr, cc = c + dc, x = rr * N + cc;
+        if (rr < 0 || rr >= N || cc < 0 || cc >= N || !gAt[x].length || want.has(x)) continue;
+        if (touch >= 0 && gAt[x].every(id => id === touch)) { touched = true; continue; }
+        return false;
+      }
+    }
+    if (touch >= 0 && !touched) return false;
+    const ids = specs.map(sp => { const id = groups.length; groups.push({w: sp.w, e: [sp.e1, sp.e2], cells: [sp.a, sp.b]}); gAt[sp.a].push(id); gAt[sp.b].push(id); return id; });
+    const set = [];
+    for (const [i, e] of want) {
+      if (!fits(i, e)) {
+        set.forEach(x => grid[x] = null);
+        ids.forEach(id => groups[id].cells.forEach(x => gAt[x] = gAt[x].filter(y => y !== id)));
+        groups.length -= ids.length;
+        return false;
+      }
+      grid[i] = e; set.push(i);
+    }
+    return true;
+  };
+  /* 本关用哪些词：只用词库的常规写法 */
+  const all = levelWords(lv);
+  const ids = mode === 'table' ? [...L.add, ...shuffle(all.filter(id => !L.add.includes(id)))].slice(0, TABLE_GROUPS[lv]) : all.slice();
+  const done = new Set(groups.map(g => g.w.id));
+  const rest = shuffle(ids.filter(id => !done.has(id)));
+  const [tMin, tMax] = L.touch;
+  const pairs = Math.min(tMin + rand(tMax - tMin + 1), Math.floor(rest.length / 2));
+  /* 前 pairs*2 个词两两成簇：先放一组（与他人隔开），再放一组贴住它 */
+  for (let k = 0; k < rest.length; k++) {
+    const w = wordById(rest[k]), lead = k < pairs * 2 && k % 2 === 1 ? groups.length - 1 : -1;
+    let ok = false;
+    for (let t = 0; t < 400 && !ok; t++) {
+      let a, d = pick(D4), b;
+      if (lead >= 0) { const near = groups[lead].cells.flatMap(nb); a = pick(near); if (rand(2)) { b = inLine(a, d, 1); } else { b = a; a = inLine(b, d, -1); } }
+      else { a = rand(cnt); b = inLine(a, d, 1); }
+      if (a >= 0 && b >= 0) ok = place([{w, e1: w.p[0][0], e2: w.p[1][0], a, b}], lead);
+    }
+    if (!ok) return null;
+  }
+  /* 规则 6：组成雷的每个 Emoji 另放一个诱导副本；诱导副本不能挨着它的另一半（见 fits） */
+  for (const g of groups.slice()) for (const e of g.e) {
+    let ok = false;
+    for (let t = 0; t < 300 && !ok; t++) { const a = rand(cnt); if (grid[a] === null && fits(a, e)) { grid[a] = e; ok = true; } }
+    if (!ok) return null;
+  }
+  /* 其余格：十个词的 Emoji 与中性 Emoji 混合 */
+  const ans = WORDS.flatMap(w => w.p.map(p => p[0]));
+  for (const i of shuffle([...Array(cnt).keys()].filter(i => grid[i] === null))) {
+    const a = shuffle(ans.slice()), n = shuffle(NEU.slice()), cands = [];
+    while (a.length || n.length) cands.push((!n.length || (a.length && rng() < .45)) ? a.shift() : n.shift());
+    const e = cands.find(e => fits(i, e));
+    if (!e) return null;
+    grid[i] = e;
+  }
+  const danger = new Uint8Array(cnt);
+  groups.forEach(g => g.cells.forEach(x => danger[x] = 1));
+  const num = grid.map((_, i) => nb(i).filter(x => danger[x]).length);
+  return {lv, n: N, grid, groups, gAt, danger, num, start};
+}
+
+/* ───── 无猜求解：从起点出发，只用数字 + 之前关卡学过的词 ───── */
+function solve(g, learned){
+  N = g.n;
+  const cnt = N * N, opened = new Uint8Array(cnt), mine = new Uint8Array(cnt);
+  g.groups.forEach(gr => { if (learned.has(gr.w.id)) gr.cells.forEach(x => mine[x] = 1); });
+  const open = s => { const st = [s]; while (st.length) { const c = st.pop(); if (opened[c] || g.danger[c]) continue; opened[c] = 1; if (g.num[c] === 0) nb(c).forEach(x => { if (!opened[x]) st.push(x); }); } };
+  open(g.start);
+  let progress = true;
+  while (progress) {
+    progress = false;
+    const cons = [];
+    for (let c = 0; c < cnt; c++) {
+      if (!opened[c]) continue;
+      const ns = nb(c), U = ns.filter(x => !opened[x] && !mine[x]);
+      if (!U.length) continue;
+      const r = g.num[c] - ns.filter(x => mine[x]).length;
+      if (r === 0) { U.forEach(open); progress = true; }
+      else if (r === U.length) { U.forEach(x => mine[x] = 1); progress = true; }
+      else cons.push({U, r, S: new Set(U)});
+    }
+    if (progress) continue;
+    for (const A of cons) for (const B of cons) {
+      if (A === B || A.U.length >= B.U.length || !A.U.every(x => B.S.has(x))) continue;
+      const diff = B.U.filter(x => !A.S.has(x)), dr = B.r - A.r;
+      if (dr === 0) { diff.forEach(open); progress = true; }
+      else if (dr === diff.length) { diff.forEach(x => mine[x] = 1); progress = true; }
+    }
+  }
+  let safe = 0, got = 0;
+  for (let c = 0; c < cnt; c++) if (!g.danger[c]) { safe++; if (opened[c]) got++; }
+  return {ok: got === safe, got, safe};
+}
+function makeBoard(lv, mode, budgetMs, seed){
+  rng = seed == null ? Math.random : seeded(seed);
+  try {
+    const t0 = Date.now(), learned = new Set(learnedWords(lv)), n = LEVELS[lv].n;
+    let att = 0, built = 0, best = null;
+    while (Date.now() - t0 < budgetMs) {
+      att++;
+      const g = buildOnce(lv, mode, rand(n * n));
+      if (!g) continue;
+      built++;
+      const s = solve(g, learned);
+      if (s.ok) return Object.assign(g, {att, built, ms: Date.now() - t0, noGuess: true});
+      if (!best || s.got > best.s.got) best = {g, s};
+    }
+    if (best) return Object.assign(best.g, {att, built, ms: Date.now() - t0, noGuess: false});
+    return null;
+  } finally { rng = Math.random; }
+}
+
+/* ───── 界面 ───── */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('emojims.web.' + k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem('emojims.web.' + k, JSON.stringify(v)); } catch(e){} }
+};
+/* 文案集中管理：导出的文件内嵌文案，浏览器保存只覆盖同一文件版本。 */
+const EXPORT_SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const COPY_FIELDS = [
+  {
+    "label": "页面与规则",
+    "fields": [
+      {
+        "key": "title",
+        "label": "游戏标题",
+        "value": "Emoji × マインスイーパー"
+      },
+      {
+        "key": "subtitle",
+        "label": "标题下的介绍",
+        "value": "相邻 Emoji 的读音连起来，可能读出被限制的词。"
+      },
+      {
+        "key": "rulesTitle",
+        "label": "规则栏标题",
+        "value": "游戏规则"
+      },
+      {
+        "key": "rules",
+        "label": "规则内容（Markdown）",
+        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n倒计时烧完，或者直接翻开另一半，会爆炸并导致本关失败。引线燃烧时在周围标错另一格，不会取消这次错误标旗，爆炸倒计时会缩短 3 秒；扣减后归零仍会爆炸。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
+        "multiline": true
+      },
+      {
+        "key": "controls",
+        "label": "操作说明",
+        "value": "操作：左键翻开 · 右键或长按标旗 · F2 重新开始 · 键盘：方向键移动，Enter 翻开，F 标旗。",
+        "multiline": true
+      },
+      {
+        "key": "learnTitle",
+        "label": "底部读音栏标题",
+        "value": "本关组合读音"
+      },
+      {
+        "key": "aboutTitle",
+        "label": "关于页面标题",
+        "value": "关于 Emoji × マインスイーパー"
+      },
+      {
+        "key": "about",
+        "label": "关于页面内容（空行分段）",
+        "value": "作品以中国网络语言审查与敏感词过滤为背景。棋盘上的每个 Emoji 对应一个普通的日语词语；相邻 Emoji 的读音连起来、重新切分之后，可能读出被设定为敏感的词，成为“地雷”。🐄「うし」和🐈「ねこ」连在一起，就能读出「死ね」。\n\n为了避开这些词，玩家必须先认识它们。随着关卡推进，玩家会开始主动检查 Emoji 之间是否藏着危险的组合。作品想让人察觉：过滤规则如何通过反复的学习和适应，进入我们阅读语言的习惯。",
+        "multiline": true
+      }
+    ]
+  },
+  {
+    "label": "按钮与菜单",
+    "fields": [
+      {
+        "key": "menuGame",
+        "label": "游戏菜单",
+        "value": "游戏(G)"
+      },
+      {
+        "key": "menuHelp",
+        "label": "帮助菜单",
+        "value": "帮助(H)"
+      },
+      {
+        "key": "next",
+        "label": "下一关按钮",
+        "value": "下一关 ▶"
+      },
+      {
+        "key": "prev",
+        "label": "上一关按钮",
+        "value": "◀"
+      },
+      {
+        "key": "flagOn",
+        "label": "标旗模式开启按钮",
+        "value": "标旗模式：开"
+      },
+      {
+        "key": "flagOff",
+        "label": "标旗模式关闭按钮",
+        "value": "标旗模式：关"
+      },
+      {
+        "key": "level",
+        "label": "当前关卡",
+        "value": "第 {level} 关 / {total}",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{level}、{total}"
+      },
+      {
+        "key": "restartLabel",
+        "label": "笑脸按钮的说明",
+        "value": "重新开始本关"
+      },
+      {
+        "key": "newGame",
+        "label": "新游戏菜单",
+        "value": "新游戏"
+      },
+      {
+        "key": "levelMenu",
+        "label": "关卡菜单",
+        "value": "第 {level} 关 · {size}×{size}",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{level}、{size}"
+      },
+      {
+        "key": "locked",
+        "label": "未解锁的关卡提示",
+        "value": "（未解锁）"
+      },
+      {
+        "key": "flagMenu",
+        "label": "标旗模式菜单",
+        "value": "标旗模式"
+      },
+      {
+        "key": "help",
+        "label": "玩法菜单和标题",
+        "value": "玩法"
+      },
+      {
+        "key": "readings",
+        "label": "读音表菜单和标题",
+        "value": "读音表"
+      },
+      {
+        "key": "recordMenu",
+        "label": "地雷记录菜单",
+        "value": "地雷记录"
+      },
+      {
+        "key": "aboutMenu",
+        "label": "关于菜单",
+        "value": "关于本作"
+      },
+      {
+        "key": "retry",
+        "label": "重玩按钮",
+        "value": "重玩本关"
+      },
+      {
+        "key": "close",
+        "label": "关闭按钮",
+        "value": "关闭"
+      },
+      {
+        "key": "confirm",
+        "label": "确认按钮",
+        "value": "确定"
+      }
+    ]
+  },
+  {
+    "label": "通关、失败与引线提示",
+    "fields": [
+      {
+        "key": "passed",
+        "label": "通关提示",
+        "value": "第 {level} 关通过 · 用时 {seconds} 秒",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{level}、{seconds}"
+      },
+      {
+        "key": "allPassed",
+        "label": "全部通关提示",
+        "value": "全部通关 · 用时 {seconds} 秒",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{seconds}"
+      },
+      {
+        "key": "failed",
+        "label": "失败提示",
+        "value": "本关失败 · 点笑脸重来"
+      },
+      {
+        "key": "ignite",
+        "label": "点燃引线提示",
+        "value": "点燃 {emoji}！10 秒内在它周围标出另一半。",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{emoji}"
+      },
+      {
+        "key": "otherFuses",
+        "label": "同时点燃多根引线提示",
+        "value": "其他引线各减 3 秒。"
+      },
+      {
+        "key": "defused",
+        "label": "解除提示",
+        "value": "解除：{reading}",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{reading}"
+      },
+      {
+        "key": "preflagged",
+        "label": "提前标出另一半的提示",
+        "value": "（另一半已提前标出）"
+      },
+      {
+        "key": "exploded",
+        "label": "爆炸提示",
+        "value": "引爆了「{emoji}」（{reason}）",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{emoji}、{reason}；{reading} 也可显示连写读音"
+      },
+      {
+        "key": "openedHalf",
+        "label": "翻到另一半时的原因",
+        "value": "翻到了另一格地雷"
+      },
+      {
+        "key": "wrongHalf",
+        "label": "标错时的原因",
+        "value": "标错了另一半"
+      },
+      {
+        "key": "timeout",
+        "label": "倒计时结束时的原因",
+        "value": "倒计时烧完，没有标出"
+      },
+      {
+        "key": "countdown",
+        "label": "引线倒计时",
+        "value": "{emoji} 引线 {seconds} 秒",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{emoji}、{seconds}"
+      },
+      {
+        "key": "fullHint",
+        "label": "完整读音提示",
+        "value": "提示：{word}（{reading}）",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{reading}、{word}"
+      },
+      {
+        "key": "halfHint",
+        "label": "第 3 关星号遮罩提示",
+        "value": "提示：「{reading}」",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{reading}"
+      },
+      {
+        "key": "wordStart",
+        "label": "词首提示",
+        "value": "词首"
+      },
+      {
+        "key": "wordEnd",
+        "label": "词尾提示",
+        "value": "词尾"
+      },
+      {
+        "key": "burning",
+        "label": "无读音提示时的文字",
+        "value": "燃烧中"
+      },
+      {
+        "key": "explosionTitle",
+        "label": "失败弹窗标题",
+        "value": "闯关失败"
+      },
+      {
+        "key": "failureBody",
+        "label": "失败弹窗说明",
+        "value": "引爆了「{emoji}」（{reason}）",
+        "multiline": true,
+        "hint": "保留这些占位文字，游戏会自动填入内容：{emoji}、{reason}；{event} 也可显示完整爆炸提示"
+      }
+    ]
+  },
+  {
+    "label": "读音表与地雷记录",
+    "fields": [
+      {
+        "key": "readingsIntro",
+        "label": "读音表说明",
+        "value": "本关棋盘上所有 Emoji 的固定读法："
+      },
+      {
+        "key": "recordTitle",
+        "label": "地雷记录标题",
+        "value": "地雷记录（{count}）",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{count}"
+      },
+      {
+        "key": "recordEmpty",
+        "label": "地雷记录为空时的说明",
+        "value": "还没有揭晓的词。爆炸或一关结束后，词会记在这里。"
+      }
+    ]
+  },
+  {
+    "label": "留言页面",
+    "fields": [
+      {
+        "key": "commentButton",
+        "label": "通关后的留言按钮",
+        "value": "留下感想"
+      },
+      {
+        "key": "commentEntry",
+        "label": "结束游戏的留言入口",
+        "value": "结束并留言"
+      },
+      {
+        "key": "commentTitle",
+        "label": "留言页标题",
+        "value": "留下你的感想"
+      },
+      {
+        "key": "commentIntro",
+        "label": "留言页介绍",
+        "value": "玩过之后，你有什么感受？欢迎写下你的想法。"
+      },
+      {
+        "key": "commentName",
+        "label": "昵称输入框标题",
+        "value": "昵称（选填）"
+      },
+      {
+        "key": "commentNamePlaceholder",
+        "label": "昵称输入框提示",
+        "value": "如何称呼你"
+      },
+      {
+        "key": "commentBody",
+        "label": "留言输入框标题",
+        "value": "你的留言"
+      },
+      {
+        "key": "commentPlaceholder",
+        "label": "留言输入框提示",
+        "value": "写下你的感想…"
+      },
+      {
+        "key": "commentPrivacy",
+        "label": "留言说明",
+        "value": "留言将发送给作品作者，不会公开显示。"
+      },
+      {
+        "key": "commentSubmit",
+        "label": "留言提交按钮",
+        "value": "提交留言"
+      },
+      {
+        "key": "commentSubmitting",
+        "label": "提交时的按钮文字",
+        "value": "正在提交…"
+      },
+      {
+        "key": "commentBack",
+        "label": "返回游戏按钮",
+        "value": "返回游戏"
+      },
+      {
+        "key": "commentThanks",
+        "label": "提交成功标题",
+        "value": "谢谢你的留言"
+      },
+      {
+        "key": "commentSuccess",
+        "label": "提交成功提示",
+        "value": "你的感想已送达。"
+      },
+      {
+        "key": "commentError",
+        "label": "提交失败提示",
+        "value": "暂时无法提交，请稍后重试。你的文字仍保留在页面中。"
+      },
+      {
+        "key": "commentRequired",
+        "label": "留言为空时的提示",
+        "value": "请先写下你的感想。"
+      },
+      {
+        "key": "commentTooLong",
+        "label": "留言过长时的提示",
+        "value": "留言请保持在 2000 字以内，昵称不超过 60 字。"
+      }
+    ]
+  }
+];
+const COPY_SCHEMA = COPY_FIELDS.flatMap(group => group.fields);
+const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty']);
+COPY_FIELDS[0].fields.push({key:'rulesExpand',label:'展开规则按钮',value:'展开规则'}, {key:'rulesCollapse',label:'收起规则按钮',value:'收起规则'}, {key:'operationsTitle',label:'操作方法栏标题',value:'操作方法'});
+COPY_FIELDS.find(group => group.label === '读音表与地雷记录').label = '地雷记录';
+const RECORD_EMPTY_FIELD = {key:'recordCollectedEmpty',label:'尚未收集地雷时的提示',value:'通关后，本关新增的地雷组会加入记录表。'};
+COPY_FIELDS.find(group => group.label === '地雷记录').fields.push(RECORD_EMPTY_FIELD);
+COPY_SCHEMA.push(...COPY_FIELDS[0].fields.slice(-3), RECORD_EMPTY_FIELD);
+const RULES_FIELD = COPY_SCHEMA.find(field => field.key === 'rules');
+const LEGACY_RULES = RULES_FIELD.value;
+RULES_FIELD.value = LEGACY_RULES.split('\n').map((line, i) => `${i + 1}. ${line}`).join('\n');
+const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
+const COPY_STORAGE = 'emojims.web.copy.v1';
+function validateCopy(value){
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('请选择有效的文字备份文件。');
+  const result = {};
+  for (const [key, text] of Object.entries(value)) {
+    if (!Object.hasOwn(COPY_DEFAULTS, key) || typeof text !== 'string' || text.length > 10000) throw new Error('文字备份包含无法识别的内容，请使用本后台导出的备份。');
+    result[key] = text;
+  }
+  return result;
+}
+/* 留言只通过公开 key 写入，数据库的读取权限由 Supabase 策略控制。 */
+const CONNECTION_DEFAULTS = {supabaseUrl: '', publishableKey: ''};
+function validateConnection(value){
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('数据库连接配置无法读取。');
+  let supabaseUrl = typeof value.supabaseUrl === 'string' ? value.supabaseUrl.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '') : '';
+  const publishableKey = typeof value.publishableKey === 'string' ? value.publishableKey.trim() : '';
+  if (!supabaseUrl && !publishableKey) return {...CONNECTION_DEFAULTS};
+  if (!supabaseUrl) throw new Error('请先填写 Supabase Project URL。');
+  let url;
+  try { url = new URL(supabaseUrl); } catch(e) { throw new Error('请填写有效的 Supabase Project URL。'); }
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || (url.pathname !== '/' && url.pathname !== '')) throw new Error('Project URL 应为 https:// 开头的项目地址，不包含其他路径。');
+  if (!publishableKey) return {supabaseUrl: url.origin, publishableKey: ''};
+  let publicKey = /^sb_publishable_[a-zA-Z0-9_-]+$/.test(publishableKey);
+  if (!publicKey && publishableKey.split('.').length === 3) {
+    try {
+      const part = publishableKey.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      publicKey = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '='))).role === 'anon';
+    } catch(e) {}
+  }
+  if (!publicKey) throw new Error('这里只能填写 Publishable key 或 anon public key，不能使用 secret、service_role 或数据库密码。');
+  return {supabaseUrl: url.origin, publishableKey};
+}
+
+let bundle = {version: 1, revision: 'original', copy: {}, connection: {...CONNECTION_DEFAULTS}};
+try {
+  const data = JSON.parse($('siteCopy').textContent);
+  if (data.version === 1 && typeof data.revision === 'string') bundle = {...data, copy: validateCopy(data.copy), connection: validateConnection(data.connection || CONNECTION_DEFAULTS)};
+} catch(e) {}
+const INITIAL_COPY = {...COPY_DEFAULTS, ...bundle.copy};
+let connection = {...CONNECTION_DEFAULTS, ...bundle.connection};
+let copy = {...INITIAL_COPY}, adminOpenedAt = 0, copyDirty = false;
+/* 已发布的文字由数据库提供；发布仅限通过密码登录的授权管理员。 */
+const DRAFT_STORAGE = COPY_STORAGE + '.draft.v2';
+const LIVE_STORAGE = COPY_STORAGE + '.published.v2';
+const CMS_CONNECTION = {...bundle.connection};
+let publishedRevision = null, publishedAt = '', savedDraft = null, editorBaseRevision = null, editorBaseCopy = null, mergePlan = null;
+let contentLoading = false, contentPublishing = false, syncStarted = false;
+function contentHeaders(){
+  const headers = {apikey: CMS_CONNECTION.publishableKey, 'Content-Type': 'application/json'};
+  if (!CMS_CONNECTION.publishableKey.startsWith('sb_publishable_')) headers.Authorization = 'Bearer ' + CMS_CONNECTION.publishableKey;
+  return headers;
+}
+// 固定管理员身份由数据库授权；页面只需输入密码。此账号标识不是发布凭据。
+const ADMIN_ACCOUNT = 'raiiku222@gmail.com';
+const AUTH_STORAGE = 'emojims.editor.session.v1';
+let adminSession = null, authBusy = false, authInitialized = false;
+function authMessage(value){ $('adminAuthMessage').textContent = value; }
+function updateAdminAuthUI(){
+  const allowed = !!adminSession?.allowed;
+  const inbox = location.hash === '#admin/inbox';
+  $('copyForm').hidden = !allowed || inbox;
+  $('adminGuide').hidden = !allowed || inbox;
+  $('adminTabs').hidden = !allowed;
+  $('adminInbox').hidden = !allowed || !inbox;
+  $('adminCopyTab').setAttribute('aria-current', inbox ? 'false' : 'page');
+  $('adminInboxTab').setAttribute('aria-current', inbox ? 'page' : 'false');
+  $('adminLoginFields').hidden = allowed;
+  $('adminLogout').hidden = !allowed;
+  $('adminSendLogin').disabled = authBusy;
+  $('adminAuthStatus').textContent = allowed ? '管理员已登录。' : '请输入管理密码。';
+  updatePublishControls();
+}
+function clearAdminSession(){
+  clearCopyMerge();
+  adminSession = null;
+  inboxGeneration++; inboxLoading = false; inboxLoaded = false;
+  $('inboxItems').innerHTML = ''; $('inboxStatus').textContent = '';
+  try { sessionStorage.removeItem(AUTH_STORAGE); } catch(e) {}
+  updateAdminAuthUI();
+}
+function rememberAdminSession(){
+  try { sessionStorage.setItem(AUTH_STORAGE, JSON.stringify(adminSession)); } catch(e) {}
+}
+async function validateAdminSession(tokens){
+  if (!tokens || typeof tokens.access_token !== 'string' || !tokens.access_token) throw new Error('登录信息已失效，请重新输入管理密码登录。');
+  const headers = {...contentHeaders(), Authorization: 'Bearer ' + tokens.access_token};
+  const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/user', {headers, signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error('登录信息已失效，请重新输入管理密码登录。');
+  const user = await response.json();
+  const permission = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/emoji_editor_allowed', {method: 'POST', headers, body:'{}', signal: AbortSignal.timeout(10000)});
+  if (!permission.ok || await permission.json() !== true) throw new Error('当前登录没有文字更新权限。');
+  adminSession = {access_token: tokens.access_token, refresh_token: tokens.refresh_token || '', expires_at: tokens.expires_at || Math.floor(Date.now()/1000) + Number(tokens.expires_in || 3600), user: {id:user.id, email:user.email}, allowed:true};
+  rememberAdminSession(); updateAdminAuthUI();
+  authMessage('登录成功。保存草稿后即可更新到线上。');
+  if (location.hash === '#admin/inbox') loadInbox(true);
+  return adminSession;
+}
+async function ensureAdminSession(){
+  if (!adminSession?.allowed) throw new Error('请先登录管理员账号。');
+  if (adminSession.expires_at > Date.now()/1000 + 60) return adminSession;
+  try {
+    if (!adminSession.refresh_token) throw new Error('no refresh token');
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:contentHeaders(), body:JSON.stringify({refresh_token:adminSession.refresh_token}), signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw new Error('session expired');
+    return await validateAdminSession(await response.json());
+  } catch(e) { clearAdminSession(); throw new Error('登录已过期，草稿仍保留。请重新登录后更新。'); }
+}
+async function initializeAdminAuth(){
+  if (authInitialized) return;
+  authInitialized = true;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const search = new URLSearchParams(location.search);
+  // 旧邮件链接只清理地址并返回密码登录，不再接受邮件登录信息。
+  if (params.has('access_token') || params.has('error') || search.has('admin')) {
+    search.delete('admin');
+    history.replaceState(null, '', location.pathname + (search.toString() ? '?' + search.toString() : '') + '#admin');
+    routeAdmin();
+  }
+  let tokens = null;
+  try { tokens = JSON.parse(sessionStorage.getItem(AUTH_STORAGE)); } catch(e) {}
+  if (!tokens) { updateAdminAuthUI(); return; }
+  authBusy = true; updateAdminAuthUI(); authMessage('正在确认管理员身份…');
+  try {
+    adminSession = {...tokens, allowed:false};
+    if (Number.isFinite(tokens.expires_at) && tokens.expires_at <= Date.now()/1000 + 60) {
+      const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:contentHeaders(), body:JSON.stringify({refresh_token:tokens.refresh_token}), signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error('登录已过期，请重新输入管理密码登录。');
+      tokens = await response.json();
+    }
+    await validateAdminSession(tokens);
+  } catch(e) { clearAdminSession(); authMessage(e.message); }
+  finally { authBusy = false; updateAdminAuthUI(); }
+}
+async function sendAdminLogin(event){
+  event.preventDefault();
+  if (authBusy) return;
+  let password = $('adminPassword').value;
+  if (!password) { authMessage('请输入管理密码。'); return; }
+  if (location.protocol !== 'https:') { authMessage('请从线上后台地址登录。'); return; }
+  authBusy = true; updateAdminAuthUI(); authMessage('正在登录…');
+  try {
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=password', {method:'POST', headers:contentHeaders(), body:JSON.stringify({email:ADMIN_ACCOUNT, password}), signal:AbortSignal.timeout(15000)});
+    password = ''; $('adminPassword').value = '';
+    if (!response.ok) throw new Error(response.status === 429 ? '尝试次数较多，请稍后再试。' : '密码不正确或尚未设置，请重试。');
+    await validateAdminSession(await response.json());
+  } catch(e) { clearAdminSession(); authMessage(e.name === 'TimeoutError' ? '登录超时，请稍后再试。' : (e instanceof TypeError ? '网络连接失败，请稍后再试。' : e.message)); }
+  finally { password = ''; $('adminPassword').value = ''; authBusy = false; updateAdminAuthUI(); }
+}
+$('adminLoginForm').addEventListener('submit', sendAdminLogin);
+$('adminLogout').addEventListener('click', async () => {
+  if (contentPublishing) return;
+  const token = adminSession?.access_token;
+  clearAdminSession(); authMessage('已退出登录，草稿仍保留在当前浏览器。');
+  if (token) { try { await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/logout?scope=local', {method:'POST',headers:{...contentHeaders(),Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)}); } catch(e) {} }
+});
+
+/* 留言读取只携带已验证的管理员会话；不在本地缓存私人留言。 */
+let inboxGeneration = 0, inboxLoading = false, inboxLoaded = false, inboxPage = 0, inboxHasNext = false;
+const INBOX_PAGE_SIZE = 20;
+const resultLabel = result => ({playing:'进行中',passed:'通关',failed:'失败',restarted:'重新开始',interrupted:'离开页面'})[result] || '未记录';
+const formatDuration = seconds => Number.isFinite(seconds) && seconds >= 0 ? `${Math.floor(seconds / 60)} 分 ${Math.floor(seconds % 60)} 秒` : '未记录';
+function formatTime(value){
+  const date = value && new Date(value);
+  return date && Number.isFinite(date.getTime()) ? date.toLocaleString('zh-CN', {hour12:false}) : '未记录';
+}
+function gameHistoryHTML(value){
+  if (!value || value.version !== 1 || !Array.isArray(value.attempts)) return '<p>旧留言未记录游戏过程。</p>';
+  const rows = value.attempts.slice(0, 100).concat(value.current ? [value.current] : []).filter(row => row && typeof row === 'object');
+  if (!rows.length) return '<p>尚未开始游玩。</p>';
+  return '<div class="table-scroll"><table class="record-table"><thead><tr><th>局次</th><th>关卡</th><th>结果</th><th>用时</th><th>翻开 / 标旗</th><th>解除组数</th></tr></thead><tbody>' + rows.map((row, i) => {
+    const number = n => Number.isSafeInteger(n) && n >= 0 ? n : '—';
+    return `<tr><td>${i + 1}</td><td>${number(row.level)}</td><td>${esc(resultLabel(row.result))}</td><td>${esc(formatDuration(row.elapsed_seconds))}</td><td>${number(row.opened_cells)} / ${number(row.flagged_cells)}</td><td>${number(row.defused_groups)}</td></tr>`;
+  }).join('') + '</tbody></table></div>' + (value.omitted_attempts > 0 ? `<p>另有 ${Math.floor(value.omitted_attempts)} 局较早记录未展开，累计时长仍包含这些局。</p>` : '');
+}
+function renderInbox(rows){
+  $('inboxItems').innerHTML = rows.filter(row => row && typeof row === 'object').map(row => `<article class="inbox-card"><h3>${esc(row.nickname || '匿名玩家')}</h3><div class="inbox-meta"><span>输入开始：${esc(formatTime(row.input_started_at))}</span><span>提交时间：${esc(formatTime(row.created_at))}</span><span>累计游玩：${esc(formatDuration(row.play_seconds))}</span><span>留言时：第 ${esc(row.level)} 关 · ${esc(resultLabel(row.result))}</span><span>本关用时：${esc(formatDuration(row.elapsed_seconds))}</span></div><p class="inbox-body">${esc(row.body)}</p><details><summary>游戏记录</summary>${gameHistoryHTML(row.game_record)}</details></article>`).join('');
+}
+function updateInboxControls(){
+  $('inboxRefresh').disabled = inboxLoading;
+  $('inboxPrev').disabled = inboxLoading || inboxPage === 0;
+  $('inboxNext').disabled = inboxLoading || !inboxHasNext;
+  $('inboxPage').textContent = `第 ${inboxPage + 1} 页`;
+}
+async function loadInbox(reset = false){
+  if (!adminSession?.allowed || inboxLoading) return false;
+  if (reset) inboxPage = 0;
+  const generation = ++inboxGeneration;
+  inboxLoading = true; updateInboxControls(); $('inboxStatus').textContent = '正在读取留言…';
+  try {
+    const session = await ensureAdminSession();
+    const query = `?select=id,nickname,body,level,result,elapsed_seconds,created_at,input_started_at,play_seconds,game_record&order=created_at.desc,id.desc&limit=${INBOX_PAGE_SIZE + 1}&offset=${inboxPage * INBOX_PAGE_SIZE}`;
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/emoji_mines_comments' + query, {headers:{...contentHeaders(), Authorization:'Bearer ' + session.access_token}, cache:'no-store', signal:AbortSignal.timeout(15000)});
+    if (generation !== inboxGeneration || !adminSession?.allowed) return false;
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) { clearAdminSession(); authMessage('留言读取未获授权，请重新登录。'); return false; }
+      throw new Error('暂时无法读取留言，请稍后刷新。');
+    }
+    const rows = await response.json();
+    if (generation !== inboxGeneration || !adminSession?.allowed) return false;
+    if (!Array.isArray(rows)) throw new Error('留言数据格式无法读取。');
+    inboxHasNext = rows.length > INBOX_PAGE_SIZE; inboxLoaded = true;
+    renderInbox(rows.slice(0, INBOX_PAGE_SIZE));
+    $('inboxStatus').textContent = rows.length ? `本页 ${Math.min(rows.length, INBOX_PAGE_SIZE)} 条留言，按提交时间倒序显示。` : '还没有收到留言。';
+    return true;
+  } catch(e) {
+    if (generation === inboxGeneration) { $('inboxItems').innerHTML = ''; $('inboxStatus').textContent = e.name === 'TimeoutError' ? '读取超时，请刷新重试。' : e.message; }
+    return false;
+  } finally { if (generation === inboxGeneration) { inboxLoading = false; updateInboxControls(); } }
+}
+$('adminCopyTab').addEventListener('click', () => { location.hash = 'admin'; });
+$('adminInboxTab').addEventListener('click', () => { location.hash = 'admin/inbox'; });
+$('inboxRefresh').addEventListener('click', () => loadInbox(true));
+$('inboxPrev').addEventListener('click', () => { if (!inboxLoading && inboxPage > 0) { inboxPage--; loadInbox(); } });
+$('inboxNext').addEventListener('click', () => { if (!inboxLoading && inboxHasNext) { inboxPage++; loadInbox(); } });
+
+function parsePublished(value){
+  if (!value || !Number.isSafeInteger(value.revision) || value.revision < 0 || typeof value.updated_at !== 'string') throw new Error('线上文字格式无法读取。');
+  return {copy: validateCopy(value.copy), revision: value.revision, updated_at: value.updated_at};
+}
+function acceptPublished(value){
+  const published = parsePublished(value);
+  if (publishedRevision !== null && published.revision < publishedRevision) return false;
+  const changed = publishedRevision !== published.revision;
+  publishedRevision = published.revision; publishedAt = published.updated_at;
+  copy = {...INITIAL_COPY, ...published.copy};
+  if (savedDraft && savedDraft.baseRevision === null && published.revision === 0) {
+    savedDraft.baseRevision = 0;
+    if (adminOpenedAt) editorBaseRevision = 0;
+    try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); } catch(e) {}
+  }
+  if (savedDraft && !savedDraft.baseCopy && savedDraft.baseRevision === published.revision) {
+    savedDraft.baseCopy = {...copy};
+    if (adminOpenedAt) editorBaseCopy = {...copy};
+    persistCopyDraft();
+  }
+  try { localStorage.setItem(LIVE_STORAGE, JSON.stringify({project: CMS_CONNECTION.supabaseUrl, ...published})); } catch(e) {}
+  if (changed) applyCopy();
+  updatePublishControls();
+  return true;
+}
+try {
+  const cached = JSON.parse(localStorage.getItem(LIVE_STORAGE));
+  if (cached?.project === CMS_CONNECTION.supabaseUrl) {
+    const published = parsePublished(cached);
+    publishedRevision = published.revision; publishedAt = published.updated_at;
+    copy = {...INITIAL_COPY, ...published.copy};
+  }
+  const draft = JSON.parse(localStorage.getItem(DRAFT_STORAGE));
+  if (draft?.version === 2 && draft.project === CMS_CONNECTION.supabaseUrl && (draft.baseRevision === null || Number.isSafeInteger(draft.baseRevision))) {
+    savedDraft = {...draft, copy: {...INITIAL_COPY, ...validateCopy(draft.copy)}, baseCopy: draft.baseCopy ? {...INITIAL_COPY, ...validateCopy(draft.baseCopy)} : null};
+  }
+} catch(e) {}
+// 旧后台的本地修改仅迁移成草稿，避免玩家浏览器覆盖作者的新发布。
+if (!savedDraft) {
+  try {
+    const previous = JSON.parse(localStorage.getItem(COPY_STORAGE));
+    if (previous?.version === 1 && previous.revision === bundle.revision) savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: null, copy: {...INITIAL_COPY, ...validateCopy(previous.copy)}};
+  } catch(e) {}
+}
+function draftDiffers(){ return savedDraft && (publishedRevision === 0 || COPY_SCHEMA.some(field => savedDraft.copy[field.key] !== copy[field.key])); }
+function persistCopyDraft(){
+  try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); return true; } catch(e) { return false; }
+}
+function clearCopyMerge(){ mergePlan = null; $('copyMerge').hidden = true; $('copyMergeFields').innerHTML = ''; }
+function rebaseCopyDraft(value, base, revision){
+  try { localStorage.setItem(DRAFT_STORAGE + '.before-merge', JSON.stringify(savedDraft)); } catch(e) {}
+  savedDraft = {...savedDraft, copy: value, baseCopy: {...base}, baseRevision: revision};
+  editorBaseRevision = revision; editorBaseCopy = {...base};
+  persistCopyDraft(); fillCopyEditor(value); clearCopyMerge();
+}
+function prepareCopyMerge(){
+  if (savedDraft.baseRevision === publishedRevision) return true;
+  const base = savedDraft.baseCopy, merged = {...copy}, conflicts = [];
+  for (const field of COPY_SCHEMA) {
+    const key = field.key, draft = savedDraft.copy[key], online = copy[key];
+    if (draft === online || (base && draft === base[key])) continue;
+    if (base && online === base[key]) merged[key] = draft;
+    else conflicts.push({key, label:field.label, draft, online});
+  }
+  if (!conflicts.length) { rebaseCopyDraft(merged, copy, publishedRevision); return true; }
+  mergePlan = {merged, conflicts, base:{...copy}, revision:publishedRevision};
+  $('copyMergeFields').innerHTML = conflicts.map(item => `<div class="merge-row"><h3>${esc(item.label)}</h3><div class="merge-versions"><div><strong>我的草稿</strong><pre>${esc(item.draft)}</pre></div><div><strong>当前线上</strong><pre>${esc(item.online)}</pre></div></div><label for="merge-${item.key}">本次发布使用：</label> <select id="merge-${item.key}"><option value="">请选择</option><option value="draft">我的草稿</option><option value="online">当前线上</option></select></div>`).join('');
+  $('copyMerge').hidden = false;
+  editorMessage('线上有较新的文字。请在上方选择有差异的内容，再点击“合并并更新到线上”；草稿已保留。');
+  $('copyMerge').scrollIntoView({block:'center'});
+  return false;
+}
+function updatePublishControls(){
+  $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || copyDirty || !savedDraft || !draftDiffers() || publishedRevision === null;
+  $('adminPublish').textContent = contentPublishing ? '正在更新…' : '更新到线上';
+  $('adminSave').disabled = contentPublishing;
+  $('adminLoadOnline').disabled = contentPublishing || contentLoading;
+  $('adminMergePublish').disabled = contentPublishing;
+  $('copyFields').querySelectorAll('textarea, button').forEach(input => { input.disabled = contentPublishing; });
+  $('publishStatus').textContent = publishedRevision === null ? '尚未读取到线上版本。' : (publishedRevision === 0 ? '线上正在使用初始文字。' : '线上版本 ' + publishedRevision + ' · ' + new Date(publishedAt).toLocaleString());
+}
+async function requestPublished(){
+  if (!CMS_CONNECTION.supabaseUrl || !CMS_CONNECTION.publishableKey) throw new Error('线上文字连接尚未配置。');
+  const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/emoji_site_content?id=eq.main&select=copy,revision,updated_at', {headers: contentHeaders(), cache: 'no-store', signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error(response.status === 404 ? '线上文字尚未初始化，请先完成数据库设置。' : '暂时无法读取线上文字，请稍后重试。');
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error('尚未找到线上文字，请先完成数据库设置。');
+  return parsePublished(rows[0]);
+}
+async function loadPublishedCopy(){
+  if (contentLoading || contentPublishing) return false;
+  contentLoading = true;
+  try {
+    const data = await requestPublished();
+    acceptPublished(data);
+    if (adminOpenedAt && !copyDirty && !savedDraft) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; }
+    return true;
+  } catch(e) {
+    if (adminOpenedAt) editorMessage(e.message + ' 已有草稿和游戏进度会保留。');
+    return false;
+  } finally { contentLoading = false; updatePublishControls(); }
+}
+function startContentSync(){
+  if (syncStarted) return;
+  syncStarted = true;
+  initializeAdminAuth();
+  loadPublishedCopy();
+  setInterval(() => { if (document.visibilityState !== 'hidden') loadPublishedCopy(); }, 5000);
+  addEventListener('focus', () => loadPublishedCopy());
+  addEventListener('online', () => loadPublishedCopy());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') loadPublishedCopy(); });
+}
+async function publishCopy(){
+  if (contentPublishing) return false;
+  if (copyDirty) { editorMessage('请先点击“保存草稿”，再更新到线上。'); return false; }
+  if (!savedDraft || !draftDiffers()) { editorMessage('没有待更新的文字。'); return false; }
+  if (publishedRevision === null) { editorMessage('正在读取线上文字，请稍后再更新。草稿仍保留。'); return false; }
+  if (!adminSession?.allowed) { editorMessage('请先登录管理员账号。'); return false; }
+  if (!prepareCopyMerge()) return false;
+  contentPublishing = true; updatePublishControls();
+  editorMessage('正在更新线上文字，请稍候…');
+  try {
+    const session = await ensureAdminSession();
+    let response, data;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/publish_emoji_copy', {method: 'POST', headers: {...contentHeaders(), Authorization:'Bearer '+session.access_token}, body: JSON.stringify({p_copy: validateCopy(savedDraft.copy), p_expected_revision: savedDraft.baseRevision}), signal: AbortSignal.timeout(15000)});
+      data = await response.json();
+      if (response.ok || data.code !== '40001') break;
+      acceptPublished(await requestPublished());
+      if (!prepareCopyMerge()) return false;
+      if (attempt === 1) throw new Error('线上文字正在更新，已合并并保留草稿。请再点击一次“更新到线上”。');
+    }
+    if (!response.ok) {
+      if (data.code === '42501' || response.status === 401 || response.status === 403) { clearAdminSession(); throw new Error('当前账号没有更新权限或登录已过期，请重新登录管理员账号。'); }
+      throw new Error('更新失败，请稍后重试。已保存的草稿仍保留。');
+    }
+    const published = parsePublished(data);
+    acceptPublished(published);
+    editorBaseRevision = published.revision; editorBaseCopy = {...copy};
+    savedDraft = {...savedDraft, copy:{...copy}, baseCopy:{...copy}, baseRevision: published.revision};
+    persistCopyDraft(); fillCopyEditor(copy); clearCopyMerge();
+    editorMessage('已更新到线上。已打开的游戏会在约 5 秒内同步，刷新页面也可立即查看；关卡进度不会重置。');
+    return true;
+  } catch(e) {
+    editorMessage(e.name === 'TimeoutError' || e.name === 'AbortError' ? '暂未收到更新结果。请稍后载入线上文字核对，避免重复覆盖；草稿仍保留。' : (e instanceof TypeError ? '网络连接失败，草稿仍保留，请稍后重试。' : e.message));
+    return false;
+  } finally { contentPublishing = false; updatePublishControls(); }
+}
+$('adminPublish').addEventListener('click', publishCopy);
+$('adminMergeCancel').addEventListener('click', () => { clearCopyMerge(); editorMessage('尚未更新线上，草稿已保留。'); });
+$('adminMergePublish').addEventListener('click', async () => {
+  if (!mergePlan || copyDirty || contentPublishing || !adminSession?.allowed) return;
+  const plan = mergePlan, selected = {...plan.merged};
+  for (const item of plan.conflicts) {
+    const choice = $('merge-' + item.key).value;
+    if (choice !== 'draft' && choice !== 'online') { editorMessage('请为每一项选择“我的草稿”或“当前线上”。'); $('merge-' + item.key).focus(); return; }
+    selected[item.key] = item[choice];
+  }
+  rebaseCopyDraft(selected, plan.base, plan.revision);
+  if (!draftDiffers()) { updatePublishControls(); editorMessage('已保留当前线上文字，无需重复发布。'); return; }
+  await publishCopy();
+});
+$('adminLoadOnline').addEventListener('click', async () => {
+  if ((copyDirty || draftDiffers()) && !window.confirm('载入线上文字会替换当前草稿。需要保留的话，请先“备份文字”。继续载入？')) return;
+  if (contentPublishing || contentLoading) return;
+  contentLoading = true; updatePublishControls();
+  try {
+    acceptPublished(await requestPublished());
+    savedDraft = null; copyDirty = false; editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; clearCopyMerge();
+    try { localStorage.removeItem(DRAFT_STORAGE); localStorage.removeItem(COPY_STORAGE); } catch(e) {}
+    fillCopyEditor(copy); editorMessage('已载入最新线上文字。修改后先保存草稿，再更新到线上。');
+  } catch(e) { editorMessage(e.message + ' 当前草稿未更改。'); }
+  finally { contentLoading = false; updatePublishControls(); }
+});
+
+const text = (key, values = {}) => copy[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+// 只生成段落、列表和行内格式；原始 HTML 始终作为文字显示。
+function markdownInline(value, depth = 0){
+  const source = String(value); let html = '', i = 0;
+  while (i < source.length) {
+    if (source[i] === '\\' && /[\\*_`]/.test(source[i + 1] || '')) { html += esc(source[i + 1]); i += 2; continue; }
+    const marker = source[i] === '`' ? '`' : ['**', '__'].find(m => source.startsWith(m, i));
+    if (marker && depth < 4) {
+      let end = source.indexOf(marker, i + marker.length);
+      while (end > 0 && source[end - 1] === '\\') end = source.indexOf(marker, end + marker.length);
+      if (end > i + marker.length && !source.slice(i + marker.length, end).includes('\n')) {
+        const body = source.slice(i + marker.length, end), tag = marker === '`' ? 'code' : 'strong';
+        html += `<${tag}>${marker === '`' ? esc(body) : markdownInline(body, depth + 1)}</${tag}>`;
+        i = end + marker.length; continue;
+      }
+    }
+    html += source[i] === '\n' ? '<br>' : esc(source[i]); i++;
+  }
+  return html;
+}
+function markdownBlocks(value){
+  const lines = String(value).replace(/\r\n?/g, '\n').split('\n');
+  const item = line => line.match(/^\s{0,3}(?:(\d{1,9})[.)]|([-+*]))\s+(.+)$/);
+  let html = '', paragraph = [], list = '';
+  const flush = () => { if (paragraph.length) { html += '<p>' + markdownInline(paragraph.join('\n')) + '</p>'; paragraph = []; } };
+  const closeList = () => { if (list) { html += `</${list}>`; list = ''; } };
+  for (const line of lines) {
+    const match = item(line);
+    const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
+    if (heading) {
+      flush(); closeList(); const tag = 'h' + heading[1].length;
+      html += `<${tag}>${markdownInline(heading[2])}</${tag}>`;
+    } else if (match) {
+      flush(); const kind = match[1] ? 'ol' : 'ul';
+      if (list !== kind) { closeList(); list = kind; html += `<${kind}${match[1] ? ` start="${Number(match[1])}"` : ''}>`; }
+      html += `<li${match[1] ? ` value="${Number(match[1])}"` : ''}>${markdownInline(match[3])}</li>`;
+    } else if (!line.trim()) { flush(); closeList(); }
+    else { closeList(); paragraph.push(line); }
+  }
+  flush(); closeList(); return html;
+}
+// 旧版规则每行自动编号，载入编辑器时转换为可编辑的 Markdown 编号。
+function rulesMarkdown(value){
+  return value === LEGACY_RULES ? COPY_DEFAULTS.rules : value;
+}
+function ruleSections(value, controls){
+  const heading = /(?:^|\n)[ \t]{0,3}#{1,6}[ \t]+操作方法[ \t]*\r?(?:\n|$)/.exec(value);
+  if (!heading) return {rules:value, controls};
+  const embedded = value.slice(heading.index + heading[0].length).trim();
+  return {rules:value.slice(0, heading.index).trim(), controls: controls === COPY_DEFAULTS.controls && embedded ? embedded : controls};
+}
+let rulesCollapsed = store.get('rulesCollapsed') === true;
+let recordCollapsed = store.get('recordCollapsed') === true;
+function updateRecordToggle(){
+  $('recordBody').hidden = recordCollapsed;
+  $('recordToggle').setAttribute('aria-expanded', String(!recordCollapsed));
+  $('recordToggle').textContent = recordCollapsed ? '展开' : '收起';
+}
+$('recordToggle').addEventListener('click', () => { recordCollapsed = !recordCollapsed; store.set('recordCollapsed', recordCollapsed); updateRecordToggle(); });
+function updateRulesToggle(){
+  $('rulesBody').hidden = rulesCollapsed;
+  $('rulesToggle').setAttribute('aria-expanded', String(!rulesCollapsed));
+  applyFormattedCopy('rulesToggle', rulesCollapsed ? 'rulesExpand' : 'rulesCollapse');
+}
+$('rulesToggle').addEventListener('click', () => { rulesCollapsed = !rulesCollapsed; store.set('rulesCollapsed', rulesCollapsed); updateRulesToggle(); });
+const BLOCK_COPY = new Set(['rules', 'controls', 'about', 'failureBody', 'commentIntro', 'commentPrivacy', 'readingsIntro', 'recordEmpty']);
+function copyHTML(key, values = {}){
+  const safeValues = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value).replace(/[\\*_`]/g, '\\$&')]));
+  const sections = ruleSections(text('rules'), text('controls'));
+  const value = key === 'rules' || key === 'controls' ? sections[key] : text(key, safeValues);
+  return BLOCK_COPY.has(key) ? markdownBlocks(key === 'rules' ? rulesMarkdown(value) : value) : markdownInline(value);
+}
+function applyFormattedCopy(id, key, values = {}){ $(id).innerHTML = copyHTML(key, values); $(id).classList.add('md-content'); }
+const paragraphs = markdownBlocks;
+function helpHTML(){ return copyHTML('rules') + '<div class="muted rules-controls md-content">' + copyHTML('controls') + '</div>'; }
+function aboutHTML(){ return copyHTML('about'); }
+function applyCopy(){
+  document.title = text('title');
+  for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', lrT: 'learnTitle', mGame: 'menuGame', mHelp: 'menuHelp', bNext: 'next', bPrev: 'prev'})) applyFormattedCopy(id, key);
+  $('face').setAttribute('aria-label', text('restartLabel'));
+  $('rulesBody').innerHTML = copyHTML('rules'); $('rulesBody').classList.add('md-content');
+  applyFormattedCopy('operationsTitle', 'operationsTitle'); applyFormattedCopy('operationsBody', 'controls'); updateRulesToggle();
+  if (G) renderRecord();
+  applyCommentCopy();
+  if (G) render();
+}
+function editorMessage(message){ $('adminMessage').textContent = message; }
+function fillCopyEditor(value){
+  $('copyFields').innerHTML = COPY_FIELDS.map(group => `<fieldset class="copy-group"><legend>${esc(group.label)}</legend><div class="copy-grid">${group.fields.filter(field => !RETIRED_COPY.has(field.key)).map(field => {
+    const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
+    const sections = ruleSections(value.rules, value.controls);
+    const source = field.key === 'rules' ? rulesMarkdown(sections.rules) : field.key === 'controls' ? sections.controls : value[field.key];
+    return `<div class="copy-field${block ? ' wide' : ''}"><label for="${id}">${esc(field.label)}</label>
+      <div class="md-toolbar" role="group" aria-label="${esc(field.label)}格式"><button type="button" data-md-action="bold" data-field="${field.key}" aria-label="加粗${esc(field.label)}"><strong>B</strong> 加粗</button>${block ? `<button type="button" data-md-action="number" data-field="${field.key}">编号列表</button>` : ''}</div>
+      <textarea id="${id}" name="${field.key}" class="${block ? '' : 'md-inline-input'}" rows="${field.key === 'rules' ? 12 : block ? 4 : 2}" maxlength="10000" aria-describedby="${hint}">${esc(source)}</textarea>
+      <small id="${hint}">${esc(field.hint || (block ? '支持 **加粗**、编号列表、项目列表和空行分段。' : '支持 **加粗**，标题和按钮按行内格式显示。'))}</small>
+      <div><small>显示预览</small><div class="md-preview md-content" id="preview-${field.key}">${block ? markdownBlocks(source) : markdownInline(source)}</div></div></div>`;
+  }).join('')}</div></fieldset>`).join('');
+}
+function readCopyEditor(){ return validateCopy(Object.fromEntries(COPY_SCHEMA.map(field => [field.key, RETIRED_COPY.has(field.key) ? copy[field.key] : $('copy-' + field.key).value]))); }
+function saveCopyEditor(){
+  if (contentPublishing) return false;
+  let draft;
+  try { draft = readCopyEditor(); } catch(e) { editorMessage(e.message); return false; }
+  clearCopyMerge();
+  savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: editorBaseRevision, baseCopy:editorBaseCopy ? {...editorBaseCopy} : null, copy: draft};
+  const persisted = persistCopyDraft();
+  copyDirty = false;
+  updatePublishControls();
+  editorMessage(persisted ? '草稿已保存，线上文字未更改。确认后点击“更新到线上”。' : '草稿已暂存，但当前浏览器无法长期保存；请及时更新到线上或备份文字。');
+  return true;
+}
+function enterAdmin(){
+  if (adminOpenedAt) return;
+  closeMenus(); closeDlg();
+  adminOpenedAt = Date.now();
+  fillCopyEditor(savedDraft ? savedDraft.copy : copy); editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision; editorBaseCopy = savedDraft ? (savedDraft.baseCopy ? {...savedDraft.baseCopy} : null) : {...copy}; $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
+  $('gamePage').hidden = true; $('admin').hidden = false;
+  updateAdminAuthUI();
+  editorMessage(savedDraft ? '已载入上次保存的草稿；线上文字尚未因此改变。' : '当前线上文字已载入，修改后先保存草稿，再更新到线上。');
+  window.scrollTo(0, 0);
+  $('adminBack').focus();
+}
+function leaveAdmin(){
+  const paused = Date.now() - adminOpenedAt;
+  if (t0) t0 += paused;
+  fuses.forEach(fuse => fuse.end += paused);
+  adminOpenedAt = 0; copyDirty = false;
+  $('admin').hidden = true; $('gamePage').hidden = false;
+  render(); $('adminEntry').focus({preventScroll: true}); window.scrollTo(0, 0);
+}
+function routeAdmin(){
+  const target = location.hash, adminTarget = target === '#admin' || target === '#admin/inbox';
+  if (contentPublishing && !adminTarget) { location.hash = 'admin'; return; }
+  if (adminOpenedAt && !adminTarget) {
+    if (copyDirty && !window.confirm('有尚未保存的文字修改。放弃修改并返回页面？')) { location.hash = 'admin'; return; }
+    leaveAdmin();
+  }
+  if (commentOpenedAt && target !== '#comment') leaveComment();
+  if (adminTarget) { enterAdmin(); updateAdminAuthUI(); if (target === '#admin/inbox' && adminSession?.allowed && !inboxLoaded) loadInbox(true); }
+  else if (target === '#comment') enterComment();
+  startContentSync();
+}
+function downloadFile(name, contents, type){
+  const url = URL.createObjectURL(new Blob([contents], {type}));
+  const link = document.createElement('a'); link.href = url; link.download = name;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportedGame(value){
+  const data = JSON.stringify({version: 1, revision: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2), copy: validateCopy(value), connection: validateConnection(connection)}).replace(/</g, '\\u003c');
+  return EXPORT_SOURCE.replace(/(<script type="application\/json" id="siteCopy">)[\s\S]*?(<\/script>)/, (_, open, close) => open + data + close);
+}
+$('copyForm').addEventListener('submit', event => { event.preventDefault(); saveCopyEditor(); });
+function copyEditorChanged(field){
+  clearCopyMerge();
+  if (field && Object.hasOwn(COPY_DEFAULTS, field)) {
+    const value = $('copy-' + field).value;
+    $('preview-' + field).innerHTML = BLOCK_COPY.has(field) ? markdownBlocks(value) : markdownInline(value);
+  }
+  copyDirty = true; updatePublishControls(); editorMessage('有未保存的修改。请先保存草稿，再更新到线上。');
+}
+$('copyForm').addEventListener('input', event => {
+  if (event.target?.closest?.('#copyMerge')) return;
+  copyEditorChanged(event.target?.name);
+});
+$('copyFields').addEventListener('click', event => {
+  const button = event.target.closest('button[data-md-action]'); if (!button) return;
+  const field = button.dataset.field; if (!Object.hasOwn(COPY_DEFAULTS, field)) return;
+  const input = $('copy-' + field), start = input.selectionStart, end = input.selectionEnd;
+  let from = start, to = end, replacement;
+  if (button.dataset.mdAction === 'bold') replacement = '**' + (input.value.slice(start, end) || '加粗文字') + '**';
+  else {
+    from = input.value.lastIndexOf('\n', start - 1) + 1;
+    to = input.value.indexOf('\n', end); if (to < 0) to = input.value.length;
+    replacement = (input.value.slice(from, to) || '列表内容').split('\n').map((line, i) => `${i + 1}. ${line.replace(/^\s*(?:\d+[.)]|[-+*])\s+/, '')}`).join('\n');
+  }
+  if (input.value.length - (to - from) + replacement.length > 10000) { editorMessage('文字不能超过 10000 字。'); return; }
+  input.setRangeText(replacement, from, to, 'select'); input.focus(); copyEditorChanged(field);
+});
+$('adminBack').addEventListener('click', () => { location.hash = ''; });
+$('adminPreview').addEventListener('click', () => { location.hash = ''; });
+$('adminExport').addEventListener('click', () => {
+  if (!saveCopyEditor()) return;
+  downloadFile('Emoji Minesweeper.html', exportedGame(savedDraft.copy), 'text/html;charset=utf-8');
+  editorMessage('已导出草稿副本。导出不会更新线上文字；日常发布请使用“更新到线上”。');
+});
+$('adminBackup').addEventListener('click', () => {
+  try {
+    downloadFile('扫雷游戏-文字备份.json', JSON.stringify({version: 1, copy: readCopyEditor()}, null, 2), 'application/json;charset=utf-8');
+    editorMessage(copyDirty ? '已备份当前草稿；页面修改尚未保存。' : '已导出文字备份，可在后台重新导入。');
+  } catch(e) { editorMessage(e.message); }
+});
+$('adminImport').addEventListener('click', () => { $('adminFile').value = ''; $('adminFile').click(); });
+$('adminFile').addEventListener('change', async () => {
+  const file = $('adminFile').files[0]; if (!file) return;
+  try {
+    if (file.size > 1000000) throw new Error('备份文件过大，请选择本后台导出的文字备份。');
+    const data = JSON.parse(await file.text());
+    if (data.version !== 1 || !data.copy || !Object.keys(data.copy).length) throw new Error('请选择本后台导出的文字备份。');
+    const imported = validateCopy(data.copy);
+    if (copyDirty && !window.confirm('导入将替换尚未保存的修改，继续导入？')) return;
+    fillCopyEditor({...INITIAL_COPY, ...imported}); copyDirty = true;
+    updatePublishControls(); editorMessage('文字已导入草稿。请先保存，再更新到线上。');
+  } catch(e) { editorMessage(e instanceof SyntaxError ? '文件无法读取，请选择有效的文字备份。' : e.message); }
+});
+$('adminDefaults').addEventListener('click', () => {
+  if (!window.confirm('将草稿恢复为此游戏文件最初的文字？只有更新到线上后，玩家才会看到更改。')) return;
+  fillCopyEditor(INITIAL_COPY); copyDirty = true; updatePublishControls(); editorMessage('已将初始文字载入草稿。请先保存，再更新到线上。');
+});
+addEventListener('hashchange', routeAdmin);
+addEventListener('beforeunload', event => { if (copyDirty || contentPublishing) { event.preventDefault(); event.returnValue = ''; } });
+
+/* 最后进入留言页；提交失败保留草稿，同一次提交使用同一个编号避免重复记录。 */
+let commentOpenedAt = 0, commentSubmitting = false, commentContext = null, commentDraft = store.get('commentDraft') || {};
+function applyCommentCopy(){
+  for (const [id, key] of Object.entries({bComment:'commentButton',commentEntry:'commentEntry',commentTitle:'commentTitle',commentIntro:'commentIntro',commentNameLabel:'commentName',commentBodyLabel:'commentBody',commentPrivacy:'commentPrivacy',commentBack:'commentBack',commentThanks:'commentThanks',commentSuccess:'commentSuccess'})) applyFormattedCopy(id, key);
+  $('commentName').placeholder = text('commentNamePlaceholder');
+  $('commentBody').placeholder = text('commentPlaceholder');
+  applyFormattedCopy('commentSubmit', commentSubmitting ? 'commentSubmitting' : 'commentSubmit');
+}
+function saveCommentDraft(){
+  commentDraft = {...commentDraft, nickname: $('commentName').value, body: $('commentBody').value};
+  if ((commentDraft.nickname.trim() || commentDraft.body.trim()) && !commentDraft.input_started_at) commentDraft.input_started_at = new Date().toISOString();
+  store.set('commentDraft', commentDraft);
+  $('commentCount').textContent = `${$('commentBody').value.length} / 2000`;
+}
+function enterComment(){
+  if (commentOpenedAt) return;
+  closeMenus(); closeDlg(); commentOpenedAt = Date.now();
+  const gameRecord = gameRecordSnapshot();
+  commentContext = {level: lv + 1, result: phase, elapsed_seconds: Math.min(999, roundSnapshot()?.elapsed_seconds ?? elapsed), play_seconds:gameRecord.total_play_seconds, game_record:gameRecord};
+  $('gamePage').hidden = true; $('admin').hidden = true; $('commentPage').hidden = false;
+  if (!commentSubmitting) {
+    $('commentName').value = typeof commentDraft.nickname === 'string' ? commentDraft.nickname.slice(0, 60) : '';
+    $('commentBody').value = typeof commentDraft.body === 'string' ? commentDraft.body.slice(0, 2000) : '';
+    $('commentForm').hidden = false; $('commentDone').hidden = true; $('commentMessage').textContent = '';
+  }
+  applyCommentCopy(); saveCommentDraft(); window.scrollTo(0, 0); $('commentBody').focus({preventScroll: true});
+}
+function leaveComment(){
+  const paused = Date.now() - commentOpenedAt;
+  if (t0) t0 += paused;
+  fuses.forEach(fuse => fuse.end += paused);
+  commentOpenedAt = 0; $('commentPage').hidden = true;
+  $('gamePage').hidden = false; render(); window.scrollTo(0, 0);
+}
+function submissionId(){
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16)); bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
+async function submitComment(event){
+  event.preventDefault();
+  if (commentSubmitting) return;
+  const body = $('commentBody').value.trim(), nickname = $('commentName').value.trim();
+  if (!body) { $('commentMessage').textContent = text('commentRequired'); $('commentBody').focus(); return; }
+  if (body.length > 2000 || nickname.length > 60) { $('commentMessage').textContent = text('commentTooLong'); return; }
+  saveCommentDraft();
+  if (!connection.supabaseUrl || !connection.publishableKey) { $('commentMessage').textContent = text('commentError'); return; }
+  const values = {nickname, body, ...commentContext, input_started_at:commentDraft.input_started_at || new Date().toISOString()}, fingerprint = JSON.stringify(values);
+  const pending = commentDraft.pending;
+  const id = pending?.fingerprint === fingerprint && /^[0-9a-f-]{36}$/i.test(pending.id || '') ? pending.id : submissionId();
+  commentDraft.pending = {id, fingerprint}; store.set('commentDraft', commentDraft);
+  commentSubmitting = true; $('commentSubmit').disabled = true; $('commentName').disabled = true; $('commentBody').disabled = true;
+  $('commentMessage').textContent = ''; applyCommentCopy();
+  const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const headers = {'Content-Type':'application/json', apikey:connection.publishableKey, Prefer:'return=minimal'};
+    if (!connection.publishableKey.startsWith('sb_publishable_')) headers.Authorization = 'Bearer ' + connection.publishableKey;
+    const response = await fetch(connection.supabaseUrl + '/rest/v1/emoji_mines_comments', {method:'POST', headers, body:JSON.stringify({id, ...values}), signal:controller.signal});
+    if (!response.ok) {
+      let error = {}; try { error = await response.json(); } catch(e) {}
+      if (!(response.status === 409 && error.code === '23505')) throw new Error('comment-submit-failed');
+    }
+    commentDraft = {}; store.set('commentDraft', commentDraft);
+    $('commentName').value = ''; $('commentBody').value = ''; $('commentCount').textContent = '0 / 2000';
+    $('commentForm').hidden = true; $('commentDone').hidden = false;
+    $('commentMessage').textContent = text('commentSuccess');
+  } catch(e) {
+    $('commentMessage').textContent = text('commentError');
+  } finally {
+    clearTimeout(timeout); commentSubmitting = false;
+    $('commentSubmit').disabled = false; $('commentName').disabled = false; $('commentBody').disabled = false;
+    applyCommentCopy();
+  }
+}
+$('commentForm').addEventListener('submit', submitComment);
+$('commentForm').addEventListener('input', saveCommentDraft);
+$('commentBack').addEventListener('click', () => { location.hash = ''; });
+$('bComment').addEventListener('click', () => { location.hash = 'comment'; });
+
+const FUSE = 10000;
+let countdownPenaltyTimer = null;
+function clearCountdownPenalty(){
+  clearTimeout(countdownPenaltyTimer); countdownPenaltyTimer = null;
+  $('countdownFrame').classList.remove('penalty-active');
+}
+function showCountdownPenalty(){
+  clearCountdownPenalty();
+  const frame = $('countdownFrame');
+  void frame.offsetWidth;
+  frame.classList.add('penalty-active');
+  countdownPenaltyTimer = setTimeout(clearCountdownPenalty, 900);
+}
+/* 音效在玩家操作后启用，不依赖外部音频文件。 */
+let gameAudio = null, lastFuseBeat = '', audioResume = null;
+let soundEnabled = store.get('soundEnabled') !== false;
+function renderSoundControl(){
+  $('bSound').textContent = soundEnabled ? '音效：开' : '音效：关';
+  $('bSound').setAttribute('aria-pressed', String(soundEnabled));
+}
+function unlockGameAudio(){
+  if (!soundEnabled) return Promise.resolve(false);
+  try {
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if ((!gameAudio || gameAudio.state === 'closed') && AudioEngine) {
+      gameAudio = new AudioEngine();
+      gameAudio.onstatechange = () => {
+        if (gameAudio.state === 'running' && soundEnabled) updateFuseSound();
+      };
+      const source = gameAudio.createBufferSource();
+      source.buffer = gameAudio.createBuffer(1, 1, gameAudio.sampleRate);
+      source.connect(gameAudio.destination); source.start(0);
+      source.onended = () => source.disconnect();
+    }
+    if (!gameAudio) return Promise.resolve(false);
+    if (gameAudio.state === 'running') return Promise.resolve(true);
+    if (!audioResume) audioResume = Promise.resolve(gameAudio.resume()).then(() => {
+      const ready = soundEnabled && gameAudio.state === 'running';
+      if (ready) updateFuseSound();
+      return ready;
+    }).catch(() => false).finally(() => { audioResume = null; });
+    return audioResume;
+  } catch(e) { return Promise.resolve(false); }
+}
+function playFuseBeat(seconds){
+  if (!soundEnabled || !gameAudio || gameAudio.state !== 'running' || document.hidden) return false;
+  try {
+    const now = gameAudio.currentTime, oscillator = gameAudio.createOscillator(), gain = gameAudio.createGain();
+    oscillator.type = 'square'; oscillator.frequency.value = seconds <= 3 ? 1100 : 760;
+    gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.12, now + .006); gain.gain.exponentialRampToValueAtTime(.0001, now + .11);
+    oscillator.connect(gain); gain.connect(gameAudio.destination);
+    oscillator.start(now); oscillator.stop(now + .12);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    return true;
+  } catch(e) { return false; }
+}
+function playExplosionEffect(){
+  const playSound = () => {
+  if (soundEnabled && gameAudio?.state === 'running' && !document.hidden) {
+    try {
+      const now = gameAudio.currentTime, duration = .65;
+      const buffer = gameAudio.createBuffer(1, Math.ceil(gameAudio.sampleRate * duration), gameAudio.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      const source = gameAudio.createBufferSource(), filter = gameAudio.createBiquadFilter(), gain = gameAudio.createGain();
+      source.buffer = buffer; filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2200, now); filter.frequency.exponentialRampToValueAtTime(90, now + duration);
+      gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.65, now + .012); gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(gameAudio.destination);
+      source.start(now); source.stop(now + duration);
+      source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+    } catch(e) {}
+  }
+  };
+  if (soundEnabled && gameAudio?.state !== 'running') unlockGameAudio().then(ready => { if (ready) playSound(); });
+  else playSound();
+  const windowFrame = $('win');
+  windowFrame.classList.remove('explosion-shake');
+  void windowFrame.offsetWidth;
+  windowFrame.classList.add('explosion-shake');
+}
+function updateFuseSound(){
+  if (!fuses.length) { lastFuseBeat = ''; return; }
+  const next = fuses.reduce((a, b) => a.end <= b.end ? a : b);
+  const seconds = Math.ceil(remaining(next) / 1000), beat = next.id + ':' + seconds;
+  if (beat !== lastFuseBeat && seconds > 0 && playFuseBeat(seconds)) lastFuseBeat = beat;
+}
+$('bSound').addEventListener('click', () => {
+  soundEnabled = !soundEnabled; store.set('soundEnabled', soundEnabled); renderSoundControl();
+  if (soundEnabled) unlockGameAudio().then(ready => { if (ready && !fuses.length) playFuseBeat(10); });
+  else { lastFuseBeat = ''; if (gameAudio?.state === 'running') gameAudio.suspend().catch(() => {}); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && soundEnabled && fuses.length) unlockGameAudio();
+});
+renderSoundControl();
+let maxLv = Math.min(Math.max(+store.get('maxLv') || 0, 0), 4);
+let lv = Math.min(Math.max(+store.get('lv') || 0, 0), maxLv);
+const savedPasses = store.get('passedLevels.v2');
+const completedLevels = new Set((Array.isArray(savedPasses) ? savedPasses : Array.from({length:Math.floor(maxLv)}, (_, i) => i)).filter(i => Number.isInteger(i) && i >= 0 && i < LEVELS.length));
+const record = new Set([...completedLevels].flatMap(i => LEVELS[i].add));
+
+let G, phase, opened, flags, locked, lit, gstate, fuses, flagMode = false, fuseSeq = 0, t0 = 0, elapsed = 0, timer = null, pressing = false, focusI = 0, evt = '', lastExplosion = null, revealed = new Set();
+
+/* 只记录当前标签页的游玩概要；提交留言时才随留言写入数据库。 */
+const GAME_LOG_STORAGE = 'emojims.play-session.v1';
+let playLog = {version:1, session_started_at:null, attempts:[], omitted_attempts:0, omitted_seconds:0};
+try {
+  const previous = JSON.parse(sessionStorage.getItem(GAME_LOG_STORAGE));
+  if (previous?.version === 1 && Array.isArray(previous.attempts)) {
+    playLog = {version:1, session_started_at:previous.session_started_at || null, attempts:previous.attempts.slice(-100), omitted_attempts:Number(previous.omitted_attempts) || 0, omitted_seconds:Number(previous.omitted_seconds) || 0};
+    if (previous.current?.started_at && previous.current.result === 'playing') playLog.attempts.push({...previous.current,result:'interrupted'});
+  }
+} catch(e) {}
+let currentRound = null;
+function trimPlayLog(){
+  while (playLog.attempts.length > 100) { const row = playLog.attempts.shift(); playLog.omitted_attempts++; playLog.omitted_seconds += Number(row.elapsed_seconds) || 0; }
+}
+function roundSnapshot(result = phase){
+  if (!currentRound) return null;
+  const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || Date.now();
+  const seconds = t0 ? Math.max(0, Math.floor((endpoint - t0) / 1000)) : 0;
+  return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
+}
+function gameRecordSnapshot(){
+  trimPlayLog();
+  const current = currentRound && !currentRound.finished && currentRound.started_at ? roundSnapshot() : null;
+  const total = playLog.omitted_seconds + playLog.attempts.reduce((sum, row) => sum + (Number(row.elapsed_seconds) || 0), 0) + (current?.elapsed_seconds || 0);
+  return {...playLog, completed_levels:[...completedLevels].map(i => i + 1).sort((a,b) => a-b), current, total_play_seconds:Math.min(31536000,Math.max(0,Math.floor(total)))};
+}
+function persistPlayLog(){
+  try { sessionStorage.setItem(GAME_LOG_STORAGE, JSON.stringify(gameRecordSnapshot())); } catch(e) {}
+}
+function finishRound(result){
+  if (!currentRound || currentRound.finished || (!currentRound.started_at && result === 'restarted')) return;
+  currentRound.ended_at_ms = Date.now();
+  playLog.attempts.push(roundSnapshot(result)); currentRound.finished = true;
+  persistPlayLog();
+}
+addEventListener('beforeunload', persistPlayLog);
+
+/* ── 图形 ── */
+const SEG = {a:'1.5,.5 11.5,.5 9,3.2 4,3.2', b:'12.3,1.3 12.3,10.8 9.7,9.8 9.7,3.9', c:'12.3,12.2 12.3,21.7 9.7,19.1 9.7,13.2', d:'1.5,22.5 11.5,22.5 9,19.8 4,19.8', e:'.7,12.2 3.3,13.2 3.3,19.1 .7,21.7', f:'.7,1.3 3.3,3.9 3.3,9.8 .7,10.8', g:'1.6,11.5 3.8,10.2 9.2,10.2 11.4,11.5 9.2,12.8 3.8,12.8'};
+const DIG = {0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g'};
+function led(el, v, label){
+  v = Math.max(-99, Math.min(999, v));
+  const s = v < 0 ? '-' + String(-v).padStart(2, '0') : String(v).padStart(3, '0');
+  el.setAttribute('aria-label', label + ' ' + v);
+  if (el.dataset.v === s) return;
+  el.dataset.v = s;
+  el.innerHTML = '<rect width="41" height="25" fill="#000"/>' + [...s].map((ch, k) => `<g transform="translate(${1 + k * 13} 1)">${Object.entries(SEG).map(([n, p]) => `<polygon points="${p}" fill="${DIG[ch].includes(n) ? '#ff1a00' : '#3a0400'}"/>`).join('')}</g>`).join('');
+}
+const MOUTH = '<path d="M6.2 11.8q3.8 3.8 7.6 0" fill="none" stroke="#000" stroke-width="1.1"/>';
+const EYES = '<circle cx="7.2" cy="8" r="1.1"/><circle cx="12.8" cy="8" r="1.1"/>';
+const FACES = {
+  smile: EYES + MOUTH,
+  ooh: EYES + '<circle cx="10" cy="13.2" r="1.8" fill="none" stroke="#000" stroke-width="1.1"/>',
+  win: '<path d="M3.4 7.4h13.2" stroke="#000" stroke-width=".9"/><path d="M4.3 7.1h4.6v2q-2.3 1.9-4.6 0zM11.1 7.1h4.6v2q-2.3 1.9-4.6 0z"/>' + MOUTH,
+  dead: '<path d="M5.8 6.6l2.6 2.6M8.4 6.6l-2.6 2.6M11.6 6.6l2.6 2.6M14.2 6.6l-2.6 2.6" stroke="#000" stroke-width=".9"/><path d="M6.4 14.6q3.6-3.4 7.2 0" fill="none" stroke="#000" stroke-width="1.1"/>'
+};
+let faceNow = '';
+function renderFace(){
+  const s = phase === 'passed' ? 'win' : phase === 'failed' ? 'dead' : (pressing || fuses.length) ? 'ooh' : 'smile';
+  if (s === faceNow) return; faceNow = s;
+  $('faceSvg').innerHTML = '<circle cx="10" cy="10" r="8.3" fill="#ff0" stroke="#000" stroke-width="1"/>' + FACES[s];
+}
+const FLAG = '<svg class="fl" viewBox="0 0 10 10" aria-hidden="true"><path d="M5.2 1v5.4" stroke="#000" stroke-width="1"/><path d="M5.4 .8L1.2 3l4.2 2.2z" fill="#f00"/><path d="M3.6 6.4h3.2v1H3.6zM2 7.4h6.4v1.4H2z"/></svg>';
+const MINE = '<svg class="mic" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .6v8.8M.6 5h8.8M1.9 1.9l6.2 6.2M8.1 1.9l-6.2 6.2" stroke="#000" stroke-width=".9"/><circle cx="5" cy="5" r="2.9"/><rect x="3.4" y="3.4" width="1.3" height="1.3" fill="#fff"/></svg>';
+
+/* ── 一局 ── */
+function layout(){
+  const side = Math.min(260, Math.max(200, innerWidth * .2));
+  const avail = innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth, 760) - 24 - 24 - 6;
+  const cs = Math.max(22, Math.min(40, Math.floor(avail / N)));
+  $('gameColumn').style.setProperty('--game-width', (cs * N + 30) + 'px');
+  const w = $('win');
+  w.style.setProperty('--cs', cs + 'px'); w.style.setProperty('--n', N); w.style.setProperty('--bv', (cs >= 30 ? 3 : 2) + 'px');
+}
+function reset(){
+  finishRound('restarted');
+  lastFuseBeat = ''; $('win').classList.remove('explosion-shake');
+  clearCountdownPenalty();
+  lastExplosion = null;
+  closeMenus(); closeDlg();
+  opened = new Set(); flags = new Set(); locked = new Set(); lit = new Set();
+  fuses = []; t0 = 0; elapsed = 0; pressing = false; evt = ''; focusI = 0; revealed = new Set();
+  store.set('lv', lv);
+  G = makeBoard(lv, 'all', 2500); N = G.n; phase = 'playing';
+  gstate = G.groups.map(() => 'idle');
+  currentRound = {level:lv + 1, started_at:null, finished:false};
+  layout();
+  if (!timer) timer = setInterval(tick, 100);
+  render();
+}
+const other = (gid, c) => G.groups[gid].cells.find(x => x !== c);
+const remaining = f => Math.max(0, f.end - Date.now());
+const resolvedCell = x => G.gAt[x].some(id => gstate[id] === 'exploded' || gstate[id] === 'defused');
+const label = (g, masked) => { const b = breakdown(g.w.k, g.e[0], g.e[1]); return `${b.pre}【${masked ? '×'.repeat(b.mid.length) : b.mid}】${b.post}`; };
+function openSafe(s){
+  const st = [s];
+  while (st.length) { const c = st.pop(); if (opened.has(c) || G.danger[c] || flags.has(c)) continue; opened.add(c); if (G.num[c] === 0) nb(c).forEach(x => st.push(x)); }
+}
+function act(fn){
+  if (phase !== 'playing') return;
+  unlockGameAudio();
+  if (!t0) { t0 = Date.now(); if (currentRound) currentRound.started_at = new Date(t0).toISOString(); if (!playLog.session_started_at) playLog.session_started_at = new Date(t0).toISOString(); }
+  fn(); persistPlayLog();
+}
+function openCell(c){
+  if (phase !== 'playing' || opened.has(c) || flags.has(c) || locked.has(c) || lit.has(c)) return;
+  if (!G.danger[c]) { openSafe(c); settle(); return; }
+  lit.add(c);
+  /* 翻到正在燃烧的另一半 → 立刻爆炸 */
+  for (const f of fuses.slice()) if ([...f.pending].some(gid => other(gid, f.lit) === c)) explode(f, text('openedHalf'));
+  if (phase !== 'playing') { settle(); return; }
+  const fresh = G.gAt[c].filter(id => gstate[id] === 'idle');
+  if (fresh.length) ignite(c, fresh);
+  settle();
+}
+function ignite(c, gids){
+  const now = Date.now();
+  const shortened = fuses.some(f => f.end - now > 2000);
+  fuses.forEach(f => { const rem = f.end - now; f.end = now + Math.max(rem - 3000, Math.min(rem, 2000)); });
+  if (shortened) showCountdownPenalty();
+  const f = {id: ++fuseSeq, lit: c, gids, pending: new Set(gids), end: now + FUSE};
+  gids.forEach(id => gstate[id] = 'burning');
+  fuses.push(f);
+  evt = text('ignite', {emoji: G.grid[c]}) + (fuses.length > 1 ? text('otherFuses') : '');
+  for (const id of gids) { const p = other(id, c); if (flags.has(p) || resolvedCell(p)) defuse(f, id, true); }
+}
+function defuse(f, gid, auto){
+  const p = other(gid, f.lit);
+  gstate[gid] = 'defused'; f.pending.delete(gid);
+  flags.add(p); locked.add(p); locked.add(f.lit);
+  evt = text('defused', {reading: label(G.groups[gid], true)}) + (auto ? text('preflagged') : '');
+  if (!f.pending.size) fuses = fuses.filter(x => x !== f);
+}
+function explode(f, why){
+  if (phase !== 'playing') return;
+  phase = 'failed';
+  lastFuseBeat = ''; playExplosionEffect();
+  lastExplosion = {emoji:[...f.pending].map(gid => G.groups[gid].e.join('')).join('、'), reason:why};
+  for (const gid of f.pending) {
+    gstate[gid] = 'exploded'; revealed.add(G.groups[gid].w.id);
+    G.groups[gid].cells.forEach(x => { locked.add(x); flags.delete(x); });
+    evt = text('exploded', {emoji:lastExplosion.emoji, reading: label(G.groups[gid], false), reason: why});
+  }
+  f.pending.clear();
+  fuses = fuses.filter(x => x !== f);
+}
+function toggleFlag(c){
+  if (phase !== 'playing' || opened.has(c) || locked.has(c) || lit.has(c)) return;
+  if (flags.has(c)) { flags.delete(c); render(); return; }
+  flags.add(c);
+  const near = fuses.filter(f => nb(f.lit).includes(c));
+  if (near.length) {
+    const hits = near.flatMap(f => [...f.pending].filter(gid => other(gid, f.lit) === c).map(gid => [f, gid]));
+    if (hits.length) hits.forEach(([f, gid]) => defuse(f, gid, false));
+    else {
+      const next = near.reduce((a, b) => a.end <= b.end ? a : b);
+      next.end -= 3000;
+      showCountdownPenalty();
+      evt = text('wrongHalf') + '，倒计时缩短 3 秒。';
+      if (remaining(next) <= 0) explode(next, text('timeout'));
+    }
+  }
+  settle();
+}
+function settle(){
+  if (phase === 'failed') { fuses = []; render(); endLevel(); return; }
+  // 已解除的雷组包含点燃的那一格；其余雷组必须将两个 Emoji 都标出。
+  if (!fuses.length && G.groups.every((g, id) => gstate[id] === 'defused' || g.cells.every(i => flags.has(i)))) {
+    phase = 'passed';
+    lastFuseBeat = '';
+    if (lv < 4 && maxLv < lv + 1) { maxLv = lv + 1; store.set('maxLv', maxLv); }
+    render(); endLevel(); return;
+  }
+  updateFuseSound();
+  render();
+}
+function tick(){
+  if (phase !== 'playing' || adminOpenedAt || commentOpenedAt) return;
+  if (t0) { elapsed = Math.min(999, Math.floor((Date.now() - t0) / 1000)); if (Math.floor(Date.now()/1000) % 5 === 0) persistPlayLog(); }
+  if (fuses.length) {
+    const due = fuses.filter(f => remaining(f) <= 0);
+    if (due.length) { explode(due[0], text('timeout')); settle(); return; }
+    updateFuseSound();
+    fuses.forEach(f => document.querySelectorAll(`[data-fz="${f.id}"]`).forEach(el => el.style.width = remaining(f) / FUSE * 100 + '%'));
+    renderStatus();
+  }
+  renderLeds();
+}
+
+/* ── 结束 ── */
+function groupDetails(w, e){
+  const [e1, e2] = e || w.p.map(part => part[0]), b = breakdown(w.k, e1, e2);
+  const names = [e1, e2].map(emoji => w.p.find(part => part[0] === emoji)?.[1] || emoji);
+  return `<div class="em">${e1}${e2}</div><div class="group-words">${names.map(esc).join(' ＋ ')}</div><div class="rdx">${esc(b.pre)}<mark>${esc(b.mid)}</mark>${esc(b.post)}</div><div class="restricted-word">${esc(writtenWord(w))}</div>`;
+}
+function cardHTML(w, e){ return `<div class="card">${groupDetails(w, e)}</div>`; }
+function recordHTML(){
+  const rows = LEVELS.flatMap((L, level) => L.add.filter(id => record.has(id)).map(id => {
+    const w = wordById(id), b = breakdown(w.k, w.p[0][0], w.p[1][0]);
+    return `<tr><td>第 ${level + 1} 关</td><td class="em">${w.p.map(part => part[0]).join('')}</td><td>${w.p.map(part => esc(part[1])).join(' ＋ ')}</td><td class="rdx">${esc(b.pre)}<mark>${esc(b.mid)}</mark>${esc(b.post)}</td><td>${esc(writtenWord(w))}</td></tr>`;
+  }));
+  return rows.length ? `<div class="table-scroll"><table class="record-table"><thead><tr><th>新增关卡</th><th>地雷组</th><th>对应词语</th><th>连写读音</th><th>屏蔽词</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : copyHTML('recordCollectedEmpty');
+}
+function renderRecord(){
+  $('mineRecord').hidden = phase === 'playing';
+  applyFormattedCopy('recordT', 'recordMenu');
+  $('recordBody').innerHTML = recordHTML(); $('recordBody').classList.add('md-content');
+  updateRecordToggle();
+}
+function endLevel(){
+  G.groups.forEach(g => revealed.add(g.w.id));
+  if (t0) elapsed = Math.min(999, roundSnapshot()?.elapsed_seconds || 0);
+  if (phase === 'passed') { completedLevels.add(lv); LEVELS[lv].add.forEach(id => record.add(id)); store.set('passedLevels.v2', [...completedLevels]); }
+  finishRound(phase);
+  renderRecord();
+  renderLearn();
+  if (phase === 'passed') {
+    const next = lv < LEVELS.length - 1;
+    dlg('恭喜过关', '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}, {l:text('close')}]);
+  } else {
+    dlg(text('explosionTitle'), copyHTML('failureBody', {event: evt, groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
+  }
+}
+
+/* ── 渲染 ── */
+function hintFor(f){
+  const L = LEVELS[lv];
+  return [...f.pending].map(gid => {
+    const g = G.groups[gid];
+    if (L.hint === 'full') return copyHTML('fullHint', {word: g.w.w, reading: g.w.k});
+    if (L.hint === 'masked') {
+      const b = breakdown(g.w.k, g.e[0], g.e[1]);
+      return copyHTML('halfHint', {reading: b.pre + '*'.repeat(b.mid.length) + b.post, position: ''});
+    }
+    return copyHTML('burning');
+  }).join('；');
+}
+function renderLeds(){
+  const left = G.danger.reduce((a, b) => a + b, 0) - flags.size - [...lit].filter(i => !flags.has(i)).length;
+  led($('ledL'), phase === 'passed' ? 0 : left, '剩余雷格');
+  if (fuses.length) led($('ledR'), Math.ceil(Math.min(...fuses.map(remaining)) / 1000), '引线剩余秒数');
+  else led($('ledR'), elapsed, '用时秒数');
+  renderFace();
+}
+function renderStatus(){
+  let h = '';
+  if (fuses.length) h = fuses.map(f => `<b>${copyHTML('countdown', {emoji: G.grid[f.lit], seconds: (remaining(f) / 1000).toFixed(1)})}</b>　${hintFor(f)}`).join('<br>');
+  else if (phase !== 'playing') h = phase === 'passed' ? copyHTML(lv === LEVELS.length - 1 ? 'allPassed' : 'passed', {level: lv + 1, seconds: elapsed}) : copyHTML('failed');
+  $('status').hidden = !h && !evt;
+  $('stMain').hidden = !h;
+  $('stMain').innerHTML = h;
+  $('stEvt').innerHTML = markdownInline(evt);
+}
+function render(){
+  const board = $('board'), hadFocus = board.contains(document.activeElement), ended = phase !== 'playing';
+  const burn = new Map(fuses.map(f => [f.lit, f]));
+  let h = '';
+  for (let i = 0; i < N * N; i++) {
+    const e = G.grid[i], st = G.gAt[i].map(id => gstate[id]);
+    let cls = 'c', inner = '', aria = `${Math.floor(i / N) + 1}行${i % N + 1}列，`;
+    if (phase === 'failed' && G.danger[i]) cls += ' revealed-mine';
+    if (opened.has(i)) {
+      cls += ' o';
+      inner = G.num[i] ? `<span class="n n${G.num[i]}">${G.num[i]}</span>` : '';
+      aria += G.num[i] ? String(G.num[i]) : '空白';
+    } else {
+      inner = `<span class="e">${e}</span>`; aria += e;
+      if (st.includes('exploded')) { cls += ' xp'; aria += '，爆炸'; }
+      else if (burn.has(i)) { const f = burn.get(i); cls += ' lit'; inner += `<span class="fz" data-fz="${f.id}" style="width:${remaining(f) / FUSE * 100}%"></span>`; aria += '，引线燃烧中'; }
+      else if (st.includes('defused') && (lit.has(i) || locked.has(i))) { cls += ' dfd'; aria += '，已解除'; }
+      else if (phase === 'failed' && G.danger[i] && !flags.has(i)) cls += ' mine';
+      else cls += ' u';
+      if (flags.has(i)) { cls += ' f'; inner += FLAG; aria += '，已标旗'; if (ended && !G.danger[i]) { cls += ' bad'; aria += '（标错）'; } }
+      if (G.danger[i] && (ended || st.includes('defused'))) { inner += MINE; aria += '，雷'; }
+    }
+    h += `<button class="${cls}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" aria-label="${aria}">${inner}</button>`;
+  }
+  board.innerHTML = h;
+  board.classList.toggle('live', phase === 'playing');
+  if (hadFocus) board.querySelector(`[data-i="${focusI}"]`)?.focus();
+  renderOverlay(); renderStatus(); renderLeds();
+  $('bFlag').setAttribute('aria-pressed', flagMode); applyFormattedCopy('bFlag', flagMode ? 'flagOn' : 'flagOff');
+  applyFormattedCopy('lvl', 'level', {level: lv + 1, total: LEVELS.length});
+  $('bPrev').disabled = lv === 0;
+  $('bNext').disabled = !(lv < 4 && lv + 1 <= maxLv);
+  $('bNext').hidden = phase !== 'passed' || lv === LEVELS.length - 1;
+  $('bComment').hidden = phase !== 'passed' || lv !== LEVELS.length - 1;
+  $('bNext').classList.toggle('pri', phase === 'passed' && lv < 4);
+  renderLearn(); renderRecord();
+}
+/* 通关组合放在过关弹窗内；失败后仍可在底部查看本关组合。 */
+let learnKey = '';
+function renderLearn(){
+  const ended = phase === 'passed' || phase === 'failed';
+  $('learn').hidden = phase !== 'failed';
+  const key = lv + '|' + phase + '|' + G.groups.map(g => g.w.id).join();
+  if (key === learnKey) return; learnKey = key;
+  $('wgrid').innerHTML = ended ? G.groups.map(g => {
+    return `<div class="wc">${groupDetails(g.w, g.e)}</div>`;
+  }).join('') : '';
+}
+function renderOverlay(){
+  const ov = $('ov');
+  ov.setAttribute('viewBox', `0 0 ${N} ${N}`);
+  const ctr = i => [i % N + .5, Math.floor(i / N) + .5];
+  ov.innerHTML = G.groups.map((g, id) => {
+    const s = gstate[id];
+    if (s !== 'exploded' && s !== 'defused') return '';
+    const [x1, y1] = ctr(g.cells[0]), [x2, y2] = ctr(g.cells[1]);
+    const ink = s === 'exploded' ? '#000' : '#000080';
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ink}" stroke-width=".1" stroke-linecap="round" opacity=".6"/>`;
+  }).join('');
+}
+
+/* ── 对话框 ── */
+let dlgActs = [];
+function dlg(title, body, btns){
+  closeMenus();
+  $('dlgT').innerHTML = markdownInline(title); $('dlgB').innerHTML = body; $('dlgB').classList.add('md-content'); $('dlgB').scrollTop = 0;
+  $('dlgF').innerHTML = btns.map((b, k) => `<button class="btn${b.pri ? ' pri' : ''}" data-k="${k}">${markdownInline(b.l)}</button>`).join('');
+  dlgActs = btns.map(b => b.a);
+  const d = $('dlg');
+  if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
+  ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn'))?.focus();
+}
+function closeDlg(){ const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
+$('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
+$('dlgX').addEventListener('click', closeDlg);
+
+function showRecord(){
+  dlg(text('recordTitle', {count: record.size}), recordHTML(), [{l:text('confirm'), pri:1}]);
+}
+
+/* ── 菜单 ── */
+function menuItems(id){
+  if (id === 'pGame') return [
+    {l: text('newGame'), k: 'F2', a: reset}, 'sep',
+    ...LEVELS.map((L, i) => ({l: text('levelMenu', {level: i + 1, size: L.n}) + (i > maxLv ? text('locked') : ''), ck: i === lv, dis: i > maxLv, a: () => { lv = i; reset(); }})), 'sep',
+    {l: text('flagMenu'), ck: flagMode, a: () => { flagMode = !flagMode; render(); }}];
+  return [{l: text('help'), a: () => dlg(text('help'), helpHTML(), [{l: text('confirm'), pri: 1}])}, {l: text('recordMenu'), a: showRecord}, 'sep', {l: text('aboutMenu'), a: () => dlg(text('aboutTitle'), aboutHTML(), [{l: text('confirm'), pri: 1}])}];
+}
+let menuActs = [];
+function openMenu(id){
+  closeMenus();
+  const items = menuItems(id), p = $(id);
+  menuActs = items;
+  p.innerHTML = items.map((it, k) => it === 'sep' ? '<div class="sep" role="separator"></div>'
+    : `<button class="mi" role="menuitem" data-m="${k}"${it.dis ? ' disabled' : ''}><span><span class="ck">${it.ck ? '✓' : ''}</span>${markdownInline(it.l)}</span><span>${it.k || ''}</span></button>`).join('');
+  p.hidden = false;
+  $(id === 'pGame' ? 'mGame' : 'mHelp').setAttribute('aria-expanded', 'true');
+  p.querySelector('.mi:not([disabled])')?.focus();
+}
+function closeMenus(){
+  ['pGame', 'pHelp'].forEach(id => $(id).hidden = true);
+  ['mGame', 'mHelp'].forEach(id => $(id).setAttribute('aria-expanded', 'false'));
+}
+const anyOpen = () => !$('pGame').hidden || !$('pHelp').hidden;
+[['mGame', 'pGame'], ['mHelp', 'pHelp']].forEach(([b, p]) => {
+  $(b).addEventListener('click', ev => { ev.stopPropagation(); if (!$(p).hidden) closeMenus(); else openMenu(p); });
+  $(b).addEventListener('pointerenter', () => { if (anyOpen() && $(p).hidden) openMenu(p); });
+  $(p).addEventListener('click', ev => { const m = ev.target.closest('[data-m]'); if (!m || m.disabled) return; const it = menuActs[+m.dataset.m]; closeMenus(); it.a(); });
+  $(p).addEventListener('keydown', ev => {
+    const list = [...$(p).querySelectorAll('.mi:not([disabled])')], k = list.indexOf(document.activeElement);
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); list[(k + (ev.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length].focus(); }
+    if (ev.key === 'Escape') { closeMenus(); $(b).focus(); }
+  });
+});
+document.addEventListener('click', ev => { if (!ev.target.closest('.mn')) closeMenus(); });
+
+/* ── 棋盘操作 ── */
+const board = $('board');
+let lpTimer = null, lpFired = false, lastTouch = 0;
+board.addEventListener('click', ev => {
+  const b = ev.target.closest('.c'); if (!b) return;
+  if (lpFired) { lpFired = false; return; }
+  const i = +b.dataset.i; focusI = i;
+  act(() => { if (flagMode) toggleFlag(i); else openCell(i); });
+});
+board.addEventListener('contextmenu', ev => {
+  const b = ev.target.closest('.c'); if (!b) return;
+  ev.preventDefault();
+  if (Date.now() - lastTouch < 900) return;
+  focusI = +b.dataset.i;
+  act(() => toggleFlag(+b.dataset.i));
+});
+board.addEventListener('touchstart', ev => {
+  const b = ev.target.closest('.c'); if (!b) return;
+  unlockGameAudio();
+  lastTouch = Date.now(); lpFired = false;
+  lpTimer = setTimeout(() => { lpFired = true; focusI = +b.dataset.i; act(() => toggleFlag(+b.dataset.i)); }, 430);
+}, {passive: true});
+const cancelLP = () => { clearTimeout(lpTimer); lastTouch = Date.now(); };
+board.addEventListener('touchend', cancelLP);
+board.addEventListener('touchmove', cancelLP, {passive: true});
+board.addEventListener('pointerdown', ev => { if (phase === 'playing' && ev.target.closest('.c')) unlockGameAudio(); if (ev.button === 0 && phase === 'playing' && ev.target.closest('.c.u')) { pressing = true; renderFace(); } });
+document.addEventListener('pointerup', () => { if (pressing) { pressing = false; renderFace(); } });
+board.addEventListener('keydown', ev => {
+  const b = ev.target.closest('.c'); if (!b) return;
+  const i = +b.dataset.i, r = Math.floor(i / N), c = i % N;
+  const mv = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[ev.key];
+  if (mv) {
+    ev.preventDefault();
+    focusI = Math.min(N - 1, Math.max(0, r + mv[0])) * N + Math.min(N - 1, Math.max(0, c + mv[1]));
+    board.querySelectorAll('.c').forEach(x => x.tabIndex = -1);
+    const t = board.querySelector(`[data-i="${focusI}"]`); t.tabIndex = 0; t.focus();
+  } else if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); focusI = i; act(() => toggleFlag(i)); }
+});
+$('face').addEventListener('click', reset);
+$('bFlag').addEventListener('click', () => { flagMode = !flagMode; render(); });
+$('bPrev').addEventListener('click', () => { if (lv > 0) { lv--; reset(); } });
+$('bNext').addEventListener('click', () => { if (lv < 4 && lv + 1 <= maxLv) { lv++; reset(); } });
+document.addEventListener('keydown', ev => {
+  if (adminOpenedAt || commentOpenedAt || $('dlg').open) return;
+  if (ev.key === 'F2') { ev.preventDefault(); reset(); }
+  if (ev.altKey && (ev.key === 'g' || ev.key === 'G')) { ev.preventDefault(); openMenu('pGame'); }
+  if (ev.altKey && (ev.key === 'h' || ev.key === 'H')) { ev.preventDefault(); openMenu('pHelp'); }
+});
+let rz = null;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (G) layout(); }, 120); });
+applyCopy();
+reset();
+routeAdmin();
+}
+</script>
+</body>
+</html>
