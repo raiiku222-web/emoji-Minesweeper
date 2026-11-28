@@ -71,6 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .c.bad::after{content:"";position:absolute;inset:12%;background:linear-gradient(45deg,transparent 45%,#f00 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#f00 45% 55%,transparent 55%)}
 .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 @media(prefers-reduced-motion:no-preference){.c.lit .e{animation:fl .7s ease-in-out infinite alternate}@keyframes fl{to{transform:scale(1.1)}}}
+@media(prefers-reduced-motion:no-preference){.win.explosion-shake{animation:mine-blast .48s ease-out}@keyframes mine-blast{0%,100%{transform:translate(0,0)}12%{transform:translate(-9px,4px)}25%{transform:translate(8px,-5px)}40%{transform:translate(-7px,-3px)}55%{transform:translate(6px,4px)}70%{transform:translate(-4px,2px)}85%{transform:translate(2px,-1px)}}}
 /* 状态栏 */
 .status,.tools{width:0;min-width:100%}
 .status{padding:5px 8px;min-height:44px;font-size:13px;line-height:1.5;background:var(--face)}
@@ -195,7 +196,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     <div class="tb"><h2 id="lrT">本关组合读音</h2></div>
     <div class="lbody"><div class="wgrid" id="wgrid"></div></div>
   </section>
-  <section class="mine-record" aria-labelledby="recordT"><div class="tb"><h2 id="recordT">地雷记录</h2></div><div class="mine-record-body" id="recordBody" aria-live="polite"></div></section>
+  <section class="mine-record" id="mineRecord" aria-labelledby="recordT" hidden><div class="tb"><h2 id="recordT">地雷记录</h2></div><div class="mine-record-body" id="recordBody" aria-live="polite"></div></section>
   </div>
   <aside class="rules operations" aria-labelledby="operationsTitle"><div class="tb"><h2 id="operationsTitle">操作方法</h2></div><div class="rules-body md-content" id="operationsBody"></div></aside>
   </div>
@@ -507,7 +508,7 @@ const COPY_FIELDS = [
       {
         "key": "rules",
         "label": "规则内容（Markdown）",
-        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n倒计时烧完、标错，或者翻到另一半，就会爆炸，本关失败。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
+        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n倒计时烧完，或者直接翻开另一半，会爆炸并导致本关失败。引线燃烧时在周围标错另一半，会使最近到期的引线缩短 3 秒；扣减后归零仍会爆炸。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
         "multiline": true
       },
       {
@@ -1488,6 +1489,53 @@ $('commentBack').addEventListener('click', () => { location.hash = ''; });
 $('bComment').addEventListener('click', () => { location.hash = 'comment'; });
 
 const FUSE = 10000;
+/* 音效在玩家操作后启用，不依赖外部音频文件。 */
+let gameAudio = null, lastFuseBeat = '';
+function unlockGameAudio(){
+  try {
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!gameAudio && AudioEngine) gameAudio = new AudioEngine();
+    if (gameAudio?.state === 'suspended') gameAudio.resume().catch(() => {});
+  } catch(e) {}
+}
+function playFuseBeat(seconds){
+  if (!gameAudio || gameAudio.state !== 'running' || document.hidden) return;
+  try {
+    const now = gameAudio.currentTime, oscillator = gameAudio.createOscillator(), gain = gameAudio.createGain();
+    oscillator.type = 'square'; oscillator.frequency.value = seconds <= 3 ? 1100 : 760;
+    gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.045, now + .006); gain.gain.exponentialRampToValueAtTime(.0001, now + .07);
+    oscillator.connect(gain); gain.connect(gameAudio.destination);
+    oscillator.start(now); oscillator.stop(now + .08);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  } catch(e) {}
+}
+function playExplosionEffect(){
+  if (gameAudio?.state === 'running' && !document.hidden) {
+    try {
+      const now = gameAudio.currentTime, duration = .65;
+      const buffer = gameAudio.createBuffer(1, Math.ceil(gameAudio.sampleRate * duration), gameAudio.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      const source = gameAudio.createBufferSource(), filter = gameAudio.createBiquadFilter(), gain = gameAudio.createGain();
+      source.buffer = buffer; filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2200, now); filter.frequency.exponentialRampToValueAtTime(90, now + duration);
+      gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.65, now + .012); gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+      source.connect(filter); filter.connect(gain); gain.connect(gameAudio.destination);
+      source.start(now); source.stop(now + duration);
+      source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+    } catch(e) {}
+  }
+  const windowFrame = $('win');
+  windowFrame.classList.remove('explosion-shake');
+  void windowFrame.offsetWidth;
+  windowFrame.classList.add('explosion-shake');
+}
+function updateFuseSound(){
+  if (!fuses.length) { lastFuseBeat = ''; return; }
+  const next = fuses.reduce((a, b) => a.end <= b.end ? a : b);
+  const seconds = Math.ceil(remaining(next) / 1000), beat = next.id + ':' + seconds;
+  if (beat !== lastFuseBeat && seconds > 0) { lastFuseBeat = beat; playFuseBeat(seconds); }
+}
 let maxLv = Math.min(Math.max(+store.get('maxLv') || 0, 0), 4);
 let lv = Math.min(Math.max(+store.get('lv') || 0, 0), maxLv);
 const savedPasses = store.get('passedLevels.v2');
@@ -1572,6 +1620,7 @@ function layout(){
 }
 function reset(){
   finishRound('restarted');
+  lastFuseBeat = ''; $('win').classList.remove('explosion-shake');
   closeMenus();
   opened = new Set(); flags = new Set(); locked = new Set(); lit = new Set();
   fuses = []; t0 = 0; elapsed = 0; pressing = false; evt = ''; focusI = 0; revealed = new Set();
@@ -1593,6 +1642,7 @@ function openSafe(s){
 }
 function act(fn){
   if (phase !== 'playing') return;
+  unlockGameAudio();
   if (!t0) { t0 = Date.now(); if (currentRound) currentRound.started_at = new Date(t0).toISOString(); if (!playLog.session_started_at) playLog.session_started_at = new Date(t0).toISOString(); }
   fn(); persistPlayLog();
 }
@@ -1624,7 +1674,9 @@ function defuse(f, gid, auto){
   if (!f.pending.size) fuses = fuses.filter(x => x !== f);
 }
 function explode(f, why){
+  if (phase !== 'playing') return;
   phase = 'failed';
+  lastFuseBeat = ''; playExplosionEffect();
   for (const gid of f.pending) {
     gstate[gid] = 'exploded'; revealed.add(G.groups[gid].w.id);
     G.groups[gid].cells.forEach(x => { locked.add(x); flags.delete(x); });
@@ -1641,7 +1693,13 @@ function toggleFlag(c){
   if (near.length) {
     const hits = near.flatMap(f => [...f.pending].filter(gid => other(gid, f.lit) === c).map(gid => [f, gid]));
     if (hits.length) hits.forEach(([f, gid]) => defuse(f, gid, false));
-    else { flags.delete(c); explode(near.sort((a, b) => remaining(a) - remaining(b))[0], text('wrongHalf')); }
+    else {
+      flags.delete(c);
+      const next = near.reduce((a, b) => a.end <= b.end ? a : b);
+      next.end -= 3000;
+      evt = text('wrongHalf') + '，倒计时缩短 3 秒。';
+      if (remaining(next) <= 0) explode(next, text('timeout'));
+    }
   }
   settle();
 }
@@ -1650,9 +1708,11 @@ function settle(){
   // 已解除的雷组包含点燃的那一格；其余雷组必须将两个 Emoji 都标出。
   if (!fuses.length && G.groups.every((g, id) => gstate[id] === 'defused' || g.cells.every(i => flags.has(i)))) {
     phase = 'passed';
+    lastFuseBeat = '';
     if (lv < 4 && maxLv < lv + 1) { maxLv = lv + 1; store.set('maxLv', maxLv); }
     render(); endLevel(); return;
   }
+  updateFuseSound();
   render();
 }
 function tick(){
@@ -1661,6 +1721,7 @@ function tick(){
   if (fuses.length) {
     const due = fuses.filter(f => remaining(f) <= 0);
     if (due.length) { explode(due[0], text('timeout')); settle(); return; }
+    updateFuseSound();
     fuses.forEach(f => document.querySelectorAll(`[data-fz="${f.id}"]`).forEach(el => el.style.width = remaining(f) / FUSE * 100 + '%'));
     renderStatus();
   }
@@ -1682,6 +1743,7 @@ function recordHTML(){
   return rows.length ? `<div class="table-scroll"><table class="record-table"><thead><tr><th>新增关卡</th><th>地雷组</th><th>对应词语</th><th>连写读音</th><th>屏蔽词</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : copyHTML('recordCollectedEmpty');
 }
 function renderRecord(){
+  $('mineRecord').hidden = phase === 'playing';
   applyFormattedCopy('recordT', 'recordMenu');
   $('recordBody').innerHTML = recordHTML(); $('recordBody').classList.add('md-content');
 }
@@ -1745,10 +1807,11 @@ function render(){
       inner = `<span class="e">${e}</span>`; aria += e;
       if (st.includes('exploded')) { cls += ' xp'; aria += '，爆炸'; }
       else if (burn.has(i)) { const f = burn.get(i); cls += ' lit'; inner += `<span class="fz" data-fz="${f.id}" style="width:${remaining(f) / FUSE * 100}%"></span>`; aria += '，引线燃烧中'; }
-      else if (lit.has(i) || (locked.has(i) && st.includes('defused'))) { cls += ' dfd'; aria += '，已解除'; }
-      else if (phase === 'failed' && G.danger[i] && !flags.has(i)) { cls += ' mine'; inner += MINE; aria += '，雷'; }
+      else if (st.includes('defused') && (lit.has(i) || locked.has(i))) { cls += ' dfd'; aria += '，已解除'; }
+      else if (phase === 'failed' && G.danger[i] && !flags.has(i)) cls += ' mine';
       else cls += ' u';
       if (flags.has(i)) { cls += ' f'; inner += FLAG; aria += '，已标旗'; if (ended && !G.danger[i]) { cls += ' bad'; aria += '（标错）'; } }
+      if (G.danger[i] && (ended || st.includes('defused'))) { inner += MINE; aria += '，雷'; }
     }
     h += `<button class="${cls}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" aria-label="${aria}">${inner}</button>`;
   }
@@ -1862,13 +1925,14 @@ board.addEventListener('contextmenu', ev => {
 });
 board.addEventListener('touchstart', ev => {
   const b = ev.target.closest('.c'); if (!b) return;
+  unlockGameAudio();
   lastTouch = Date.now(); lpFired = false;
   lpTimer = setTimeout(() => { lpFired = true; focusI = +b.dataset.i; act(() => toggleFlag(+b.dataset.i)); }, 430);
 }, {passive: true});
 const cancelLP = () => { clearTimeout(lpTimer); lastTouch = Date.now(); };
 board.addEventListener('touchend', cancelLP);
 board.addEventListener('touchmove', cancelLP, {passive: true});
-board.addEventListener('pointerdown', ev => { if (ev.button === 0 && phase === 'playing' && ev.target.closest('.c.u')) { pressing = true; renderFace(); } });
+board.addEventListener('pointerdown', ev => { if (phase === 'playing' && ev.target.closest('.c')) unlockGameAudio(); if (ev.button === 0 && phase === 'playing' && ev.target.closest('.c.u')) { pressing = true; renderFace(); } });
 document.addEventListener('pointerup', () => { if (pressing) { pressing = false; renderFace(); } });
 board.addEventListener('keydown', ev => {
   const b = ev.target.closest('.c'); if (!b) return;
