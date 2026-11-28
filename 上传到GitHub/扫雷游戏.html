@@ -151,6 +151,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .rules-body .rules-controls{margin-top:12px;padding-top:10px;border-top:1px solid var(--sh)}.rules-body p{padding-top:0;border:0}
 .admin-actions{position:sticky;bottom:0;padding:16px;background:var(--face);color:#000;border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:0 -4px 18px #0001}
 .admin-action-buttons{display:flex;flex-wrap:wrap;gap:10px}.admin-actions p{margin:10px 0 0;font-size:13px}
+.copy-merge{margin:16px 0;padding:16px;background:#fff7db;border:2px solid #a57500}.copy-merge h2{margin-top:0}.merge-row{margin:16px 0;padding-top:12px;border-top:1px solid #c6b680}.merge-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}.merge-versions pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:220px;overflow:auto;padding:10px;background:#fff;border:1px solid #aaa}.merge-row select{font:inherit;padding:6px;max-width:100%}
 @media(max-width:600px){.copy-grid{grid-template-columns:1fr}.admin-head{align-items:flex-start}.admin{padding:20px 12px 60px}.copy-group{padding:14px}.admin-actions{position:static}.admin-head h1{font-size:23px}}
 
 .page-links{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;font-size:12px}.page-links a{color:light-dark(#666,#aaa);text-underline-offset:3px}
@@ -196,7 +197,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     <div class="tb"><h2 id="lrT">本关组合读音</h2></div>
     <div class="lbody"><div class="wgrid" id="wgrid"></div></div>
   </section>
-  <section class="mine-record" id="mineRecord" aria-labelledby="recordT" hidden><div class="tb"><h2 id="recordT">地雷记录</h2></div><div class="mine-record-body" id="recordBody" aria-live="polite"></div></section>
+  <section class="mine-record" id="mineRecord" aria-labelledby="recordT" hidden><div class="tb"><h2 id="recordT">地雷记录</h2><button class="rules-toggle" type="button" id="recordToggle" aria-expanded="true" aria-controls="recordBody">收起</button></div><div class="mine-record-body" id="recordBody" aria-live="polite"></div></section>
   </div>
   <aside class="rules operations" aria-labelledby="operationsTitle"><div class="tb"><h2 id="operationsTitle">操作方法</h2></div><div class="rules-body md-content" id="operationsBody"></div></aside>
   </div>
@@ -248,6 +249,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     </div></fieldset>
 
     <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p>保存草稿不会影响玩家；更新成功后所有玩家会同步新文字。只有已登录的管理员可以更新。</p></fieldset>
+    <section class="copy-merge" id="copyMerge" hidden aria-labelledby="copyMergeTitle"><h2 id="copyMergeTitle">确认要发布的文字</h2><p>草稿和线上有不同版本。请选择每项要保留的内容；其他文字会自动合并，原草稿也会在当前浏览器保留备份。</p><div id="copyMergeFields"></div><button class="btn pri" type="button" id="adminMergePublish">合并并更新到线上</button><button class="btn" type="button" id="adminMergeCancel">暂不更新</button></section>
     <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
   </form>
   <input type="file" id="adminFile" accept=".json,application/json" hidden>
@@ -682,13 +684,13 @@ const COPY_FIELDS = [
       {
         "key": "exploded",
         "label": "爆炸提示",
-        "value": "爆炸：{reading}（{reason}）",
-        "hint": "保留这些占位文字，游戏会自动填入内容：{reading}、{reason}"
+        "value": "引爆了「{emoji}」（{reason}）",
+        "hint": "保留这些占位文字，游戏会自动填入内容：{emoji}、{reason}；{reading} 也可显示连写读音"
       },
       {
         "key": "openedHalf",
         "label": "翻到另一半时的原因",
-        "value": "翻到了另一半"
+        "value": "翻到了另一格地雷"
       },
       {
         "key": "wrongHalf",
@@ -736,14 +738,14 @@ const COPY_FIELDS = [
       {
         "key": "explosionTitle",
         "label": "失败弹窗标题",
-        "value": "爆炸"
+        "value": "闯关失败"
       },
       {
         "key": "failureBody",
         "label": "失败弹窗说明",
-        "value": "{event}。本关失败。\n本关的 {groups} 组雷是：",
+        "value": "引爆了「{emoji}」（{reason}）",
         "multiline": true,
-        "hint": "保留这些占位文字，游戏会自动填入内容：{event}、{groups}"
+        "hint": "保留这些占位文字，游戏会自动填入内容：{emoji}、{reason}；{event} 也可显示完整爆炸提示"
       }
     ]
   },
@@ -915,7 +917,7 @@ let copy = {...INITIAL_COPY}, adminOpenedAt = 0, copyDirty = false;
 const DRAFT_STORAGE = COPY_STORAGE + '.draft.v2';
 const LIVE_STORAGE = COPY_STORAGE + '.published.v2';
 const CMS_CONNECTION = {...bundle.connection};
-let publishedRevision = null, publishedAt = '', savedDraft = null, editorBaseRevision = null;
+let publishedRevision = null, publishedAt = '', savedDraft = null, editorBaseRevision = null, editorBaseCopy = null, mergePlan = null;
 let contentLoading = false, contentPublishing = false, syncStarted = false;
 function contentHeaders(){
   const headers = {apikey: CMS_CONNECTION.publishableKey, 'Content-Type': 'application/json'};
@@ -943,6 +945,7 @@ function updateAdminAuthUI(){
   updatePublishControls();
 }
 function clearAdminSession(){
+  clearCopyMerge();
   adminSession = null;
   inboxGeneration++; inboxLoading = false; inboxLoaded = false;
   $('inboxItems').innerHTML = ''; $('inboxStatus').textContent = '';
@@ -1099,6 +1102,11 @@ function acceptPublished(value){
     if (adminOpenedAt) editorBaseRevision = 0;
     try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); } catch(e) {}
   }
+  if (savedDraft && !savedDraft.baseCopy && savedDraft.baseRevision === published.revision) {
+    savedDraft.baseCopy = {...copy};
+    if (adminOpenedAt) editorBaseCopy = {...copy};
+    persistCopyDraft();
+  }
   try { localStorage.setItem(LIVE_STORAGE, JSON.stringify({project: CMS_CONNECTION.supabaseUrl, ...published})); } catch(e) {}
   if (changed) applyCopy();
   updatePublishControls();
@@ -1113,7 +1121,7 @@ try {
   }
   const draft = JSON.parse(localStorage.getItem(DRAFT_STORAGE));
   if (draft?.version === 2 && draft.project === CMS_CONNECTION.supabaseUrl && (draft.baseRevision === null || Number.isSafeInteger(draft.baseRevision))) {
-    savedDraft = {...draft, copy: {...INITIAL_COPY, ...validateCopy(draft.copy)}};
+    savedDraft = {...draft, copy: {...INITIAL_COPY, ...validateCopy(draft.copy)}, baseCopy: draft.baseCopy ? {...INITIAL_COPY, ...validateCopy(draft.baseCopy)} : null};
   }
 } catch(e) {}
 // 旧后台的本地修改仅迁移成草稿，避免玩家浏览器覆盖作者的新发布。
@@ -1124,11 +1132,40 @@ if (!savedDraft) {
   } catch(e) {}
 }
 function draftDiffers(){ return savedDraft && (publishedRevision === 0 || COPY_SCHEMA.some(field => savedDraft.copy[field.key] !== copy[field.key])); }
+function persistCopyDraft(){
+  try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); return true; } catch(e) { return false; }
+}
+function clearCopyMerge(){ mergePlan = null; $('copyMerge').hidden = true; $('copyMergeFields').innerHTML = ''; }
+function rebaseCopyDraft(value, base, revision){
+  try { localStorage.setItem(DRAFT_STORAGE + '.before-merge', JSON.stringify(savedDraft)); } catch(e) {}
+  savedDraft = {...savedDraft, copy: value, baseCopy: {...base}, baseRevision: revision};
+  editorBaseRevision = revision; editorBaseCopy = {...base};
+  persistCopyDraft(); fillCopyEditor(value); clearCopyMerge();
+}
+function prepareCopyMerge(){
+  if (savedDraft.baseRevision === publishedRevision) return true;
+  const base = savedDraft.baseCopy, merged = {...copy}, conflicts = [];
+  for (const field of COPY_SCHEMA) {
+    const key = field.key, draft = savedDraft.copy[key], online = copy[key];
+    if (draft === online || (base && draft === base[key])) continue;
+    if (base && online === base[key]) merged[key] = draft;
+    else conflicts.push({key, label:field.label, draft, online});
+  }
+  if (!conflicts.length) { rebaseCopyDraft(merged, copy, publishedRevision); return true; }
+  mergePlan = {merged, conflicts, base:{...copy}, revision:publishedRevision};
+  $('copyMergeFields').innerHTML = conflicts.map(item => `<div class="merge-row"><h3>${esc(item.label)}</h3><div class="merge-versions"><div><strong>我的草稿</strong><pre>${esc(item.draft)}</pre></div><div><strong>当前线上</strong><pre>${esc(item.online)}</pre></div></div><label for="merge-${item.key}">本次发布使用：</label> <select id="merge-${item.key}"><option value="">请选择</option><option value="draft">我的草稿</option><option value="online">当前线上</option></select></div>`).join('');
+  $('copyMerge').hidden = false;
+  editorMessage('线上有较新的文字。请在上方选择有差异的内容，再点击“合并并更新到线上”；草稿已保留。');
+  $('copyMerge').scrollIntoView({block:'center'});
+  return false;
+}
 function updatePublishControls(){
   $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || copyDirty || !savedDraft || !draftDiffers() || publishedRevision === null;
   $('adminPublish').textContent = contentPublishing ? '正在更新…' : '更新到线上';
   $('adminSave').disabled = contentPublishing;
   $('adminLoadOnline').disabled = contentPublishing || contentLoading;
+  $('adminMergePublish').disabled = contentPublishing;
+  $('copyFields').querySelectorAll('textarea, button').forEach(input => { input.disabled = contentPublishing; });
   $('publishStatus').textContent = publishedRevision === null ? '尚未读取到线上版本。' : (publishedRevision === 0 ? '线上正在使用初始文字。' : '线上版本 ' + publishedRevision + ' · ' + new Date(publishedAt).toLocaleString());
 }
 async function requestPublished(){
@@ -1145,7 +1182,7 @@ async function loadPublishedCopy(){
   try {
     const data = await requestPublished();
     acceptPublished(data);
-    if (adminOpenedAt && !copyDirty && !savedDraft) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; }
+    if (adminOpenedAt && !copyDirty && !savedDraft) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; }
     return true;
   } catch(e) {
     if (adminOpenedAt) editorMessage(e.message + ' 已有草稿和游戏进度会保留。');
@@ -1166,25 +1203,31 @@ async function publishCopy(){
   if (contentPublishing) return false;
   if (copyDirty) { editorMessage('请先点击“保存草稿”，再更新到线上。'); return false; }
   if (!savedDraft || !draftDiffers()) { editorMessage('没有待更新的文字。'); return false; }
-  if (publishedRevision === null || savedDraft.baseRevision === null) { editorMessage('请先点击“载入线上文字”，确认最新内容后重新编辑并保存。旧草稿可先备份。'); return false; }
-  if (savedDraft.baseRevision !== publishedRevision) { editorMessage('线上已有较新的版本，本次未覆盖。请先备份草稿，再载入线上文字合并修改。'); return false; }
+  if (publishedRevision === null) { editorMessage('正在读取线上文字，请稍后再更新。草稿仍保留。'); return false; }
   if (!adminSession?.allowed) { editorMessage('请先登录管理员账号。'); return false; }
+  if (!prepareCopyMerge()) return false;
   contentPublishing = true; updatePublishControls();
   editorMessage('正在更新线上文字，请稍候…');
   try {
     const session = await ensureAdminSession();
-    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/publish_emoji_copy', {method: 'POST', headers: {...contentHeaders(), Authorization:'Bearer '+session.access_token}, body: JSON.stringify({p_copy: validateCopy(savedDraft.copy), p_expected_revision: savedDraft.baseRevision}), signal: AbortSignal.timeout(15000)});
-    const data = await response.json();
+    let response, data;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/publish_emoji_copy', {method: 'POST', headers: {...contentHeaders(), Authorization:'Bearer '+session.access_token}, body: JSON.stringify({p_copy: validateCopy(savedDraft.copy), p_expected_revision: savedDraft.baseRevision}), signal: AbortSignal.timeout(15000)});
+      data = await response.json();
+      if (response.ok || data.code !== '40001') break;
+      acceptPublished(await requestPublished());
+      if (!prepareCopyMerge()) return false;
+      if (attempt === 1) throw new Error('线上文字正在更新，已合并并保留草稿。请再点击一次“更新到线上”。');
+    }
     if (!response.ok) {
       if (data.code === '42501' || response.status === 401 || response.status === 403) { clearAdminSession(); throw new Error('当前账号没有更新权限或登录已过期，请重新登录管理员账号。'); }
-      if (data.code === '40001') throw new Error('线上已有较新的版本，本次未覆盖。请先备份草稿，再载入线上文字合并修改。');
       throw new Error('更新失败，请稍后重试。已保存的草稿仍保留。');
     }
     const published = parsePublished(data);
     acceptPublished(published);
-    editorBaseRevision = published.revision;
-    savedDraft = {...savedDraft, baseRevision: published.revision};
-    try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); } catch(e) {}
+    editorBaseRevision = published.revision; editorBaseCopy = {...copy};
+    savedDraft = {...savedDraft, copy:{...copy}, baseCopy:{...copy}, baseRevision: published.revision};
+    persistCopyDraft(); fillCopyEditor(copy); clearCopyMerge();
     editorMessage('已更新到线上。已打开的游戏会在约 5 秒内同步，刷新页面也可立即查看；关卡进度不会重置。');
     return true;
   } catch(e) {
@@ -1193,13 +1236,26 @@ async function publishCopy(){
   } finally { contentPublishing = false; updatePublishControls(); }
 }
 $('adminPublish').addEventListener('click', publishCopy);
+$('adminMergeCancel').addEventListener('click', () => { clearCopyMerge(); editorMessage('尚未更新线上，草稿已保留。'); });
+$('adminMergePublish').addEventListener('click', async () => {
+  if (!mergePlan || copyDirty || contentPublishing || !adminSession?.allowed) return;
+  const plan = mergePlan, selected = {...plan.merged};
+  for (const item of plan.conflicts) {
+    const choice = $('merge-' + item.key).value;
+    if (choice !== 'draft' && choice !== 'online') { editorMessage('请为每一项选择“我的草稿”或“当前线上”。'); $('merge-' + item.key).focus(); return; }
+    selected[item.key] = item[choice];
+  }
+  rebaseCopyDraft(selected, plan.base, plan.revision);
+  if (!draftDiffers()) { updatePublishControls(); editorMessage('已保留当前线上文字，无需重复发布。'); return; }
+  await publishCopy();
+});
 $('adminLoadOnline').addEventListener('click', async () => {
   if ((copyDirty || draftDiffers()) && !window.confirm('载入线上文字会替换当前草稿。需要保留的话，请先“备份文字”。继续载入？')) return;
   if (contentPublishing || contentLoading) return;
   contentLoading = true; updatePublishControls();
   try {
     acceptPublished(await requestPublished());
-    savedDraft = null; copyDirty = false; editorBaseRevision = publishedRevision;
+    savedDraft = null; copyDirty = false; editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; clearCopyMerge();
     try { localStorage.removeItem(DRAFT_STORAGE); localStorage.removeItem(COPY_STORAGE); } catch(e) {}
     fillCopyEditor(copy); editorMessage('已载入最新线上文字。修改后先保存草稿，再更新到线上。');
   } catch(e) { editorMessage(e.message + ' 当前草稿未更改。'); }
@@ -1258,6 +1314,13 @@ function ruleSections(value, controls){
   return {rules:value.slice(0, heading.index).trim(), controls: controls === COPY_DEFAULTS.controls && embedded ? embedded : controls};
 }
 let rulesCollapsed = store.get('rulesCollapsed') === true;
+let recordCollapsed = store.get('recordCollapsed') === true;
+function updateRecordToggle(){
+  $('recordBody').hidden = recordCollapsed;
+  $('recordToggle').setAttribute('aria-expanded', String(!recordCollapsed));
+  $('recordToggle').textContent = recordCollapsed ? '展开' : '收起';
+}
+$('recordToggle').addEventListener('click', () => { recordCollapsed = !recordCollapsed; store.set('recordCollapsed', recordCollapsed); updateRecordToggle(); });
 function updateRulesToggle(){
   $('rulesBody').hidden = rulesCollapsed;
   $('rulesToggle').setAttribute('aria-expanded', String(!rulesCollapsed));
@@ -1303,9 +1366,9 @@ function saveCopyEditor(){
   if (contentPublishing) return false;
   let draft;
   try { draft = readCopyEditor(); } catch(e) { editorMessage(e.message); return false; }
-  savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: editorBaseRevision, copy: draft};
-  let persisted = true;
-  try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); } catch(e) { persisted = false; }
+  clearCopyMerge();
+  savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: editorBaseRevision, baseCopy:editorBaseCopy ? {...editorBaseCopy} : null, copy: draft};
+  const persisted = persistCopyDraft();
   copyDirty = false;
   updatePublishControls();
   editorMessage(persisted ? '草稿已保存，线上文字未更改。确认后点击“更新到线上”。' : '草稿已暂存，但当前浏览器无法长期保存；请及时更新到线上或备份文字。');
@@ -1315,7 +1378,7 @@ function enterAdmin(){
   if (adminOpenedAt) return;
   closeMenus(); closeDlg();
   adminOpenedAt = Date.now();
-  fillCopyEditor(savedDraft ? savedDraft.copy : copy); editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision; $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
+  fillCopyEditor(savedDraft ? savedDraft.copy : copy); editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision; editorBaseCopy = savedDraft ? (savedDraft.baseCopy ? {...savedDraft.baseCopy} : null) : {...copy}; $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
   $('gamePage').hidden = true; $('admin').hidden = false;
   updateAdminAuthUI();
   editorMessage(savedDraft ? '已载入上次保存的草稿；线上文字尚未因此改变。' : '当前线上文字已载入，修改后先保存草稿，再更新到线上。');
@@ -1354,6 +1417,7 @@ function exportedGame(value){
 }
 $('copyForm').addEventListener('submit', event => { event.preventDefault(); saveCopyEditor(); });
 function copyEditorChanged(field){
+  clearCopyMerge();
   if (field && Object.hasOwn(COPY_DEFAULTS, field)) {
     const value = $('copy-' + field).value;
     $('preview-' + field).innerHTML = BLOCK_COPY.has(field) ? markdownBlocks(value) : markdownInline(value);
@@ -1542,7 +1606,7 @@ const savedPasses = store.get('passedLevels.v2');
 const completedLevels = new Set((Array.isArray(savedPasses) ? savedPasses : Array.from({length:Math.floor(maxLv)}, (_, i) => i)).filter(i => Number.isInteger(i) && i >= 0 && i < LEVELS.length));
 const record = new Set([...completedLevels].flatMap(i => LEVELS[i].add));
 
-let G, phase, opened, flags, locked, lit, gstate, fuses, flagMode = false, fuseSeq = 0, t0 = 0, elapsed = 0, timer = null, pressing = false, focusI = 0, evt = '', revealed = new Set();
+let G, phase, opened, flags, locked, lit, gstate, fuses, flagMode = false, fuseSeq = 0, t0 = 0, elapsed = 0, timer = null, pressing = false, focusI = 0, evt = '', lastExplosion = null, revealed = new Set();
 
 /* 只记录当前标签页的游玩概要；提交留言时才随留言写入数据库。 */
 const GAME_LOG_STORAGE = 'emojims.play-session.v1';
@@ -1621,7 +1685,8 @@ function layout(){
 function reset(){
   finishRound('restarted');
   lastFuseBeat = ''; $('win').classList.remove('explosion-shake');
-  closeMenus();
+  lastExplosion = null;
+  closeMenus(); closeDlg();
   opened = new Set(); flags = new Set(); locked = new Set(); lit = new Set();
   fuses = []; t0 = 0; elapsed = 0; pressing = false; evt = ''; focusI = 0; revealed = new Set();
   store.set('lv', lv);
@@ -1677,10 +1742,11 @@ function explode(f, why){
   if (phase !== 'playing') return;
   phase = 'failed';
   lastFuseBeat = ''; playExplosionEffect();
+  lastExplosion = {emoji:[...f.pending].map(gid => G.groups[gid].e.join('')).join('、'), reason:why};
   for (const gid of f.pending) {
     gstate[gid] = 'exploded'; revealed.add(G.groups[gid].w.id);
     G.groups[gid].cells.forEach(x => { locked.add(x); flags.delete(x); });
-    evt = text('exploded', {reading: label(G.groups[gid], false), reason: why});
+    evt = text('exploded', {emoji:lastExplosion.emoji, reading: label(G.groups[gid], false), reason: why});
   }
   f.pending.clear();
   fuses = fuses.filter(x => x !== f);
@@ -1746,6 +1812,7 @@ function renderRecord(){
   $('mineRecord').hidden = phase === 'playing';
   applyFormattedCopy('recordT', 'recordMenu');
   $('recordBody').innerHTML = recordHTML(); $('recordBody').classList.add('md-content');
+  updateRecordToggle();
 }
 function endLevel(){
   G.groups.forEach(g => revealed.add(g.w.id));
@@ -1755,10 +1822,10 @@ function endLevel(){
   renderRecord();
   renderLearn();
   if (phase === 'passed') {
-    $('learn').scrollIntoView({block: 'nearest'});
+    const next = lv < LEVELS.length - 1;
+    dlg('恭喜过关', '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}, {l:text('close')}]);
   } else {
-    const cards = G.groups.map(g => cardHTML(g.w, g.e)).join('');
-    dlg(text('explosionTitle'), copyHTML('failureBody', {event: evt, groups: G.groups.length}) + cards, [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
+    dlg(text('explosionTitle'), copyHTML('failureBody', {event: evt, groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
   }
 }
 
