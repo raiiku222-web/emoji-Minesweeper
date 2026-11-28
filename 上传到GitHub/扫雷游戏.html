@@ -186,7 +186,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   </section>
   </div>
   </div>
-  <div class="page-links"><a href="#comment" id="commentEntry">结束并留言</a><a class="admin-entry" href="#admin" id="adminEntry">文字后台</a></div>
+  <div class="page-links"><a href="#comment" id="commentEntry">结束并留言</a><a class="admin-entry" href="#admin" id="adminEntry" hidden>文字后台</a></div>
 </main>
 <dialog class="dlg" id="dlg" aria-labelledby="dlgT">
   <div class="tb"><span id="dlgT"></span><button class="x raised" id="dlgX" aria-label="关闭">×</button></div>
@@ -214,17 +214,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   </div>
 </section>
 <section class="admin" id="admin" aria-labelledby="adminT" hidden>
-  <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p>修改游戏中的文字，保存后即可查看效果。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
-  <div class="admin-note">保存会在当前浏览器生效。要分享或长期保留修改，请点击“导出游戏文件”，以后打开导出的文件即可使用新文字。</div>
-  <form id="copyForm">
+  <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p>修改文字后先保存草稿，再点击“更新到线上”。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
+  <section class="copy-group" aria-labelledby="adminAuthTitle"><h2 id="adminAuthTitle">管理员登录</h2><p id="adminAuthStatus">请登录管理员账号后编辑和更新文字。</p><form id="adminLoginForm"><div id="adminLoginFields" class="copy-grid"><div class="copy-field"><label for="adminEmail">管理员邮箱</label><input id="adminEmail" type="email" required autocomplete="email" placeholder="输入已授权的邮箱"><small>通过邮件验证登录，仅指定的管理员账号有更新权限。</small></div><div class="copy-field"><label>登录方式</label><button class="btn" id="adminSendLogin" type="submit">发送登录邮件</button></div></div></form><button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p></section>
+  <div class="admin-note" id="adminGuide" hidden>“保存草稿”只保留你的编辑；点击“更新到线上”才会更改玩家看到的内容。已打开的游戏会在约 5 秒内同步，关卡进度不会重置。</div>
+  <form id="copyForm" hidden>
     <div id="copyFields"></div>
     <fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
-      <div class="copy-field"><label for="supabaseUrl">Supabase Project URL</label><input id="supabaseUrl" type="url" placeholder="https://你的项目.supabase.co" autocomplete="off"></div>
-      <div class="copy-field"><label for="supabaseKey">Publishable key / anon public key</label><input id="supabaseKey" type="text" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"><small>仅填写公开 key，不要填写 secret、service_role 或数据库密码。</small></div>
-      <div class="copy-field wide"><small>先在你的 Supabase 项目中执行配套的数据库初始化 SQL，再填写这两项。保存后可在当前浏览器测试；导出游戏文件并更新到 GitHub Pages 后，其他玩家也能提交留言。</small></div>
+      <div class="copy-field"><label for="supabaseUrl">Supabase Project URL</label><input id="supabaseUrl" readonly type="url" placeholder="https://你的项目.supabase.co" autocomplete="off"></div>
+      <div class="copy-field"><label for="supabaseKey">Publishable key / anon public key</label><input id="supabaseKey" readonly type="text" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"><small>仅填写公开 key，不要填写 secret、service_role 或数据库密码。</small></div>
+      <div class="copy-field wide"><small>留言和线上文字均已连接到此项目。以下为公开连接配置；文字更新不需要导出游戏文件。</small></div>
     </div></fieldset>
 
-    <div class="admin-actions"><div class="admin-action-buttons"><button class="btn pri" type="submit">保存修改</button><button class="btn" type="button" id="adminPreview">保存并查看页面</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
+    <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p>保存草稿不会影响玩家；更新成功后所有玩家会同步新文字。只有已登录的管理员可以更新。</p></fieldset>
+    <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
   </form>
   <input type="file" id="adminFile" accept=".json,application/json" hidden>
 </section>
@@ -876,20 +878,238 @@ try {
 const INITIAL_COPY = {...COPY_DEFAULTS, ...bundle.copy};
 let connection = {...CONNECTION_DEFAULTS, ...bundle.connection};
 let copy = {...INITIAL_COPY}, adminOpenedAt = 0, copyDirty = false;
-try {
-  const saved = JSON.parse(localStorage.getItem(COPY_STORAGE));
-  if (saved?.version === 1 && saved.revision === bundle.revision) {
-    const savedCopy = validateCopy(saved.copy), savedConnection = validateConnection(saved.connection || bundle.connection || CONNECTION_DEFAULTS);
-    if (!saved.connectionDefaultsApplied && !savedConnection.publishableKey && bundle.connection.publishableKey && (!savedConnection.supabaseUrl || savedConnection.supabaseUrl === bundle.connection.supabaseUrl)) Object.assign(savedConnection, bundle.connection);
-    // 同步旧版规则中的数字说明，保留后台的其他自定义文字。
-    if (!saved.rulesNineGrid && typeof savedCopy.rules === 'string') savedCopy.rules = savedCopy.rules.replace(/数字表示周围\s*8\s*格里有几个雷格/g, '数字表示周围 9 格里有几个雷格');
-    if (!saved.rulesMaskedHint) {
-      if (typeof savedCopy.rules === 'string') savedCopy.rules = savedCopy.rules.replace('第 3 关只给半个读音和位置', '第 3 关只把屏蔽词变成星号，例如：「う**こ」');
-      if (savedCopy.halfHint === '提示：「{reading}」· {position}') savedCopy.halfHint = COPY_DEFAULTS.halfHint;
+/* 已发布的文字由数据库提供；发布仅限通过邮件验证的授权管理员。 */
+const DRAFT_STORAGE = COPY_STORAGE + '.draft.v2';
+const LIVE_STORAGE = COPY_STORAGE + '.published.v2';
+const CMS_CONNECTION = {...bundle.connection};
+let publishedRevision = null, publishedAt = '', savedDraft = null, editorBaseRevision = null;
+let contentLoading = false, contentPublishing = false, syncStarted = false;
+function contentHeaders(){
+  const headers = {apikey: CMS_CONNECTION.publishableKey, 'Content-Type': 'application/json'};
+  if (!CMS_CONNECTION.publishableKey.startsWith('sb_publishable_')) headers.Authorization = 'Bearer ' + CMS_CONNECTION.publishableKey;
+  return headers;
+}
+const AUTH_STORAGE = 'emojims.editor.session.v1';
+let adminSession = null, authBusy = false, authInitialized = false;
+function authMessage(value){ $('adminAuthMessage').textContent = value; }
+function updateAdminAuthUI(){
+  const allowed = !!adminSession?.allowed;
+  $('copyForm').hidden = !allowed;
+  $('adminGuide').hidden = !allowed;
+  $('adminLoginFields').hidden = allowed;
+  $('adminLogout').hidden = !allowed;
+  $('adminSendLogin').disabled = authBusy;
+  $('adminAuthStatus').textContent = allowed ? '已登录管理员：' + adminSession.user.email : '请登录管理员账号后编辑和更新文字。';
+  updatePublishControls();
+}
+function clearAdminSession(){
+  adminSession = null;
+  try { sessionStorage.removeItem(AUTH_STORAGE); } catch(e) {}
+  updateAdminAuthUI();
+}
+function rememberAdminSession(){
+  try { sessionStorage.setItem(AUTH_STORAGE, JSON.stringify(adminSession)); } catch(e) {}
+}
+async function validateAdminSession(tokens){
+  if (!tokens || typeof tokens.access_token !== 'string' || !tokens.access_token) throw new Error('登录信息已失效，请重新发送登录邮件。');
+  const headers = {...contentHeaders(), Authorization: 'Bearer ' + tokens.access_token};
+  const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/user', {headers, signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error('登录信息已失效，请重新发送登录邮件。');
+  const user = await response.json();
+  const permission = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/emoji_editor_allowed', {method: 'POST', headers, body:'{}', signal: AbortSignal.timeout(10000)});
+  if (!permission.ok || await permission.json() !== true) throw new Error('这个账号没有文字更新权限，请使用作者指定的管理员邮箱。');
+  adminSession = {access_token: tokens.access_token, refresh_token: tokens.refresh_token || '', expires_at: tokens.expires_at || Math.floor(Date.now()/1000) + Number(tokens.expires_in || 3600), user: {id:user.id, email:user.email}, allowed:true};
+  rememberAdminSession(); updateAdminAuthUI();
+  authMessage('登录成功。保存草稿后即可更新到线上。');
+  return adminSession;
+}
+async function ensureAdminSession(){
+  if (!adminSession?.allowed) throw new Error('请先登录管理员账号。');
+  if (adminSession.expires_at > Date.now()/1000 + 60) return adminSession;
+  try {
+    if (!adminSession.refresh_token) throw new Error('no refresh token');
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:contentHeaders(), body:JSON.stringify({refresh_token:adminSession.refresh_token}), signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw new Error('session expired');
+    return await validateAdminSession(await response.json());
+  } catch(e) { clearAdminSession(); throw new Error('登录已过期，草稿仍保留。请重新登录后更新。'); }
+}
+async function initializeAdminAuth(){
+  if (authInitialized) return;
+  authInitialized = true;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const search = new URLSearchParams(location.search);
+  const loginReturn = search.get('admin') === '1';
+  search.delete('admin');
+  const cleanSearch = search.toString() ? '?' + search.toString() : '';
+  let tokens = null;
+  if (params.has('access_token') || params.has('error_description') || params.has('error')) {
+    // 先清除地址中的临时登录信息，避免留在历史记录和分享链接中。
+    history.replaceState(null, '', location.pathname + cleanSearch + '#admin');
+    routeAdmin();
+    if (params.has('error_description') || params.has('error')) { updateAdminAuthUI(); authMessage('登录链接已过期或无法使用，请重新发送。'); return; }
+    tokens = {access_token:params.get('access_token'), refresh_token:params.get('refresh_token'), expires_in:Number(params.get('expires_in') || 3600)};
+  } else {
+    if (loginReturn) { history.replaceState(null, '', location.pathname + cleanSearch + '#admin'); routeAdmin(); }
+    try { tokens = JSON.parse(sessionStorage.getItem(AUTH_STORAGE)); } catch(e) {}
+  }
+  if (!tokens) { updateAdminAuthUI(); return; }
+  authBusy = true; updateAdminAuthUI(); authMessage('正在确认管理员身份…');
+  try {
+    adminSession = {...tokens, allowed:false};
+    if (tokens.expires_at && tokens.expires_at <= Date.now()/1000 + 60) {
+      const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:contentHeaders(), body:JSON.stringify({refresh_token:tokens.refresh_token}), signal:AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error('登录已过期，请重新发送登录邮件。');
+      tokens = await response.json();
     }
-    copy = {...INITIAL_COPY, ...savedCopy}; connection = savedConnection;
+    await validateAdminSession(tokens);
+  } catch(e) { clearAdminSession(); authMessage(e.message); }
+  finally { authBusy = false; updateAdminAuthUI(); }
+}
+async function sendAdminLogin(event){
+  event.preventDefault();
+  if (authBusy) return;
+  const email = $('adminEmail').value.trim();
+  if (!email || !$('adminEmail').checkValidity()) { authMessage('请填写有效的管理员邮箱。'); return; }
+  if (location.protocol !== 'https:') { authMessage('请从线上后台地址登录。'); return; }
+  authBusy = true; updateAdminAuthUI(); authMessage('正在发送登录邮件…');
+  try {
+    const redirect = new URL(location.href); redirect.hash = ''; redirect.search = '?admin=1';
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect.href), {method:'POST', headers:contentHeaders(), body:JSON.stringify({email, create_user:true}), signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw new Error(response.status === 429 ? '邮件发送较频繁，请稍后再试。' : '登录邮件暂时无法发送，请稍后重试。');
+    authMessage('登录邮件已发送。请在这台电脑上打开邮件里的登录链接；验证通过后会返回后台。');
+  } catch(e) { authMessage(e.name === 'TimeoutError' ? '发送超时，请检查邮箱后再决定是否重试。' : e.message); }
+  finally { authBusy = false; updateAdminAuthUI(); }
+}
+$('adminLoginForm').addEventListener('submit', sendAdminLogin);
+$('adminLogout').addEventListener('click', async () => {
+  if (contentPublishing) return;
+  const token = adminSession?.access_token;
+  clearAdminSession(); authMessage('已退出登录，草稿仍保留在当前浏览器。');
+  if (token) { try { await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/logout?scope=local', {method:'POST',headers:{...contentHeaders(),Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)}); } catch(e) {} }
+});
+
+function parsePublished(value){
+  if (!value || !Number.isSafeInteger(value.revision) || value.revision < 0 || typeof value.updated_at !== 'string') throw new Error('线上文字格式无法读取。');
+  return {copy: validateCopy(value.copy), revision: value.revision, updated_at: value.updated_at};
+}
+function acceptPublished(value){
+  const published = parsePublished(value);
+  if (publishedRevision !== null && published.revision < publishedRevision) return false;
+  const changed = publishedRevision !== published.revision;
+  publishedRevision = published.revision; publishedAt = published.updated_at;
+  copy = {...INITIAL_COPY, ...published.copy};
+  if (savedDraft && savedDraft.baseRevision === null && published.revision === 0) {
+    savedDraft.baseRevision = 0;
+    if (adminOpenedAt) editorBaseRevision = 0;
+    try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); } catch(e) {}
+  }
+  try { localStorage.setItem(LIVE_STORAGE, JSON.stringify({project: CMS_CONNECTION.supabaseUrl, ...published})); } catch(e) {}
+  if (changed) applyCopy();
+  updatePublishControls();
+  return true;
+}
+try {
+  const cached = JSON.parse(localStorage.getItem(LIVE_STORAGE));
+  if (cached?.project === CMS_CONNECTION.supabaseUrl) {
+    const published = parsePublished(cached);
+    publishedRevision = published.revision; publishedAt = published.updated_at;
+    copy = {...INITIAL_COPY, ...published.copy};
+  }
+  const draft = JSON.parse(localStorage.getItem(DRAFT_STORAGE));
+  if (draft?.version === 2 && draft.project === CMS_CONNECTION.supabaseUrl && (draft.baseRevision === null || Number.isSafeInteger(draft.baseRevision))) {
+    savedDraft = {...draft, copy: {...INITIAL_COPY, ...validateCopy(draft.copy)}};
   }
 } catch(e) {}
+// 旧后台的本地修改仅迁移成草稿，避免玩家浏览器覆盖作者的新发布。
+if (!savedDraft) {
+  try {
+    const previous = JSON.parse(localStorage.getItem(COPY_STORAGE));
+    if (previous?.version === 1 && previous.revision === bundle.revision) savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: null, copy: {...INITIAL_COPY, ...validateCopy(previous.copy)}};
+  } catch(e) {}
+}
+function draftDiffers(){ return savedDraft && (publishedRevision === 0 || COPY_SCHEMA.some(field => savedDraft.copy[field.key] !== copy[field.key])); }
+function updatePublishControls(){
+  $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || copyDirty || !savedDraft || !draftDiffers() || publishedRevision === null;
+  $('adminPublish').textContent = contentPublishing ? '正在更新…' : '更新到线上';
+  $('adminSave').disabled = contentPublishing;
+  $('adminLoadOnline').disabled = contentPublishing || contentLoading;
+  $('publishStatus').textContent = publishedRevision === null ? '尚未读取到线上版本。' : (publishedRevision === 0 ? '线上正在使用初始文字。' : '线上版本 ' + publishedRevision + ' · ' + new Date(publishedAt).toLocaleString());
+}
+async function requestPublished(){
+  if (!CMS_CONNECTION.supabaseUrl || !CMS_CONNECTION.publishableKey) throw new Error('线上文字连接尚未配置。');
+  const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/emoji_site_content?id=eq.main&select=copy,revision,updated_at', {headers: contentHeaders(), cache: 'no-store', signal: AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error(response.status === 404 ? '线上文字尚未初始化，请先完成数据库设置。' : '暂时无法读取线上文字，请稍后重试。');
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error('尚未找到线上文字，请先完成数据库设置。');
+  return parsePublished(rows[0]);
+}
+async function loadPublishedCopy(){
+  if (contentLoading || contentPublishing) return false;
+  contentLoading = true;
+  try {
+    const data = await requestPublished();
+    acceptPublished(data);
+    if (adminOpenedAt && !copyDirty && !savedDraft) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; }
+    return true;
+  } catch(e) {
+    if (adminOpenedAt) editorMessage(e.message + ' 已有草稿和游戏进度会保留。');
+    return false;
+  } finally { contentLoading = false; updatePublishControls(); }
+}
+function startContentSync(){
+  if (syncStarted) return;
+  syncStarted = true;
+  initializeAdminAuth();
+  loadPublishedCopy();
+  setInterval(() => { if (document.visibilityState !== 'hidden') loadPublishedCopy(); }, 5000);
+  addEventListener('focus', () => loadPublishedCopy());
+  addEventListener('online', () => loadPublishedCopy());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') loadPublishedCopy(); });
+}
+async function publishCopy(){
+  if (contentPublishing) return false;
+  if (copyDirty) { editorMessage('请先点击“保存草稿”，再更新到线上。'); return false; }
+  if (!savedDraft || !draftDiffers()) { editorMessage('没有待更新的文字。'); return false; }
+  if (publishedRevision === null || savedDraft.baseRevision === null) { editorMessage('请先点击“载入线上文字”，确认最新内容后重新编辑并保存。旧草稿可先备份。'); return false; }
+  if (savedDraft.baseRevision !== publishedRevision) { editorMessage('线上已有较新的版本，本次未覆盖。请先备份草稿，再载入线上文字合并修改。'); return false; }
+  if (!adminSession?.allowed) { editorMessage('请先登录管理员账号。'); return false; }
+  contentPublishing = true; updatePublishControls();
+  editorMessage('正在更新线上文字，请稍候…');
+  try {
+    const session = await ensureAdminSession();
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/publish_emoji_copy', {method: 'POST', headers: {...contentHeaders(), Authorization:'Bearer '+session.access_token}, body: JSON.stringify({p_copy: validateCopy(savedDraft.copy), p_expected_revision: savedDraft.baseRevision}), signal: AbortSignal.timeout(15000)});
+    const data = await response.json();
+    if (!response.ok) {
+      if (data.code === '42501' || response.status === 401 || response.status === 403) { clearAdminSession(); throw new Error('当前账号没有更新权限或登录已过期，请重新登录管理员账号。'); }
+      if (data.code === '40001') throw new Error('线上已有较新的版本，本次未覆盖。请先备份草稿，再载入线上文字合并修改。');
+      throw new Error('更新失败，请稍后重试。已保存的草稿仍保留。');
+    }
+    const published = parsePublished(data);
+    acceptPublished(published);
+    editorBaseRevision = published.revision;
+    savedDraft = {...savedDraft, baseRevision: published.revision};
+    try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); } catch(e) {}
+    editorMessage('已更新到线上。已打开的游戏会在约 5 秒内同步，刷新页面也可立即查看；关卡进度不会重置。');
+    return true;
+  } catch(e) {
+    editorMessage(e.name === 'TimeoutError' || e.name === 'AbortError' ? '暂未收到更新结果。请稍后载入线上文字核对，避免重复覆盖；草稿仍保留。' : (e instanceof TypeError ? '网络连接失败，草稿仍保留，请稍后重试。' : e.message));
+    return false;
+  } finally { contentPublishing = false; updatePublishControls(); }
+}
+$('adminPublish').addEventListener('click', publishCopy);
+$('adminLoadOnline').addEventListener('click', async () => {
+  if ((copyDirty || draftDiffers()) && !window.confirm('载入线上文字会替换当前草稿。需要保留的话，请先“备份文字”。继续载入？')) return;
+  if (contentPublishing || contentLoading) return;
+  contentLoading = true; updatePublishControls();
+  try {
+    acceptPublished(await requestPublished());
+    savedDraft = null; copyDirty = false; editorBaseRevision = publishedRevision;
+    try { localStorage.removeItem(DRAFT_STORAGE); localStorage.removeItem(COPY_STORAGE); } catch(e) {}
+    fillCopyEditor(copy); editorMessage('已载入最新线上文字。修改后先保存草稿，再更新到线上。');
+  } catch(e) { editorMessage(e.message + ' 当前草稿未更改。'); }
+  finally { contentLoading = false; updatePublishControls(); }
+});
+
 const text = (key, values = {}) => copy[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
 const paragraphs = value => value.split(/\n\s*\n/).filter(part => part.trim()).map(part => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('');
 function helpHTML(){
@@ -915,23 +1135,25 @@ function fillCopyEditor(value){
 }
 function readCopyEditor(){ return validateCopy(Object.fromEntries(COPY_SCHEMA.map(field => [field.key, $('copy-' + field.key).value]))); }
 function saveCopyEditor(){
-  let draft, nextConnection;
-  try { draft = readCopyEditor(); nextConnection = validateConnection({supabaseUrl:$('supabaseUrl').value,publishableKey:$('supabaseKey').value}); } catch(e) { editorMessage(e.message); return false; }
-  copy = draft; connection = nextConnection;
+  if (contentPublishing) return false;
+  let draft;
+  try { draft = readCopyEditor(); } catch(e) { editorMessage(e.message); return false; }
+  savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: editorBaseRevision, copy: draft};
   let persisted = true;
-  try { localStorage.setItem(COPY_STORAGE, JSON.stringify({version: 1, revision: bundle.revision, copy, connection, rulesNineGrid: true, rulesMaskedHint: true, connectionDefaultsApplied: true})); } catch(e) { persisted = false; }
+  try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); } catch(e) { persisted = false; }
   copyDirty = false;
-  applyCopy();
-  editorMessage(persisted ? '已保存。返回游戏即可查看，刷新页面也会保留。' + (connection.supabaseUrl && !connection.publishableKey ? '留言连接还需填写公开 key。' : '') : '文字已应用，但当前浏览器无法保存。请导出游戏文件保留修改。');
+  updatePublishControls();
+  editorMessage(persisted ? '草稿已保存，线上文字未更改。确认后点击“更新到线上”。' : '草稿已暂存，但当前浏览器无法长期保存；请及时更新到线上或备份文字。');
   return true;
 }
 function enterAdmin(){
   if (adminOpenedAt) return;
   closeMenus(); closeDlg();
   adminOpenedAt = Date.now();
-  fillCopyEditor(copy); $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
+  fillCopyEditor(savedDraft ? savedDraft.copy : copy); editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision; $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
   $('gamePage').hidden = true; $('admin').hidden = false;
-  editorMessage('当前文字已载入，修改后请保存。');
+  updateAdminAuthUI();
+  editorMessage(savedDraft ? '已载入上次保存的草稿；线上文字尚未因此改变。' : '当前线上文字已载入，修改后先保存草稿，再更新到线上。');
   window.scrollTo(0, 0);
   $('adminBack').focus();
 }
@@ -945,6 +1167,7 @@ function leaveAdmin(){
 }
 function routeAdmin(){
   const target = location.hash;
+  if (contentPublishing && target !== '#admin') { location.hash = 'admin'; return; }
   if (adminOpenedAt && target !== '#admin') {
     if (copyDirty && !window.confirm('有尚未保存的文字修改。放弃修改并返回页面？')) { location.hash = 'admin'; return; }
     leaveAdmin();
@@ -952,6 +1175,7 @@ function routeAdmin(){
   if (commentOpenedAt && target !== '#comment') leaveComment();
   if (target === '#admin') enterAdmin();
   else if (target === '#comment') enterComment();
+  startContentSync();
 }
 function downloadFile(name, contents, type){
   const url = URL.createObjectURL(new Blob([contents], {type}));
@@ -964,13 +1188,13 @@ function exportedGame(value){
   return EXPORT_SOURCE.replace(/(<script type="application\/json" id="siteCopy">)[\s\S]*?(<\/script>)/, (_, open, close) => open + data + close);
 }
 $('copyForm').addEventListener('submit', event => { event.preventDefault(); saveCopyEditor(); });
-$('copyForm').addEventListener('input', () => { copyDirty = true; editorMessage('有未保存的修改。'); });
+$('copyForm').addEventListener('input', event => { copyDirty = true; updatePublishControls(); editorMessage('有未保存的修改。请先保存草稿，再更新到线上。'); });
 $('adminBack').addEventListener('click', () => { location.hash = ''; });
-$('adminPreview').addEventListener('click', () => { if (saveCopyEditor()) location.hash = ''; });
+$('adminPreview').addEventListener('click', () => { location.hash = ''; });
 $('adminExport').addEventListener('click', () => {
   if (!saveCopyEditor()) return;
-  downloadFile('扫雷游戏-已编辑.html', exportedGame(copy), 'text/html;charset=utf-8');
-  editorMessage('已导出游戏文件。打开下载的文件即可使用当前文字。');
+  downloadFile('扫雷游戏-已编辑.html', exportedGame(savedDraft.copy), 'text/html;charset=utf-8');
+  editorMessage('已导出草稿副本。导出不会更新线上文字；日常发布请使用“更新到线上”。');
 });
 $('adminBackup').addEventListener('click', () => {
   try {
@@ -988,15 +1212,15 @@ $('adminFile').addEventListener('change', async () => {
     const imported = validateCopy(data.copy);
     if (copyDirty && !window.confirm('导入将替换尚未保存的修改，继续导入？')) return;
     fillCopyEditor({...INITIAL_COPY, ...imported}); copyDirty = true;
-    editorMessage('文字已导入，点击保存后生效。');
+    updatePublishControls(); editorMessage('文字已导入草稿。请先保存，再更新到线上。');
   } catch(e) { editorMessage(e instanceof SyntaxError ? '文件无法读取，请选择有效的文字备份。' : e.message); }
 });
 $('adminDefaults').addEventListener('click', () => {
-  if (!window.confirm('将编辑内容恢复为此游戏文件最初的文字？点击保存后才会生效。')) return;
-  fillCopyEditor(INITIAL_COPY); copyDirty = true; editorMessage('已载入初始文字，点击保存后生效。');
+  if (!window.confirm('将草稿恢复为此游戏文件最初的文字？只有更新到线上后，玩家才会看到更改。')) return;
+  fillCopyEditor(INITIAL_COPY); copyDirty = true; updatePublishControls(); editorMessage('已将初始文字载入草稿。请先保存，再更新到线上。');
 });
 addEventListener('hashchange', routeAdmin);
-addEventListener('beforeunload', event => { if (copyDirty) { event.preventDefault(); event.returnValue = ''; } });
+addEventListener('beforeunload', event => { if (copyDirty || contentPublishing) { event.preventDefault(); event.returnValue = ''; } });
 
 /* 最后进入留言页；提交失败保留草稿，同一次提交使用同一个编号避免重复记录。 */
 let commentOpenedAt = 0, commentSubmitting = false, commentContext = null, commentDraft = store.get('commentDraft') || {};
