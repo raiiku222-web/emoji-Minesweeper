@@ -137,6 +137,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .copy-field label{font-size:13px;font-weight:700}.copy-field small{color:light-dark(#666,#aaa);line-height:1.6}
 .copy-field input,.copy-field textarea{width:100%;font:14px/1.6 Tahoma,Verdana,"Microsoft YaHei",sans-serif;border:1px solid light-dark(#aaa,#666);border-radius:4px;background:light-dark(#fff,#191a1c);color:var(--ink);padding:9px 10px}
 .copy-field textarea{resize:vertical;min-height:100px}.copy-field input:focus,.copy-field textarea:focus{outline:2px solid #467ec0;outline-offset:1px}
+.copy-field textarea.md-inline-input{min-height:48px}
+.md-toolbar{display:flex;gap:8px;align-items:center}.md-toolbar button{font:inherit;color:inherit;background:transparent;border:1px solid #888;border-radius:3px;padding:3px 10px;cursor:pointer}
+.md-preview{padding:10px 12px;margin-top:6px;border:1px dashed #999;overflow-wrap:anywhere}.md-preview:empty::before{content:'预览将在这里显示';color:#888}
+.md-content p{margin:0 0 .7em}.md-content p:last-child{margin-bottom:0}.md-content ol,.md-content ul{margin:0 0 .7em;padding-left:1.8em;display:grid;gap:6px}.md-content strong{font-weight:700}.md-content code{font-family:monospace;background:#8882;padding:0 .2em}
+.md-content :is(h1,h2,h3,h4,h5,h6){font-size:1.1em;line-height:1.5;margin:.8em 0 .4em;font-weight:700}
+.rules-body .rules-controls{margin-top:12px;padding-top:10px;border-top:1px solid var(--sh)}.rules-body p{padding-top:0;border:0}
 .admin-actions{position:sticky;bottom:0;padding:16px;background:var(--face);color:#000;border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:0 -4px 18px #0001}
 .admin-action-buttons{display:flex;flex-wrap:wrap;gap:10px}.admin-actions p{margin:10px 0 0;font-size:13px}
 @media(max-width:600px){.copy-grid{grid-template-columns:1fr}.admin-head{align-items:flex-start}.admin{padding:20px 12px 60px}.copy-group{padding:14px}.admin-actions{position:static}.admin-head h1{font-size:23px}}
@@ -146,7 +152,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .comment-page{max-width:600px;margin:clamp(24px,7vh,72px) auto;padding:0 16px 32px}
 .comment-window{background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}
 .comment-window h1{font:inherit;font-weight:700;margin:0}.comment-content{padding:20px;line-height:1.7}
-.comment-content>p:first-child{margin:0 0 24px}.comment-content label{display:block;font-weight:700;margin:0 0 6px}
+.comment-content>#commentIntro{margin:0 0 24px}.comment-content label{display:block;font-weight:700;margin:0 0 6px}
 .comment-content input,.comment-content textarea{display:block;width:100%;color:#000;background:#fff;font:14px/1.7 Tahoma,Verdana,"Microsoft YaHei",sans-serif;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:10px;margin:0 0 18px;border-radius:0}
 .comment-content textarea{resize:vertical;margin-bottom:2px}.comment-content input:focus,.comment-content textarea:focus{outline:2px solid #000080;outline-offset:1px}
 .comment-count{text-align:right;font-size:12px;color:#555}.comment-privacy{font-size:12px;color:#444;margin:8px 0 18px}
@@ -197,14 +203,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   <div class="comment-window">
     <div class="tb"><h1 id="commentTitle">留下你的感想</h1></div>
     <div class="comment-content">
-      <p id="commentIntro">玩过之后，你有什么感受？欢迎写下你的想法。</p>
+      <div id="commentIntro">玩过之后，你有什么感受？欢迎写下你的想法。</div>
       <form id="commentForm">
         <label for="commentName" id="commentNameLabel">昵称（选填）</label>
         <input id="commentName" type="text" maxlength="60" autocomplete="nickname" placeholder="如何称呼你">
         <label for="commentBody" id="commentBodyLabel">你的留言</label>
         <textarea id="commentBody" maxlength="2000" rows="7" required placeholder="写下你的感想…" aria-describedby="commentCount commentPrivacy"></textarea>
         <div class="comment-count" id="commentCount">0 / 2000</div>
-        <p class="comment-privacy" id="commentPrivacy">留言将发送给作品作者，不会公开显示。</p>
+        <div class="comment-privacy" id="commentPrivacy">留言将发送给作品作者，不会公开显示。</div>
         <button class="btn pri" id="commentSubmit" type="submit">提交留言</button>
       </form>
       <div id="commentDone" hidden><h2 id="commentThanks">谢谢你的留言</h2><p id="commentSuccess">你的感想已送达。</p></div>
@@ -222,7 +228,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     </div></form>
     <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
   </section>
-  <div class="admin-note" id="adminGuide" hidden>“保存草稿”只保留你的编辑；点击“更新到线上”才会更改玩家看到的内容。已打开的游戏会在约 5 秒内同步，关卡进度不会重置。</div>
+  <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>“保存草稿”只保留你的编辑；点击“更新到线上”才会更改玩家看到的内容。已打开的游戏会在约 5 秒内同步，关卡进度不会重置。</div>
   <form id="copyForm" hidden>
     <div id="copyFields"></div>
     <fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
@@ -489,7 +495,7 @@ const COPY_FIELDS = [
       },
       {
         "key": "rules",
-        "label": "规则内容（每行一条）",
+        "label": "规则内容（Markdown）",
         "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n倒计时烧完、标错，或者翻到另一半，就会爆炸，本关失败。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
         "multiline": true
       },
@@ -842,6 +848,9 @@ const COPY_FIELDS = [
   }
 ];
 const COPY_SCHEMA = COPY_FIELDS.flatMap(group => group.fields);
+const RULES_FIELD = COPY_SCHEMA.find(field => field.key === 'rules');
+const LEGACY_RULES = RULES_FIELD.value;
+RULES_FIELD.value = LEGACY_RULES.split('\n').map((line, i) => `${i + 1}. ${line}`).join('\n');
 const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
 const COPY_STORAGE = 'emojims.web.copy.v1';
 function validateCopy(value){
@@ -1113,26 +1122,78 @@ $('adminLoadOnline').addEventListener('click', async () => {
 });
 
 const text = (key, values = {}) => copy[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
-const paragraphs = value => value.split(/\n\s*\n/).filter(part => part.trim()).map(part => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('');
-function helpHTML(){
-  return '<ol>' + text('rules').split(/\r?\n/).filter(line => line.trim()).map(line => `<li>${esc(line)}</li>`).join('') + '</ol><p class="muted">' + esc(text('controls')) + '</p>';
+// 只生成段落、列表和行内格式；原始 HTML 始终作为文字显示。
+function markdownInline(value, depth = 0){
+  const source = String(value); let html = '', i = 0;
+  while (i < source.length) {
+    if (source[i] === '\\' && /[\\*_`]/.test(source[i + 1] || '')) { html += esc(source[i + 1]); i += 2; continue; }
+    const marker = source[i] === '`' ? '`' : ['**', '__'].find(m => source.startsWith(m, i));
+    if (marker && depth < 4) {
+      let end = source.indexOf(marker, i + marker.length);
+      while (end > 0 && source[end - 1] === '\\') end = source.indexOf(marker, end + marker.length);
+      if (end > i + marker.length && !source.slice(i + marker.length, end).includes('\n')) {
+        const body = source.slice(i + marker.length, end), tag = marker === '`' ? 'code' : 'strong';
+        html += `<${tag}>${marker === '`' ? esc(body) : markdownInline(body, depth + 1)}</${tag}>`;
+        i = end + marker.length; continue;
+      }
+    }
+    html += source[i] === '\n' ? '<br>' : esc(source[i]); i++;
+  }
+  return html;
 }
-function aboutHTML(){ return paragraphs(text('about')); }
+function markdownBlocks(value){
+  const lines = String(value).replace(/\r\n?/g, '\n').split('\n');
+  const item = line => line.match(/^\s{0,3}(?:(\d{1,9})[.)]|([-+*]))\s+(.+)$/);
+  let html = '', paragraph = [], list = '';
+  const flush = () => { if (paragraph.length) { html += '<p>' + markdownInline(paragraph.join('\n')) + '</p>'; paragraph = []; } };
+  const closeList = () => { if (list) { html += `</${list}>`; list = ''; } };
+  for (const line of lines) {
+    const match = item(line);
+    const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
+    if (heading) {
+      flush(); closeList(); const tag = 'h' + heading[1].length;
+      html += `<${tag}>${markdownInline(heading[2])}</${tag}>`;
+    } else if (match) {
+      flush(); const kind = match[1] ? 'ol' : 'ul';
+      if (list !== kind) { closeList(); list = kind; html += `<${kind}${match[1] ? ` start="${Number(match[1])}"` : ''}>`; }
+      html += `<li${match[1] ? ` value="${Number(match[1])}"` : ''}>${markdownInline(match[3])}</li>`;
+    } else if (!line.trim()) { flush(); closeList(); }
+    else { closeList(); paragraph.push(line); }
+  }
+  flush(); closeList(); return html;
+}
+// 旧版规则每行自动编号，载入编辑器时转换为可编辑的 Markdown 编号。
+function rulesMarkdown(value){
+  return value === LEGACY_RULES ? COPY_DEFAULTS.rules : value;
+}
+const BLOCK_COPY = new Set(['rules', 'controls', 'about', 'failureBody', 'commentIntro', 'commentPrivacy', 'readingsIntro', 'recordEmpty']);
+function copyHTML(key, values = {}){
+  const safeValues = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value).replace(/[\\*_`]/g, '\\$&')]));
+  const value = text(key, safeValues);
+  return BLOCK_COPY.has(key) ? markdownBlocks(key === 'rules' ? rulesMarkdown(value) : value) : markdownInline(value);
+}
+function applyFormattedCopy(id, key, values = {}){ $(id).innerHTML = copyHTML(key, values); $(id).classList.add('md-content'); }
+const paragraphs = markdownBlocks;
+function helpHTML(){ return copyHTML('rules') + '<div class="muted rules-controls md-content">' + copyHTML('controls') + '</div>'; }
+function aboutHTML(){ return copyHTML('about'); }
 function applyCopy(){
   document.title = text('title');
-  for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', lrT: 'learnTitle', mGame: 'menuGame', mHelp: 'menuHelp', bNext: 'next', bPrev: 'prev'})) $(id).textContent = text(key);
+  for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', lrT: 'learnTitle', mGame: 'menuGame', mHelp: 'menuHelp', bNext: 'next', bPrev: 'prev'})) applyFormattedCopy(id, key);
   $('face').setAttribute('aria-label', text('restartLabel'));
-  $('rulesBody').innerHTML = helpHTML();
+  $('rulesBody').innerHTML = helpHTML(); $('rulesBody').classList.add('md-content');
   applyCommentCopy();
   if (G) render();
 }
 function editorMessage(message){ $('adminMessage').textContent = message; }
 function fillCopyEditor(value){
   $('copyFields').innerHTML = COPY_FIELDS.map(group => `<fieldset class="copy-group"><legend>${esc(group.label)}</legend><div class="copy-grid">${group.fields.map(field => {
-    const id = 'copy-' + field.key, hint = id + '-hint';
-    return `<div class="copy-field${field.multiline ? ' wide' : ''}"><label for="${id}">${esc(field.label)}</label>${field.multiline
-      ? `<textarea id="${id}" name="${field.key}" rows="${field.key === 'rules' ? 12 : 4}" maxlength="10000"${field.hint ? ` aria-describedby="${hint}"` : ''}>${esc(value[field.key])}</textarea>`
-      : `<input id="${id}" name="${field.key}" type="text" maxlength="10000" value="${esc(value[field.key])}"${field.hint ? ` aria-describedby="${hint}"` : ''}>`}${field.hint ? `<small id="${hint}">${esc(field.hint)}</small>` : ''}</div>`;
+    const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
+    const source = field.key === 'rules' ? rulesMarkdown(value[field.key]) : value[field.key];
+    return `<div class="copy-field${block ? ' wide' : ''}"><label for="${id}">${esc(field.label)}</label>
+      <div class="md-toolbar" role="group" aria-label="${esc(field.label)}格式"><button type="button" data-md-action="bold" data-field="${field.key}" aria-label="加粗${esc(field.label)}"><strong>B</strong> 加粗</button>${block ? `<button type="button" data-md-action="number" data-field="${field.key}">编号列表</button>` : ''}</div>
+      <textarea id="${id}" name="${field.key}" class="${block ? '' : 'md-inline-input'}" rows="${field.key === 'rules' ? 12 : block ? 4 : 2}" maxlength="10000" aria-describedby="${hint}">${esc(source)}</textarea>
+      <small id="${hint}">${esc(field.hint || (block ? '支持 **加粗**、编号列表、项目列表和空行分段。' : '支持 **加粗**，标题和按钮按行内格式显示。'))}</small>
+      <div><small>显示预览</small><div class="md-preview md-content" id="preview-${field.key}">${block ? markdownBlocks(source) : markdownInline(source)}</div></div></div>`;
   }).join('')}</div></fieldset>`).join('');
 }
 function readCopyEditor(){ return validateCopy(Object.fromEntries(COPY_SCHEMA.map(field => [field.key, $('copy-' + field.key).value]))); }
@@ -1190,7 +1251,28 @@ function exportedGame(value){
   return EXPORT_SOURCE.replace(/(<script type="application\/json" id="siteCopy">)[\s\S]*?(<\/script>)/, (_, open, close) => open + data + close);
 }
 $('copyForm').addEventListener('submit', event => { event.preventDefault(); saveCopyEditor(); });
-$('copyForm').addEventListener('input', event => { copyDirty = true; updatePublishControls(); editorMessage('有未保存的修改。请先保存草稿，再更新到线上。'); });
+function copyEditorChanged(field){
+  if (field && Object.hasOwn(COPY_DEFAULTS, field)) {
+    const value = $('copy-' + field).value;
+    $('preview-' + field).innerHTML = BLOCK_COPY.has(field) ? markdownBlocks(value) : markdownInline(value);
+  }
+  copyDirty = true; updatePublishControls(); editorMessage('有未保存的修改。请先保存草稿，再更新到线上。');
+}
+$('copyForm').addEventListener('input', event => { copyEditorChanged(event.target?.name); });
+$('copyFields').addEventListener('click', event => {
+  const button = event.target.closest('button[data-md-action]'); if (!button) return;
+  const field = button.dataset.field; if (!Object.hasOwn(COPY_DEFAULTS, field)) return;
+  const input = $('copy-' + field), start = input.selectionStart, end = input.selectionEnd;
+  let from = start, to = end, replacement;
+  if (button.dataset.mdAction === 'bold') replacement = '**' + (input.value.slice(start, end) || '加粗文字') + '**';
+  else {
+    from = input.value.lastIndexOf('\n', start - 1) + 1;
+    to = input.value.indexOf('\n', end); if (to < 0) to = input.value.length;
+    replacement = (input.value.slice(from, to) || '列表内容').split('\n').map((line, i) => `${i + 1}. ${line.replace(/^\s*(?:\d+[.)]|[-+*])\s+/, '')}`).join('\n');
+  }
+  if (input.value.length - (to - from) + replacement.length > 10000) { editorMessage('文字不能超过 10000 字。'); return; }
+  input.setRangeText(replacement, from, to, 'select'); input.focus(); copyEditorChanged(field);
+});
 $('adminBack').addEventListener('click', () => { location.hash = ''; });
 $('adminPreview').addEventListener('click', () => { location.hash = ''; });
 $('adminExport').addEventListener('click', () => {
@@ -1227,10 +1309,10 @@ addEventListener('beforeunload', event => { if (copyDirty || contentPublishing) 
 /* 最后进入留言页；提交失败保留草稿，同一次提交使用同一个编号避免重复记录。 */
 let commentOpenedAt = 0, commentSubmitting = false, commentContext = null, commentDraft = store.get('commentDraft') || {};
 function applyCommentCopy(){
-  for (const [id, key] of Object.entries({bComment:'commentButton',commentEntry:'commentEntry',commentTitle:'commentTitle',commentIntro:'commentIntro',commentNameLabel:'commentName',commentBodyLabel:'commentBody',commentPrivacy:'commentPrivacy',commentBack:'commentBack',commentThanks:'commentThanks',commentSuccess:'commentSuccess'})) $(id).textContent = text(key);
+  for (const [id, key] of Object.entries({bComment:'commentButton',commentEntry:'commentEntry',commentTitle:'commentTitle',commentIntro:'commentIntro',commentNameLabel:'commentName',commentBodyLabel:'commentBody',commentPrivacy:'commentPrivacy',commentBack:'commentBack',commentThanks:'commentThanks',commentSuccess:'commentSuccess'})) applyFormattedCopy(id, key);
   $('commentName').placeholder = text('commentNamePlaceholder');
   $('commentBody').placeholder = text('commentPlaceholder');
-  $('commentSubmit').textContent = text(commentSubmitting ? 'commentSubmitting' : 'commentSubmit');
+  applyFormattedCopy('commentSubmit', commentSubmitting ? 'commentSubmitting' : 'commentSubmit');
 }
 function saveCommentDraft(){
   commentDraft = {...commentDraft, nickname: $('commentName').value, body: $('commentBody').value};
@@ -1453,7 +1535,7 @@ function endLevel(){
     $('learn').scrollIntoView({block: 'nearest'});
   } else {
     const cards = G.groups.map(g => cardHTML(g.w, g.e)).join('');
-    dlg(text('explosionTitle'), paragraphs(text('failureBody', {event: evt, groups: G.groups.length}).replace(/\n/g, '\n\n')) + cards, [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
+    dlg(text('explosionTitle'), copyHTML('failureBody', {event: evt, groups: G.groups.length}) + cards, [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
   }
 }
 
@@ -1462,12 +1544,12 @@ function hintFor(f){
   const L = LEVELS[lv];
   return [...f.pending].map(gid => {
     const g = G.groups[gid];
-    if (L.hint === 'full') return esc(text('fullHint', {word: g.w.w, reading: g.w.k}));
+    if (L.hint === 'full') return copyHTML('fullHint', {word: g.w.w, reading: g.w.k});
     if (L.hint === 'masked') {
       const b = breakdown(g.w.k, g.e[0], g.e[1]);
-      return esc(text('halfHint', {reading: b.pre + '*'.repeat(b.mid.length) + b.post, position: ''}));
+      return copyHTML('halfHint', {reading: b.pre + '*'.repeat(b.mid.length) + b.post, position: ''});
     }
-    return esc(text('burning'));
+    return copyHTML('burning');
   }).join('；');
 }
 function renderLeds(){
@@ -1479,12 +1561,12 @@ function renderLeds(){
 }
 function renderStatus(){
   let h = '';
-  if (fuses.length) h = fuses.map(f => `<b>${esc(text('countdown', {emoji: G.grid[f.lit], seconds: (remaining(f) / 1000).toFixed(1)}))}</b>　${hintFor(f)}`).join('<br>');
-  else if (phase !== 'playing') h = esc(phase === 'passed' ? text(lv === LEVELS.length - 1 ? 'allPassed' : 'passed', {level: lv + 1, seconds: elapsed}) : text('failed'));
+  if (fuses.length) h = fuses.map(f => `<b>${copyHTML('countdown', {emoji: G.grid[f.lit], seconds: (remaining(f) / 1000).toFixed(1)})}</b>　${hintFor(f)}`).join('<br>');
+  else if (phase !== 'playing') h = phase === 'passed' ? copyHTML(lv === LEVELS.length - 1 ? 'allPassed' : 'passed', {level: lv + 1, seconds: elapsed}) : copyHTML('failed');
   $('status').hidden = !h && !evt;
   $('stMain').hidden = !h;
   $('stMain').innerHTML = h;
-  if ($('stEvt').textContent !== evt) $('stEvt').textContent = evt;
+  $('stEvt').innerHTML = markdownInline(evt);
 }
 function render(){
   const board = $('board'), hadFocus = board.contains(document.activeElement), ended = phase !== 'playing';
@@ -1513,8 +1595,8 @@ function render(){
   board.classList.toggle('live', phase === 'playing');
   if (hadFocus) board.querySelector(`[data-i="${focusI}"]`)?.focus();
   renderOverlay(); renderStatus(); renderLeds();
-  $('bFlag').setAttribute('aria-pressed', flagMode); $('bFlag').textContent = text(flagMode ? 'flagOn' : 'flagOff');
-  $('lvl').textContent = text('level', {level: lv + 1, total: LEVELS.length});
+  $('bFlag').setAttribute('aria-pressed', flagMode); applyFormattedCopy('bFlag', flagMode ? 'flagOn' : 'flagOff');
+  applyFormattedCopy('lvl', 'level', {level: lv + 1, total: LEVELS.length});
   $('bPrev').disabled = lv === 0;
   $('bNext').disabled = !(lv < 4 && lv + 1 <= maxLv);
   $('bNext').hidden = phase !== 'passed' || lv === LEVELS.length - 1;
@@ -1551,8 +1633,8 @@ function renderOverlay(){
 let dlgActs = [];
 function dlg(title, body, btns){
   closeMenus();
-  $('dlgT').textContent = title; $('dlgB').innerHTML = body; $('dlgB').scrollTop = 0;
-  $('dlgF').innerHTML = btns.map((b, k) => `<button class="btn${b.pri ? ' pri' : ''}" data-k="${k}">${esc(b.l)}</button>`).join('');
+  $('dlgT').innerHTML = markdownInline(title); $('dlgB').innerHTML = body; $('dlgB').classList.add('md-content'); $('dlgB').scrollTop = 0;
+  $('dlgF').innerHTML = btns.map((b, k) => `<button class="btn${b.pri ? ' pri' : ''}" data-k="${k}">${markdownInline(b.l)}</button>`).join('');
   dlgActs = btns.map(b => b.a);
   const d = $('dlg');
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
@@ -1564,11 +1646,11 @@ $('dlgX').addEventListener('click', closeDlg);
 
 function showReadings(){
   const seen = [...new Set(G.grid)].sort((a, b) => READ.get(a).localeCompare(READ.get(b), 'ja'));
-  dlg(text('readings'), `<p>${esc(text('readingsIntro'))}</p><div class="rtab">${seen.map(e => `<span>${e} ${READ.get(e)}</span>`).join('')}</div>`, [{l: text('confirm'), pri: 1}]);
+  dlg(text('readings'), `<div>${copyHTML('readingsIntro')}</div><div class="rtab">${seen.map(e => `<span>${e} ${READ.get(e)}</span>`).join('')}</div>`, [{l: text('confirm'), pri: 1}]);
 }
 function showRecord(){
   const ws = WORDS.filter(w => record.has(w.id));
-  dlg(text('recordTitle', {count: ws.length}), ws.length ? ws.map(w => cardHTML(w)).join('') : `<p>${esc(text('recordEmpty'))}</p>`, [{l: text('confirm'), pri: 1}]);
+  dlg(text('recordTitle', {count: ws.length}), ws.length ? ws.map(w => cardHTML(w)).join('') : copyHTML('recordEmpty'), [{l: text('confirm'), pri: 1}]);
 }
 
 /* ── 菜单 ── */
@@ -1585,7 +1667,7 @@ function openMenu(id){
   const items = menuItems(id), p = $(id);
   menuActs = items;
   p.innerHTML = items.map((it, k) => it === 'sep' ? '<div class="sep" role="separator"></div>'
-    : `<button class="mi" role="menuitem" data-m="${k}"${it.dis ? ' disabled' : ''}><span><span class="ck">${it.ck ? '✓' : ''}</span>${esc(it.l)}</span><span>${it.k || ''}</span></button>`).join('');
+    : `<button class="mi" role="menuitem" data-m="${k}"${it.dis ? ' disabled' : ''}><span><span class="ck">${it.ck ? '✓' : ''}</span>${markdownInline(it.l)}</span><span>${it.k || ''}</span></button>`).join('');
   p.hidden = false;
   $(id === 'pGame' ? 'mGame' : 'mHelp').setAttribute('aria-expanded', 'true');
   p.querySelector('.mi:not([disabled])')?.focus();
