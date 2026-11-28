@@ -25,7 +25,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .rules-body{padding:12px 14px;font-size:13px;line-height:1.65}
 .rules-body ol{margin:0;padding-left:1.5em;display:grid;gap:9px}
 .rules-body p{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--sh)}
-@media(max-width:999px){.play-layout{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}.game-column{max-width:100%;order:0}.rules{width:min(520px,100%);order:1}.operations{order:2}}
+
+.game-sidebar{position:relative;width:100%;color:#000;z-index:25}
+.side-buttons{display:grid;gap:12px}.side-buttons .btn{width:100%;text-align:left;min-height:40px}
+.side-buttons .btn[aria-expanded=true]{border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#d6d6d6;box-shadow:none}
+.side-panel{position:absolute;left:0;top:calc(100% + 12px);width:100%;box-shadow:2px 3px 0 #0004}
+.side-panel .tb h2{overflow-wrap:anywhere}.side-panel .rules-body,.side-panel .mine-record-body,.level-options{max-height:min(48vh,480px);overflow:auto}
+.panel-actions{display:flex;gap:6px;align-items:center}.panel-actions .x{flex:none}
+.level-options{padding:6px}.level-option{display:block;width:100%;margin-bottom:6px;text-align:left;min-width:0}.level-option:last-child{margin-bottom:0}
+@media(max-width:999px){.play-layout{grid-template-columns:128px minmax(0,1fr);gap:14px;width:min(780px,100%)}.game-column{max-width:100%;justify-self:center}.operations{grid-column:2;width:100%}.side-panel{width:320px;max-width:calc(100vw - 24px)}.side-buttons .btn{padding:8px 10px}}
+@media(max-width:480px){.play-layout{grid-template-columns:90px minmax(0,1fr);gap:10px}.side-buttons{gap:10px}.side-buttons .btn{padding:6px;font-size:12px}.page{padding-left:8px;padding-right:8px}.side-panel{max-width:calc(100vw - 16px)}}
 .win{display:inline-grid;gap:9px;background:var(--face);color:#000;padding:6px 12px 12px;border-radius:10px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px #0006}
 .raised{border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi)}
 .sunken{border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
@@ -178,16 +187,28 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   <h1 class="ttl" id="pageTitle">Emoji × マインスイーパー</h1>
   <p class="sub" id="pageSubtitle">相邻 Emoji 的读音连起来，可能读出被限制的词。</p>
   <div class="play-layout">
-  <aside class="rules" aria-labelledby="rulesT">
-    <div class="tb"><h2 id="rulesT">游戏规则</h2><button class="rules-toggle" type="button" id="rulesToggle" aria-expanded="true" aria-controls="rulesBody">收起规则</button></div>
-    <div class="rules-body" id="rulesBody"></div>
+  <aside class="game-sidebar" aria-label="游戏导航">
+    <nav class="side-buttons" aria-label="游戏功能">
+      <button class="btn" id="bRules" type="button" aria-expanded="false" aria-controls="rulesPanel">游戏规则</button>
+      <button class="btn" id="bLevels" type="button" aria-expanded="false" aria-controls="levelsPanel">关卡选择</button>
+      <button class="btn" id="bRecord" type="button" aria-expanded="false" aria-controls="mineRecord">地雷记录</button>
+    </nav>
+    <section class="rules side-panel" id="rulesPanel" role="region" aria-labelledby="rulesT" hidden>
+      <div class="tb"><h2 id="rulesT">游戏规则</h2><button class="x raised" type="button" id="rulesClose" aria-label="关闭游戏规则">×</button></div>
+      <div class="rules-body md-content" id="rulesBody"></div>
+    </section>
+    <section class="rules side-panel" id="levelsPanel" role="region" aria-labelledby="levelsT" hidden>
+      <div class="tb"><h2 id="levelsT">关卡选择</h2><button class="x raised" type="button" id="levelsClose" aria-label="关闭关卡选择">×</button></div>
+      <div class="level-options" id="levelOptions"></div>
+    </section>
+    <section class="mine-record side-panel" id="mineRecord" role="region" aria-labelledby="recordT" hidden>
+      <div class="tb"><h2 id="recordT">地雷记录</h2><div class="panel-actions"><button class="rules-toggle" type="button" id="recordToggle" aria-expanded="true" aria-controls="recordBody">收起</button><button class="x raised" type="button" id="recordClose" aria-label="关闭地雷记录">×</button></div></div>
+      <div class="mine-record-body" id="recordBody" aria-live="polite"></div>
+    </section>
   </aside>
   <div class="game-column" id="gameColumn">
   <div class="win" id="win">
-    <nav class="menubar" aria-label="菜单">
-      <div class="mn"><button class="mb" id="mGame" aria-haspopup="menu" aria-expanded="false" aria-controls="pGame">游戏(<u>G</u>)</button><div class="pop raised" id="pGame" role="menu" hidden></div></div>
-      <div class="mn"><button class="mb" id="mHelp" aria-haspopup="menu" aria-expanded="false" aria-controls="pHelp">帮助(<u>H</u>)</button><div class="pop raised" id="pHelp" role="menu" hidden></div></div>
-    </nav>
+    <nav class="menubar" aria-label="关于作品"><button class="mb" id="bAbout" type="button">关于本作</button></nav>
     <div class="head sunken">
       <svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg>
       <button class="face raised" id="face" aria-label="重新开始本关"><svg viewBox="0 0 20 20" id="faceSvg" aria-hidden="true"></svg></button>
@@ -204,7 +225,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     <div class="tb"><h2 id="lrT">本关组合读音</h2></div>
     <div class="lbody"><div class="wgrid" id="wgrid"></div></div>
   </section>
-  <section class="mine-record" id="mineRecord" aria-labelledby="recordT" hidden><div class="tb"><h2 id="recordT">地雷记录</h2><button class="rules-toggle" type="button" id="recordToggle" aria-expanded="true" aria-controls="recordBody">收起</button></div><div class="mine-record-body" id="recordBody" aria-live="polite"></div></section>
   </div>
   <aside class="rules operations" aria-labelledby="operationsTitle"><div class="tb"><h2 id="operationsTitle">操作方法</h2></div><div class="rules-body md-content" id="operationsBody"></div></aside>
   </div>
@@ -869,12 +889,13 @@ const COPY_FIELDS = [
   }
 ];
 const COPY_SCHEMA = COPY_FIELDS.flatMap(group => group.fields);
-const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty']);
+const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty', 'menuGame', 'menuHelp', 'help', 'newGame', 'flagMenu', 'rulesExpand', 'rulesCollapse']);
+COPY_FIELDS[1].fields.push({key:'levelSelectTitle',label:'关卡选择按钮与标题',value:'关卡选择'});
 COPY_FIELDS[0].fields.push({key:'rulesExpand',label:'展开规则按钮',value:'展开规则'}, {key:'rulesCollapse',label:'收起规则按钮',value:'收起规则'}, {key:'operationsTitle',label:'操作方法栏标题',value:'操作方法'});
 COPY_FIELDS.find(group => group.label === '读音表与地雷记录').label = '地雷记录';
 const RECORD_EMPTY_FIELD = {key:'recordCollectedEmpty',label:'尚未收集地雷时的提示',value:'通关后，本关新增的地雷组会加入记录表。'};
 COPY_FIELDS.find(group => group.label === '地雷记录').fields.push(RECORD_EMPTY_FIELD);
-COPY_SCHEMA.push(...COPY_FIELDS[0].fields.slice(-3), RECORD_EMPTY_FIELD);
+COPY_SCHEMA.push(...COPY_FIELDS[0].fields.slice(-3), RECORD_EMPTY_FIELD, COPY_FIELDS[1].fields.at(-1));
 const RULES_FIELD = COPY_SCHEMA.find(field => field.key === 'rules');
 const LEGACY_RULES = RULES_FIELD.value;
 RULES_FIELD.value = LEGACY_RULES.split('\n').map((line, i) => `${i + 1}. ${line}`).join('\n');
@@ -1320,7 +1341,7 @@ function ruleSections(value, controls){
   const embedded = value.slice(heading.index + heading[0].length).trim();
   return {rules:value.slice(0, heading.index).trim(), controls: controls === COPY_DEFAULTS.controls && embedded ? embedded : controls};
 }
-let rulesCollapsed = store.get('rulesCollapsed') === true;
+let sidePanel = '';
 let recordCollapsed = store.get('recordCollapsed') === true;
 function updateRecordToggle(){
   $('recordBody').hidden = recordCollapsed;
@@ -1328,12 +1349,7 @@ function updateRecordToggle(){
   $('recordToggle').textContent = recordCollapsed ? '展开' : '收起';
 }
 $('recordToggle').addEventListener('click', () => { recordCollapsed = !recordCollapsed; store.set('recordCollapsed', recordCollapsed); updateRecordToggle(); });
-function updateRulesToggle(){
-  $('rulesBody').hidden = rulesCollapsed;
-  $('rulesToggle').setAttribute('aria-expanded', String(!rulesCollapsed));
-  applyFormattedCopy('rulesToggle', rulesCollapsed ? 'rulesExpand' : 'rulesCollapse');
-}
-$('rulesToggle').addEventListener('click', () => { rulesCollapsed = !rulesCollapsed; store.set('rulesCollapsed', rulesCollapsed); updateRulesToggle(); });
+function updateRulesToggle(){ $('rulesBody').hidden = false; }
 const BLOCK_COPY = new Set(['rules', 'controls', 'about', 'failureBody', 'commentIntro', 'commentPrivacy', 'readingsIntro', 'recordEmpty']);
 function copyHTML(key, values = {}){
   const safeValues = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value).replace(/[\\*_`]/g, '\\$&')]));
@@ -1347,11 +1363,11 @@ function helpHTML(){ return copyHTML('rules') + '<div class="muted rules-control
 function aboutHTML(){ return copyHTML('about'); }
 function applyCopy(){
   document.title = text('title');
-  for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', lrT: 'learnTitle', mGame: 'menuGame', mHelp: 'menuHelp', bNext: 'next', bPrev: 'prev'})) applyFormattedCopy(id, key);
+  for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', bRules: 'rulesTitle', bLevels: 'levelSelectTitle', levelsT: 'levelSelectTitle', bRecord: 'recordMenu', bAbout: 'aboutMenu', lrT: 'learnTitle', bNext: 'next', bPrev: 'prev'})) applyFormattedCopy(id, key);
   $('face').setAttribute('aria-label', text('restartLabel'));
   $('rulesBody').innerHTML = copyHTML('rules'); $('rulesBody').classList.add('md-content');
   applyFormattedCopy('operationsTitle', 'operationsTitle'); applyFormattedCopy('operationsBody', 'controls'); updateRulesToggle();
-  if (G) renderRecord();
+  if (G) { renderRecord(); renderLevels(); }
   applyCommentCopy();
   if (G) render();
 }
@@ -1734,8 +1750,8 @@ const MINE = '<svg class="mic" viewBox="0 0 10 10" aria-hidden="true"><path d="M
 /* ── 一局 ── */
 function layout(){
   const side = Math.min(260, Math.max(200, innerWidth * .2));
-  const avail = innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth, 760) - 24 - 24 - 6;
-  const cs = Math.max(22, Math.min(40, Math.floor(avail / N)));
+  const avail = innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth - (innerWidth <= 480 ? 16 + 90 + 10 : 24 + 128 + 14), 620) - 30;
+  const cs = Math.max(12, Math.min(40, Math.floor(avail / N)));
   $('gameColumn').style.setProperty('--game-width', (cs * N + 30) + 'px');
   const w = $('win');
   w.style.setProperty('--cs', cs + 'px'); w.style.setProperty('--n', N); w.style.setProperty('--bv', (cs >= 30 ? 3 : 2) + 'px');
@@ -1870,7 +1886,7 @@ function recordHTML(){
   return rows.length ? `<div class="table-scroll"><table class="record-table"><thead><tr><th>新增关卡</th><th>地雷组</th><th>对应词语</th><th>连写读音</th><th>屏蔽词</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : copyHTML('recordCollectedEmpty');
 }
 function renderRecord(){
-  $('mineRecord').hidden = phase === 'playing';
+  $('mineRecord').hidden = sidePanel !== 'record';
   applyFormattedCopy('recordT', 'recordMenu');
   $('recordBody').innerHTML = recordHTML(); $('recordBody').classList.add('md-content');
   updateRecordToggle();
@@ -1995,45 +2011,37 @@ function closeDlg(){ const d = $('dlg'); try { d.close(); } catch(e) { d.removeA
 $('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
 $('dlgX').addEventListener('click', closeDlg);
 
-function showRecord(){
-  dlg(text('recordTitle', {count: record.size}), recordHTML(), [{l:text('confirm'), pri:1}]);
-}
+function showRecord(){ openSidePanel('record'); }
 
-/* ── 菜单 ── */
-function menuItems(id){
-  if (id === 'pGame') return [
-    {l: text('newGame'), k: 'F2', a: reset}, 'sep',
-    ...LEVELS.map((L, i) => ({l: text('levelMenu', {level: i + 1, size: L.n}) + (i > maxLv ? text('locked') : ''), ck: i === lv, dis: i > maxLv, a: () => { lv = i; reset(); }})), 'sep',
-    {l: text('flagMenu'), ck: flagMode, a: () => { flagMode = !flagMode; render(); }}];
-  return [{l: text('help'), a: () => dlg(text('help'), helpHTML(), [{l: text('confirm'), pri: 1}])}, {l: text('recordMenu'), a: showRecord}, 'sep', {l: text('aboutMenu'), a: () => dlg(text('aboutTitle'), aboutHTML(), [{l: text('confirm'), pri: 1}])}];
-}
-let menuActs = [];
-function openMenu(id){
-  closeMenus();
-  const items = menuItems(id), p = $(id);
-  menuActs = items;
-  p.innerHTML = items.map((it, k) => it === 'sep' ? '<div class="sep" role="separator"></div>'
-    : `<button class="mi" role="menuitem" data-m="${k}"${it.dis ? ' disabled' : ''}><span><span class="ck">${it.ck ? '✓' : ''}</span>${markdownInline(it.l)}</span><span>${it.k || ''}</span></button>`).join('');
-  p.hidden = false;
-  $(id === 'pGame' ? 'mGame' : 'mHelp').setAttribute('aria-expanded', 'true');
-  p.querySelector('.mi:not([disabled])')?.focus();
+/* ── 左侧功能面板 ── */
+const SIDE_PANELS = {rules:['rulesPanel','bRules'],levels:['levelsPanel','bLevels'],record:['mineRecord','bRecord']};
+function renderLevels(){
+  $('levelOptions').innerHTML = LEVELS.map((L, i) => `<button type="button" class="btn level-option" data-level="${i}" aria-current="${i === lv ? 'step' : 'false'}"${i > maxLv ? ' disabled' : ''}>${i === lv ? '✓ ' : ''}${copyHTML('levelMenu', {level:i + 1, size:L.n})}${i > maxLv ? copyHTML('locked') : ''}</button>`).join('');
 }
 function closeMenus(){
-  ['pGame', 'pHelp'].forEach(id => $(id).hidden = true);
-  ['mGame', 'mHelp'].forEach(id => $(id).setAttribute('aria-expanded', 'false'));
+  sidePanel = '';
+  for (const [panel, button] of Object.values(SIDE_PANELS)) { $(panel).hidden = true; $(button).setAttribute('aria-expanded', 'false'); }
 }
-const anyOpen = () => !$('pGame').hidden || !$('pHelp').hidden;
-[['mGame', 'pGame'], ['mHelp', 'pHelp']].forEach(([b, p]) => {
-  $(b).addEventListener('click', ev => { ev.stopPropagation(); if (!$(p).hidden) closeMenus(); else openMenu(p); });
-  $(b).addEventListener('pointerenter', () => { if (anyOpen() && $(p).hidden) openMenu(p); });
-  $(p).addEventListener('click', ev => { const m = ev.target.closest('[data-m]'); if (!m || m.disabled) return; const it = menuActs[+m.dataset.m]; closeMenus(); it.a(); });
-  $(p).addEventListener('keydown', ev => {
-    const list = [...$(p).querySelectorAll('.mi:not([disabled])')], k = list.indexOf(document.activeElement);
-    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); list[(k + (ev.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length].focus(); }
-    if (ev.key === 'Escape') { closeMenus(); $(b).focus(); }
-  });
+function openSidePanel(kind){
+  closeMenus();
+  sidePanel = kind;
+  if (kind === 'levels') renderLevels();
+  if (kind === 'record') { recordCollapsed = false; renderRecord(); }
+  const [panel, button] = SIDE_PANELS[kind];
+  $(panel).hidden = false; $(button).setAttribute('aria-expanded', 'true');
+}
+for (const [kind, [, button]] of Object.entries(SIDE_PANELS)) {
+  $(button).addEventListener('click', () => { if (sidePanel === kind) closeMenus(); else openSidePanel(kind); });
+  $(kind + 'Close').addEventListener('click', () => { closeMenus(); $(button).focus(); });
+}
+$('levelOptions').addEventListener('click', ev => {
+  const button = ev.target.closest('[data-level]');
+  if (!button || button.disabled) return;
+  const selected = Number(button.dataset.level);
+  if (!Number.isInteger(selected) || selected < 0 || selected > maxLv || selected >= LEVELS.length) return;
+  lv = selected; reset(); $('bLevels').focus();
 });
-document.addEventListener('click', ev => { if (!ev.target.closest('.mn')) closeMenus(); });
+$('bAbout').addEventListener('click', () => dlg(text('aboutTitle'), aboutHTML(), [{l:text('close'), pri:1}]));
 
 /* ── 棋盘操作 ── */
 const board = $('board');
@@ -2080,8 +2088,9 @@ $('bNext').addEventListener('click', () => { if (lv < 4 && lv + 1 <= maxLv) { lv
 document.addEventListener('keydown', ev => {
   if (adminOpenedAt || commentOpenedAt || $('dlg').open) return;
   if (ev.key === 'F2') { ev.preventDefault(); reset(); }
-  if (ev.altKey && (ev.key === 'g' || ev.key === 'G')) { ev.preventDefault(); openMenu('pGame'); }
-  if (ev.altKey && (ev.key === 'h' || ev.key === 'H')) { ev.preventDefault(); openMenu('pHelp'); }
+  if (ev.key === 'Escape' && sidePanel) { const button = SIDE_PANELS[sidePanel][1]; closeMenus(); $(button).focus(); }
+  if (ev.altKey && (ev.key === 'g' || ev.key === 'G')) { ev.preventDefault(); openSidePanel('levels'); }
+  if (ev.altKey && (ev.key === 'h' || ev.key === 'H')) { ev.preventDefault(); openSidePanel('rules'); }
 });
 let rz = null;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (G) layout(); }, 120); });
