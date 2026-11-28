@@ -216,15 +216,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 <section class="admin" id="admin" aria-labelledby="adminT" hidden>
   <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p>修改文字后先保存草稿，再点击“更新到线上”。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
   <section class="copy-group" aria-labelledby="adminAuthTitle">
-    <h2 id="adminAuthTitle">管理员登录</h2><p id="adminAuthStatus">请使用管理员邮箱和密码登录。</p>
+    <h2 id="adminAuthTitle">管理员登录</h2><p id="adminAuthStatus">请输入管理密码。</p>
     <form id="adminLoginForm"><div id="adminLoginFields" class="copy-grid">
-      <div class="copy-field"><label for="adminEmail">管理员邮箱</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="输入已授权的邮箱"><small>仅指定的管理员账号有更新权限。</small></div>
-      <div class="copy-field"><label for="adminPassword">密码</label><input id="adminPassword" type="password" required autocomplete="current-password"><div><button class="btn pri" id="adminSendLogin" type="submit">登录</button> <button class="btn" id="adminRecover" type="button">首次设置／忘记密码</button></div></div>
+      <div class="copy-field"><label for="adminPassword">管理密码</label><input id="adminPassword" type="password" required autocomplete="current-password"><div><button class="btn pri" id="adminSendLogin" type="submit">登录</button></div></div>
     </div></form>
-    <form id="adminPasswordForm" hidden><p>邮箱验证已通过，请设置管理员登录密码。</p><div class="copy-grid">
-      <div class="copy-field"><label for="adminNewPassword">新密码</label><input id="adminNewPassword" type="password" required minlength="8" autocomplete="new-password"></div>
-      <div class="copy-field"><label for="adminConfirmPassword">确认密码</label><input id="adminConfirmPassword" type="password" required minlength="8" autocomplete="new-password"></div>
-    </div><button class="btn pri" id="adminSetPassword" type="submit">保存密码</button></form>
     <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
   </section>
   <div class="admin-note" id="adminGuide" hidden>“保存草稿”只保留你的编辑；点击“更新到线上”才会更改玩家看到的内容。已打开的游戏会在约 5 秒内同步，关卡进度不会重置。</div>
@@ -889,7 +884,7 @@ try {
 const INITIAL_COPY = {...COPY_DEFAULTS, ...bundle.copy};
 let connection = {...CONNECTION_DEFAULTS, ...bundle.connection};
 let copy = {...INITIAL_COPY}, adminOpenedAt = 0, copyDirty = false;
-/* 已发布的文字由数据库提供；发布仅限通过邮件验证的授权管理员。 */
+/* 已发布的文字由数据库提供；发布仅限通过密码登录的授权管理员。 */
 const DRAFT_STORAGE = COPY_STORAGE + '.draft.v2';
 const LIVE_STORAGE = COPY_STORAGE + '.published.v2';
 const CMS_CONNECTION = {...bundle.connection};
@@ -900,21 +895,19 @@ function contentHeaders(){
   if (!CMS_CONNECTION.publishableKey.startsWith('sb_publishable_')) headers.Authorization = 'Bearer ' + CMS_CONNECTION.publishableKey;
   return headers;
 }
+// 固定管理员身份由数据库授权；页面只需输入密码。此账号标识不是发布凭据。
+const ADMIN_ACCOUNT = 'raiiku222@gmail.com';
 const AUTH_STORAGE = 'emojims.editor.session.v1';
 let adminSession = null, authBusy = false, authInitialized = false;
 function authMessage(value){ $('adminAuthMessage').textContent = value; }
 function updateAdminAuthUI(){
   const allowed = !!adminSession?.allowed;
-  const recovering = allowed && !!adminSession.passwordRecovery;
-  $('copyForm').hidden = !allowed || recovering;
-  $('adminGuide').hidden = !allowed || recovering;
+  $('copyForm').hidden = !allowed;
+  $('adminGuide').hidden = !allowed;
   $('adminLoginFields').hidden = allowed;
   $('adminLogout').hidden = !allowed;
   $('adminSendLogin').disabled = authBusy;
-  $('adminRecover').disabled = authBusy;
-  $('adminSetPassword').disabled = authBusy;
-  $('adminPasswordForm').hidden = !recovering;
-  $('adminAuthStatus').textContent = allowed ? '已登录管理员：' + adminSession.user.email : '请使用管理员邮箱和密码登录。';
+  $('adminAuthStatus').textContent = allowed ? '管理员已登录。' : '请输入管理密码。';
   updatePublishControls();
 }
 function clearAdminSession(){
@@ -926,16 +919,16 @@ function rememberAdminSession(){
   try { sessionStorage.setItem(AUTH_STORAGE, JSON.stringify(adminSession)); } catch(e) {}
 }
 async function validateAdminSession(tokens){
-  if (!tokens || typeof tokens.access_token !== 'string' || !tokens.access_token) throw new Error('登录信息已失效，请重新输入邮箱和密码登录。');
+  if (!tokens || typeof tokens.access_token !== 'string' || !tokens.access_token) throw new Error('登录信息已失效，请重新输入管理密码登录。');
   const headers = {...contentHeaders(), Authorization: 'Bearer ' + tokens.access_token};
   const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/user', {headers, signal: AbortSignal.timeout(10000)});
-  if (!response.ok) throw new Error('登录信息已失效，请重新输入邮箱和密码登录。');
+  if (!response.ok) throw new Error('登录信息已失效，请重新输入管理密码登录。');
   const user = await response.json();
   const permission = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/emoji_editor_allowed', {method: 'POST', headers, body:'{}', signal: AbortSignal.timeout(10000)});
-  if (!permission.ok || await permission.json() !== true) throw new Error('这个账号没有文字更新权限，请使用作者指定的管理员邮箱。');
-  adminSession = {access_token: tokens.access_token, refresh_token: tokens.refresh_token || '', expires_at: tokens.expires_at || Math.floor(Date.now()/1000) + Number(tokens.expires_in || 3600), user: {id:user.id, email:user.email}, allowed:true, passwordRecovery:!!tokens.passwordRecovery};
+  if (!permission.ok || await permission.json() !== true) throw new Error('当前登录没有文字更新权限。');
+  adminSession = {access_token: tokens.access_token, refresh_token: tokens.refresh_token || '', expires_at: tokens.expires_at || Math.floor(Date.now()/1000) + Number(tokens.expires_in || 3600), user: {id:user.id, email:user.email}, allowed:true};
   rememberAdminSession(); updateAdminAuthUI();
-  authMessage(adminSession.passwordRecovery ? '验证成功。请亲自输入新密码并保存。' : '登录成功。保存草稿后即可更新到线上。');
+  authMessage('登录成功。保存草稿后即可更新到线上。');
   return adminSession;
 }
 async function ensureAdminSession(){
@@ -945,7 +938,7 @@ async function ensureAdminSession(){
     if (!adminSession.refresh_token) throw new Error('no refresh token');
     const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:contentHeaders(), body:JSON.stringify({refresh_token:adminSession.refresh_token}), signal:AbortSignal.timeout(10000)});
     if (!response.ok) throw new Error('session expired');
-    return await validateAdminSession({...await response.json(), passwordRecovery:adminSession.passwordRecovery});
+    return await validateAdminSession(await response.json());
   } catch(e) { clearAdminSession(); throw new Error('登录已过期，草稿仍保留。请重新登录后更新。'); }
 }
 async function initializeAdminAuth(){
@@ -953,28 +946,22 @@ async function initializeAdminAuth(){
   authInitialized = true;
   const params = new URLSearchParams(location.hash.slice(1));
   const search = new URLSearchParams(location.search);
-  const loginReturn = search.get('admin') === '1';
-  search.delete('admin');
-  const cleanSearch = search.toString() ? '?' + search.toString() : '';
-  let tokens = null;
-  if (params.has('access_token') || params.has('error_description') || params.has('error')) {
-    // 先清除地址中的临时登录信息，避免留在历史记录和分享链接中。
-    history.replaceState(null, '', location.pathname + cleanSearch + '#admin');
+  // 旧邮件链接只清理地址并返回密码登录，不再接受邮件登录信息。
+  if (params.has('access_token') || params.has('error') || search.has('admin')) {
+    search.delete('admin');
+    history.replaceState(null, '', location.pathname + (search.toString() ? '?' + search.toString() : '') + '#admin');
     routeAdmin();
-    if (params.has('error_description') || params.has('error')) { updateAdminAuthUI(); authMessage('登录链接已过期或无法使用，请重新发送。'); return; }
-    tokens = {access_token:params.get('access_token'), refresh_token:params.get('refresh_token'), expires_in:Number(params.get('expires_in') || 3600), passwordRecovery:params.get('type') === 'recovery'};
-  } else {
-    if (loginReturn) { history.replaceState(null, '', location.pathname + cleanSearch + '#admin'); routeAdmin(); }
-    try { tokens = JSON.parse(sessionStorage.getItem(AUTH_STORAGE)); } catch(e) {}
   }
+  let tokens = null;
+  try { tokens = JSON.parse(sessionStorage.getItem(AUTH_STORAGE)); } catch(e) {}
   if (!tokens) { updateAdminAuthUI(); return; }
   authBusy = true; updateAdminAuthUI(); authMessage('正在确认管理员身份…');
   try {
     adminSession = {...tokens, allowed:false};
-    if (tokens.expires_at && tokens.expires_at <= Date.now()/1000 + 60) {
+    if (Number.isFinite(tokens.expires_at) && tokens.expires_at <= Date.now()/1000 + 60) {
       const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:contentHeaders(), body:JSON.stringify({refresh_token:tokens.refresh_token}), signal:AbortSignal.timeout(10000)});
-      if (!response.ok) throw new Error('登录已过期，请重新输入邮箱和密码登录。');
-      tokens = {...await response.json(), passwordRecovery:tokens.passwordRecovery};
+      if (!response.ok) throw new Error('登录已过期，请重新输入管理密码登录。');
+      tokens = await response.json();
     }
     await validateAdminSession(tokens);
   } catch(e) { clearAdminSession(); authMessage(e.message); }
@@ -983,56 +970,19 @@ async function initializeAdminAuth(){
 async function sendAdminLogin(event){
   event.preventDefault();
   if (authBusy) return;
-  const email = $('adminEmail').value.trim();
   let password = $('adminPassword').value;
-  if (!email || !$('adminEmail').checkValidity() || !password) { authMessage('请填写管理员邮箱和密码。'); return; }
+  if (!password) { authMessage('请输入管理密码。'); return; }
   if (location.protocol !== 'https:') { authMessage('请从线上后台地址登录。'); return; }
   authBusy = true; updateAdminAuthUI(); authMessage('正在登录…');
   try {
-    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=password', {method:'POST', headers:contentHeaders(), body:JSON.stringify({email, password}), signal:AbortSignal.timeout(15000)});
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/token?grant_type=password', {method:'POST', headers:contentHeaders(), body:JSON.stringify({email:ADMIN_ACCOUNT, password}), signal:AbortSignal.timeout(15000)});
     password = ''; $('adminPassword').value = '';
-    if (!response.ok) throw new Error(response.status === 429 ? '尝试次数较多，请稍后再试。' : '登录失败，请检查邮箱和密码；尚未设置密码时，点击“首次设置／忘记密码”。');
+    if (!response.ok) throw new Error(response.status === 429 ? '尝试次数较多，请稍后再试。' : '密码不正确或尚未设置，请重试。');
     await validateAdminSession(await response.json());
   } catch(e) { clearAdminSession(); authMessage(e.name === 'TimeoutError' ? '登录超时，请稍后再试。' : (e instanceof TypeError ? '网络连接失败，请稍后再试。' : e.message)); }
   finally { password = ''; $('adminPassword').value = ''; authBusy = false; updateAdminAuthUI(); }
 }
-async function sendPasswordRecovery(){
-  if (authBusy) return;
-  const email = $('adminEmail').value.trim();
-  if (!email || !$('adminEmail').checkValidity()) { authMessage('请先填写管理员邮箱。'); return; }
-  if (location.protocol !== 'https:') { authMessage('请从线上后台地址操作。'); return; }
-  authBusy = true; updateAdminAuthUI(); authMessage('正在发送密码设置邮件…');
-  try {
-    const redirect = new URL(location.href); redirect.hash = ''; redirect.search = '?admin=1';
-    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect.href), {method:'POST',headers:contentHeaders(),body:JSON.stringify({email}),signal:AbortSignal.timeout(15000)});
-    if (!response.ok) throw new Error(response.status === 429 ? '邮件发送较频繁，请稍后再试。' : '密码设置邮件暂时无法发送，请稍后重试。');
-    authMessage('密码设置邮件已发送，请打开邮件里的链接，返回这里设置密码。以后直接使用邮箱和密码登录。');
-  } catch(e) { authMessage(e.name === 'TimeoutError' ? '发送超时，请先检查邮箱。' : (e instanceof TypeError ? '网络连接失败，请稍后再试。' : e.message)); }
-  finally { authBusy = false; updateAdminAuthUI(); }
-}
-async function setAdminPassword(event){
-  event.preventDefault();
-  if (authBusy || !adminSession?.allowed || !adminSession.passwordRecovery) return;
-  let password = $('adminNewPassword').value;
-  if (password.length < 8) { authMessage('密码至少需要 8 个字符。'); return; }
-  if (password !== $('adminConfirmPassword').value) { authMessage('两次输入的密码不一致，请重新确认。'); return; }
-  authBusy = true; updateAdminAuthUI(); authMessage('正在保存密码…');
-  try {
-    const session = await ensureAdminSession();
-    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/user', {method:'PUT',headers:{...contentHeaders(),Authorization:'Bearer '+session.access_token},body:JSON.stringify({password}),signal:AbortSignal.timeout(15000)});
-    password = ''; $('adminNewPassword').value = ''; $('adminConfirmPassword').value = '';
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.code === 'weak_password' ? '密码不符合账号要求，请换一个密码。' : '密码未能保存，请重新设置或重新打开密码设置邮件。');
-    }
-    adminSession.passwordRecovery = false; rememberAdminSession();
-    authMessage('密码已保存。以后可直接使用管理员邮箱和密码登录。');
-  } catch(e) { authMessage(e.name === 'TimeoutError' ? '暂未收到保存结果，请使用新密码重新登录确认。' : (e instanceof TypeError ? '网络连接失败，请稍后再试。' : e.message)); }
-  finally { password = ''; $('adminNewPassword').value = ''; $('adminConfirmPassword').value = ''; authBusy = false; updateAdminAuthUI(); }
-}
 $('adminLoginForm').addEventListener('submit', sendAdminLogin);
-$('adminRecover').addEventListener('click', sendPasswordRecovery);
-$('adminPasswordForm').addEventListener('submit', setAdminPassword);
 $('adminLogout').addEventListener('click', async () => {
   if (contentPublishing) return;
   const token = adminSession?.access_token;
@@ -1081,7 +1031,7 @@ if (!savedDraft) {
 }
 function draftDiffers(){ return savedDraft && (publishedRevision === 0 || COPY_SCHEMA.some(field => savedDraft.copy[field.key] !== copy[field.key])); }
 function updatePublishControls(){
-  $('adminPublish').disabled = !adminSession?.allowed || adminSession.passwordRecovery || contentPublishing || copyDirty || !savedDraft || !draftDiffers() || publishedRevision === null;
+  $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || copyDirty || !savedDraft || !draftDiffers() || publishedRevision === null;
   $('adminPublish').textContent = contentPublishing ? '正在更新…' : '更新到线上';
   $('adminSave').disabled = contentPublishing;
   $('adminLoadOnline').disabled = contentPublishing || contentLoading;
@@ -1124,7 +1074,7 @@ async function publishCopy(){
   if (!savedDraft || !draftDiffers()) { editorMessage('没有待更新的文字。'); return false; }
   if (publishedRevision === null || savedDraft.baseRevision === null) { editorMessage('请先点击“载入线上文字”，确认最新内容后重新编辑并保存。旧草稿可先备份。'); return false; }
   if (savedDraft.baseRevision !== publishedRevision) { editorMessage('线上已有较新的版本，本次未覆盖。请先备份草稿，再载入线上文字合并修改。'); return false; }
-  if (!adminSession?.allowed || adminSession.passwordRecovery) { editorMessage('请先登录管理员账号。'); return false; }
+  if (!adminSession?.allowed) { editorMessage('请先登录管理员账号。'); return false; }
   contentPublishing = true; updatePublishControls();
   editorMessage('正在更新线上文字，请稍候…');
   try {
