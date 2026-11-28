@@ -1424,7 +1424,10 @@ function copyEditorChanged(field){
   }
   copyDirty = true; updatePublishControls(); editorMessage('有未保存的修改。请先保存草稿，再更新到线上。');
 }
-$('copyForm').addEventListener('input', event => { copyEditorChanged(event.target?.name); });
+$('copyForm').addEventListener('input', event => {
+  if (event.target?.closest?.('#copyMerge')) return;
+  copyEditorChanged(event.target?.name);
+});
 $('copyFields').addEventListener('click', event => {
   const button = event.target.closest('button[data-md-action]'); if (!button) return;
   const field = button.dataset.field; if (!Object.hasOwn(COPY_DEFAULTS, field)) return;
