@@ -46,6 +46,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 /* 计数器 + 笑脸 */
 .head{display:flex;justify-content:space-between;align-items:center;padding:5px 6px;border-width:2px}
 .led{display:block;width:62px;height:38px;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#000}
+.countdown-frame{position:relative;flex:none}
+.countdown-cut{position:absolute;right:0;top:-25px;z-index:3;padding:1px 6px;background:#a71919;color:#fff;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0}
+.countdown-frame.penalty-active .led{outline:2px solid #d52222;outline-offset:2px}
+.countdown-frame.penalty-active .countdown-cut{opacity:1;animation:countdown-cut .9s ease-out both}
+@keyframes countdown-cut{0%,45%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:no-preference){.countdown-frame.penalty-active{animation:countdown-jolt .42s ease-out}.countdown-frame.penalty-active .countdown-cut{animation:countdown-float .9s ease-out both}@keyframes countdown-jolt{0%,100%{transform:translateX(0)}15%,45%{transform:translateX(-5px)}30%,60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}@keyframes countdown-float{0%{opacity:0;transform:translateY(7px) scale(.85)}20%,50%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-13px)}}}
 .face{width:40px;height:40px;padding:0;display:grid;place-items:center;background:var(--face);cursor:pointer;border-width:3px}
 .face svg{width:28px;height:28px;display:block}
 .face:active{border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
@@ -104,7 +110,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .wc.hid{background:#e4e4e4;color:#666}
 .wc.hid .em{color:#999;font-weight:700}
 /* 对话框 */
-.dlg{padding:2px;background:var(--face);color:#000;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset -1px -1px var(--sh),inset 1px 1px #fff;width:min(520px,94vw);max-width:94vw}
+.dlg{padding:2px;background:var(--face);color:#000;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset -1px -1px var(--sh),inset 1px 1px #fff;width:max-content;min-width:min(300px,94vw);max-width:min(620px,94vw)}
 .dlg::backdrop{background:#0003}
 .tb{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;padding:3px 3px 3px 7px}
 .x{width:24px;height:22px;padding:0;font:700 14px/1 Tahoma,Verdana,sans-serif;color:#000;background:var(--face);cursor:pointer}
@@ -112,7 +118,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .dbody{padding:12px 14px 6px;max-height:min(64vh,560px);overflow:auto;font-size:14px}
 .dbody p{margin:0 0 8px}
 .dbody ol{margin:0 0 8px;padding-left:1.4em;display:grid;gap:6px}
-.dfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:8px 14px 12px}
+.dfoot{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:8px 14px 12px}
 .card{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px;margin:0 0 8px}
 .card .em{font-size:22px;line-height:1.3}
 .card .rdx{font-weight:700}
@@ -184,7 +190,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     <div class="head sunken">
       <svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg>
       <button class="face raised" id="face" aria-label="重新开始本关"><svg viewBox="0 0 20 20" id="faceSvg" aria-hidden="true"></svg></button>
-      <svg class="led" id="ledR" viewBox="0 0 41 25" role="img"></svg>
+      <div class="countdown-frame" id="countdownFrame"><svg class="led" id="ledR" viewBox="0 0 41 25" role="img"></svg><span class="countdown-cut" aria-hidden="true">−3 秒</span></div>
     </div>
     <div class="bwrap sunken" id="bwrap">
       <div class="board" id="board" aria-label="棋盘"></div>
@@ -510,7 +516,7 @@ const COPY_FIELDS = [
       {
         "key": "rules",
         "label": "规则内容（Markdown）",
-        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n倒计时烧完，或者直接翻开另一半，会爆炸并导致本关失败。引线燃烧时在周围标错另一半，会使最近到期的引线缩短 3 秒；扣减后归零仍会爆炸。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
+        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n倒计时烧完，或者直接翻开另一半，会爆炸并导致本关失败。引线燃烧时在周围标错另一格，不会取消这次错误标旗，爆炸倒计时会缩短 3 秒；扣减后归零仍会爆炸。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
         "multiline": true
       },
       {
@@ -1556,6 +1562,18 @@ $('commentBack').addEventListener('click', () => { location.hash = ''; });
 $('bComment').addEventListener('click', () => { location.hash = 'comment'; });
 
 const FUSE = 10000;
+let countdownPenaltyTimer = null;
+function clearCountdownPenalty(){
+  clearTimeout(countdownPenaltyTimer); countdownPenaltyTimer = null;
+  $('countdownFrame').classList.remove('penalty-active');
+}
+function showCountdownPenalty(){
+  clearCountdownPenalty();
+  const frame = $('countdownFrame');
+  void frame.offsetWidth;
+  frame.classList.add('penalty-active');
+  countdownPenaltyTimer = setTimeout(clearCountdownPenalty, 900);
+}
 /* 音效在玩家操作后启用，不依赖外部音频文件。 */
 let gameAudio = null, lastFuseBeat = '';
 function unlockGameAudio(){
@@ -1688,6 +1706,7 @@ function layout(){
 function reset(){
   finishRound('restarted');
   lastFuseBeat = ''; $('win').classList.remove('explosion-shake');
+  clearCountdownPenalty();
   lastExplosion = null;
   closeMenus(); closeDlg();
   opened = new Set(); flags = new Set(); locked = new Set(); lit = new Set();
@@ -1727,7 +1746,9 @@ function openCell(c){
 }
 function ignite(c, gids){
   const now = Date.now();
+  const shortened = fuses.some(f => f.end - now > 2000);
   fuses.forEach(f => { const rem = f.end - now; f.end = now + Math.max(rem - 3000, Math.min(rem, 2000)); });
+  if (shortened) showCountdownPenalty();
   const f = {id: ++fuseSeq, lit: c, gids, pending: new Set(gids), end: now + FUSE};
   gids.forEach(id => gstate[id] = 'burning');
   fuses.push(f);
@@ -1763,9 +1784,9 @@ function toggleFlag(c){
     const hits = near.flatMap(f => [...f.pending].filter(gid => other(gid, f.lit) === c).map(gid => [f, gid]));
     if (hits.length) hits.forEach(([f, gid]) => defuse(f, gid, false));
     else {
-      flags.delete(c);
       const next = near.reduce((a, b) => a.end <= b.end ? a : b);
       next.end -= 3000;
+      showCountdownPenalty();
       evt = text('wrongHalf') + '，倒计时缩短 3 秒。';
       if (remaining(next) <= 0) explode(next, text('timeout'));
     }
