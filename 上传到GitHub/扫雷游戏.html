@@ -17,15 +17,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .page{display:grid;justify-items:center;gap:14px;padding:clamp(16px,4vw,44px) 12px 32px}
 .ttl{margin:0;font:700 clamp(20px,3.4vw,26px)/1.1 Tahoma,Verdana,"Hiragino Sans","Microsoft YaHei",sans-serif;letter-spacing:.01em;text-align:center}
 .sub{margin:-6px 0 0;font-size:13px;color:light-dark(#666,#9a988f);text-align:center}
-.play-layout{display:grid;grid-template-columns:280px max-content;align-items:start;gap:24px;max-width:100%}
+.play-layout{display:grid;grid-template-columns:clamp(200px,20vw,260px) max-content clamp(200px,20vw,260px);align-items:start;gap:20px;max-width:100%}
 .game-column{display:grid;justify-items:center;gap:14px;min-width:0;width:var(--game-width,510px)}
 .game-column .learn{width:100%}
-.rules{width:280px;background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}
+.rules{width:100%;background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}
 .rules h2{margin:0;font:inherit;font-weight:700}
 .rules-body{padding:12px 14px;font-size:13px;line-height:1.65}
 .rules-body ol{margin:0;padding-left:1.5em;display:grid;gap:9px}
 .rules-body p{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--sh)}
-@media(max-width:859px){.play-layout{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}.game-column{max-width:100%;order:0}.rules{width:min(520px,100%);order:1}}
+@media(max-width:999px){.play-layout{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}.game-column{max-width:100%;order:0}.rules{width:min(520px,100%);order:1}.operations{order:2}}
 .win{display:inline-grid;gap:9px;background:var(--face);color:#000;padding:6px 12px 12px;border-radius:10px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px #0006}
 .raised{border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi)}
 .sunken{border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
@@ -95,7 +95,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .wc{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px;display:grid;gap:3px;align-content:start}
 .wc .em{font-size:28px;line-height:1.15;letter-spacing:2px}
 .wc .rdx{font-weight:700;font-size:15px}
-.wc .rdx mark{background:#000;color:#fff;padding:0 3px}
+.wc .rdx mark{background:#c62828;color:#fff;padding:0 3px}
 .wc .rdx{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.learn:not([hidden]){animation:reveal .24s ease-out}@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
 .wc .rr{font-size:12px;color:#555}
@@ -115,7 +115,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .card{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px;margin:0 0 8px}
 .card .em{font-size:22px;line-height:1.3}
 .card .rdx{font-weight:700}
-.card .rdx mark{background:#000;color:#fff;padding:0 3px}
+.card .rdx mark{background:#c62828;color:#fff;padding:0 3px}
+.group-words{font-size:13px;line-height:1.6}.restricted-word{font-weight:700;color:#a71919;font-size:14px}
+.rules-toggle{font:inherit;color:#fff;border:1px solid #fff9;background:transparent;cursor:pointer;padding:2px 8px;white-space:nowrap}
+.mine-record{width:100%;background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}.mine-record h2{margin:0;font:inherit;font-weight:700}.mine-record-body{padding:10px 12px}.table-scroll{overflow-x:auto}.record-table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6}.record-table th,.record-table td{padding:8px;text-align:left;border-bottom:1px solid #999;vertical-align:top}.record-table .em{font-size:24px;white-space:nowrap}.record-table mark{background:#c62828;color:#fff;padding:0 3px}.record-table .rdx{white-space:nowrap}
+.admin-tabs{display:flex;gap:10px;margin:0 0 24px}.admin-tabs [aria-current=page]{font-weight:700;background:#dfdfdf}
+.inbox-card{padding:18px;border:1px solid light-dark(#bbb,#666);border-radius:6px;margin:16px 0;background:light-dark(#fff,#252628)}.inbox-card h3{margin:0 0 10px}.inbox-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7;margin:12px 0}.inbox-meta{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:13px;color:light-dark(#555,#bbb)}.inbox-card details{margin-top:14px}.inbox-card summary{cursor:pointer;font-weight:700}.inbox-pager{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inbox-note{color:light-dark(#666,#aaa);line-height:1.7}
 .card p{margin:3px 0;font-size:13px}
 .card .note{color:#555}
 .tag{display:inline-block;font-size:12px;font-weight:400;background:#000080;color:#fff;padding:0 5px;margin-left:6px;vertical-align:1px}
@@ -165,7 +170,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   <p class="sub" id="pageSubtitle">相邻 Emoji 的读音连起来，可能读出被限制的词。</p>
   <div class="play-layout">
   <aside class="rules" aria-labelledby="rulesT">
-    <div class="tb"><h2 id="rulesT">游戏规则</h2></div>
+    <div class="tb"><h2 id="rulesT">游戏规则</h2><button class="rules-toggle" type="button" id="rulesToggle" aria-expanded="true" aria-controls="rulesBody">收起规则</button></div>
     <div class="rules-body" id="rulesBody"></div>
   </aside>
   <div class="game-column" id="gameColumn">
@@ -190,7 +195,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     <div class="tb"><h2 id="lrT">本关组合读音</h2></div>
     <div class="lbody"><div class="wgrid" id="wgrid"></div></div>
   </section>
+  <section class="mine-record" aria-labelledby="recordT"><div class="tb"><h2 id="recordT">地雷记录</h2></div><div class="mine-record-body" id="recordBody" aria-live="polite"></div></section>
   </div>
+  <aside class="rules operations" aria-labelledby="operationsTitle"><div class="tb"><h2 id="operationsTitle">操作方法</h2></div><div class="rules-body md-content" id="operationsBody"></div></aside>
   </div>
   <div class="page-links"><a href="#comment" id="commentEntry">结束并留言</a><a class="admin-entry" href="#admin" id="adminEntry" hidden>文字后台</a></div>
 </main>
@@ -229,6 +236,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
   </section>
   <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>“保存草稿”只保留你的编辑；点击“更新到线上”才会更改玩家看到的内容。已打开的游戏会在约 5 秒内同步，关卡进度不会重置。</div>
+  <nav class="admin-tabs" id="adminTabs" aria-label="后台页面" hidden><button class="btn" type="button" id="adminCopyTab">文字编辑</button><button class="btn" type="button" id="adminInboxTab">收到的感谢</button></nav>
+  <section id="adminInbox" aria-labelledby="inboxTitle" hidden><h2 id="inboxTitle">收到的感谢</h2><p class="inbox-note">查看玩家留言、输入开始时间、提交时间、累计游玩时长及每局记录。时间按当前电脑时区显示。旧留言未采集的信息显示为“未记录”。</p><div class="inbox-pager"><button class="btn" type="button" id="inboxRefresh">刷新留言</button><button class="btn" type="button" id="inboxPrev" disabled>上一页</button><span id="inboxPage">第 1 页</span><button class="btn" type="button" id="inboxNext" disabled>下一页</button></div><p id="inboxStatus" role="status" aria-live="polite"></p><div id="inboxItems"></div></section>
   <form id="copyForm" hidden>
     <div id="copyFields"></div>
     <fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
@@ -249,7 +258,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 const DIR = {E:[0,1,'→'],S:[1,0,'↓'],SE:[1,1,'↘'],SW:[1,-1,'↙']};
 const D4 = Object.keys(DIR);
 const WORDS = [
- {id:'kuso',w:'クソ',k:'くそ',p:[['👕','服','ふく'],['🛷','雪橇','そり']],m:'屎；常用作粗口，相当于“妈的”“垃圾”。',x:'自言自语的感叹，和当面骂人“クソ野郎”，冒犯程度差别很大。'},
+ {id:'kuso',w:'クソ',k:'くそ',p:[['👕','服','ふく'],['🛷','橇','そり']],m:'屎；常用作粗口，相当于“妈的”“垃圾”。',x:'自言自语的感叹，和当面骂人“クソ野郎”，冒犯程度差别很大。'},
  {id:'baka',w:'ばか',k:'ばか',p:[['🍂','落ち葉','おちば'],['☂️','傘','かさ']],m:'笨蛋、傻瓜。',x:'熟人之间可能是玩笑，对陌生人或在公开场合使用就是辱骂。'},
  {id:'shine',w:'死ね',k:'しね',p:[['🐄','牛','うし'],['🐈','猫','ねこ']],m:'去死。',x:'当它直接针对某个人时，可能构成攻击或骚扰；引用这句话讨论语言暴力，与直接用它攻击别人，语境不同。'},
  {id:'korosu',w:'殺す',k:'ころす',p:[['🎲','サイコロ','さいころ'],['🍣','寿司','すし']],m:'杀死。',x:'小说、新闻里叙述事件是一回事；在网上对具体的人说“殺す”，会被当作威胁。'},
@@ -284,6 +293,8 @@ NEUTRAL.forEach(([e,r]) => READ.set(e, r));
 const NEU = NEUTRAL.map(a => a[0]);
 const TARGETS = WORDS.map(w => w.k);
 const wordById = id => WORDS.find(w => w.id === id);
+const WRITTEN_WORDS = {kuso:'糞', baka:'馬鹿'};
+const writtenWord = w => WRITTEN_WORDS[w.id] || w.w;
 
 let N = 6;
 /* 雷组间距：默认不同雷组互不相邻（共用格的两组除外）；
@@ -848,6 +859,12 @@ const COPY_FIELDS = [
   }
 ];
 const COPY_SCHEMA = COPY_FIELDS.flatMap(group => group.fields);
+const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty']);
+COPY_FIELDS[0].fields.push({key:'rulesExpand',label:'展开规则按钮',value:'展开规则'}, {key:'rulesCollapse',label:'收起规则按钮',value:'收起规则'}, {key:'operationsTitle',label:'操作方法栏标题',value:'操作方法'});
+COPY_FIELDS.find(group => group.label === '读音表与地雷记录').label = '地雷记录';
+const RECORD_EMPTY_FIELD = {key:'recordCollectedEmpty',label:'尚未收集地雷时的提示',value:'通关后，本关新增的地雷组会加入记录表。'};
+COPY_FIELDS.find(group => group.label === '地雷记录').fields.push(RECORD_EMPTY_FIELD);
+COPY_SCHEMA.push(...COPY_FIELDS[0].fields.slice(-3), RECORD_EMPTY_FIELD);
 const RULES_FIELD = COPY_SCHEMA.find(field => field.key === 'rules');
 const LEGACY_RULES = RULES_FIELD.value;
 RULES_FIELD.value = LEGACY_RULES.split('\n').map((line, i) => `${i + 1}. ${line}`).join('\n');
@@ -911,8 +928,13 @@ let adminSession = null, authBusy = false, authInitialized = false;
 function authMessage(value){ $('adminAuthMessage').textContent = value; }
 function updateAdminAuthUI(){
   const allowed = !!adminSession?.allowed;
-  $('copyForm').hidden = !allowed;
-  $('adminGuide').hidden = !allowed;
+  const inbox = location.hash === '#admin/inbox';
+  $('copyForm').hidden = !allowed || inbox;
+  $('adminGuide').hidden = !allowed || inbox;
+  $('adminTabs').hidden = !allowed;
+  $('adminInbox').hidden = !allowed || !inbox;
+  $('adminCopyTab').setAttribute('aria-current', inbox ? 'false' : 'page');
+  $('adminInboxTab').setAttribute('aria-current', inbox ? 'page' : 'false');
   $('adminLoginFields').hidden = allowed;
   $('adminLogout').hidden = !allowed;
   $('adminSendLogin').disabled = authBusy;
@@ -921,6 +943,8 @@ function updateAdminAuthUI(){
 }
 function clearAdminSession(){
   adminSession = null;
+  inboxGeneration++; inboxLoading = false; inboxLoaded = false;
+  $('inboxItems').innerHTML = ''; $('inboxStatus').textContent = '';
   try { sessionStorage.removeItem(AUTH_STORAGE); } catch(e) {}
   updateAdminAuthUI();
 }
@@ -938,6 +962,7 @@ async function validateAdminSession(tokens){
   adminSession = {access_token: tokens.access_token, refresh_token: tokens.refresh_token || '', expires_at: tokens.expires_at || Math.floor(Date.now()/1000) + Number(tokens.expires_in || 3600), user: {id:user.id, email:user.email}, allowed:true};
   rememberAdminSession(); updateAdminAuthUI();
   authMessage('登录成功。保存草稿后即可更新到线上。');
+  if (location.hash === '#admin/inbox') loadInbox(true);
   return adminSession;
 }
 async function ensureAdminSession(){
@@ -998,6 +1023,65 @@ $('adminLogout').addEventListener('click', async () => {
   clearAdminSession(); authMessage('已退出登录，草稿仍保留在当前浏览器。');
   if (token) { try { await fetch(CMS_CONNECTION.supabaseUrl + '/auth/v1/logout?scope=local', {method:'POST',headers:{...contentHeaders(),Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)}); } catch(e) {} }
 });
+
+/* 留言读取只携带已验证的管理员会话；不在本地缓存私人留言。 */
+let inboxGeneration = 0, inboxLoading = false, inboxLoaded = false, inboxPage = 0, inboxHasNext = false;
+const INBOX_PAGE_SIZE = 20;
+const resultLabel = result => ({playing:'进行中',passed:'通关',failed:'失败',restarted:'重新开始',interrupted:'离开页面'})[result] || '未记录';
+const formatDuration = seconds => Number.isFinite(seconds) && seconds >= 0 ? `${Math.floor(seconds / 60)} 分 ${Math.floor(seconds % 60)} 秒` : '未记录';
+function formatTime(value){
+  const date = value && new Date(value);
+  return date && Number.isFinite(date.getTime()) ? date.toLocaleString('zh-CN', {hour12:false}) : '未记录';
+}
+function gameHistoryHTML(value){
+  if (!value || value.version !== 1 || !Array.isArray(value.attempts)) return '<p>旧留言未记录游戏过程。</p>';
+  const rows = value.attempts.slice(0, 100).concat(value.current ? [value.current] : []).filter(row => row && typeof row === 'object');
+  if (!rows.length) return '<p>尚未开始游玩。</p>';
+  return '<div class="table-scroll"><table class="record-table"><thead><tr><th>局次</th><th>关卡</th><th>结果</th><th>用时</th><th>翻开 / 标旗</th><th>解除组数</th></tr></thead><tbody>' + rows.map((row, i) => {
+    const number = n => Number.isSafeInteger(n) && n >= 0 ? n : '—';
+    return `<tr><td>${i + 1}</td><td>${number(row.level)}</td><td>${esc(resultLabel(row.result))}</td><td>${esc(formatDuration(row.elapsed_seconds))}</td><td>${number(row.opened_cells)} / ${number(row.flagged_cells)}</td><td>${number(row.defused_groups)}</td></tr>`;
+  }).join('') + '</tbody></table></div>' + (value.omitted_attempts > 0 ? `<p>另有 ${Math.floor(value.omitted_attempts)} 局较早记录未展开，累计时长仍包含这些局。</p>` : '');
+}
+function renderInbox(rows){
+  $('inboxItems').innerHTML = rows.filter(row => row && typeof row === 'object').map(row => `<article class="inbox-card"><h3>${esc(row.nickname || '匿名玩家')}</h3><div class="inbox-meta"><span>输入开始：${esc(formatTime(row.input_started_at))}</span><span>提交时间：${esc(formatTime(row.created_at))}</span><span>累计游玩：${esc(formatDuration(row.play_seconds))}</span><span>留言时：第 ${esc(row.level)} 关 · ${esc(resultLabel(row.result))}</span><span>本关用时：${esc(formatDuration(row.elapsed_seconds))}</span></div><p class="inbox-body">${esc(row.body)}</p><details><summary>游戏记录</summary>${gameHistoryHTML(row.game_record)}</details></article>`).join('');
+}
+function updateInboxControls(){
+  $('inboxRefresh').disabled = inboxLoading;
+  $('inboxPrev').disabled = inboxLoading || inboxPage === 0;
+  $('inboxNext').disabled = inboxLoading || !inboxHasNext;
+  $('inboxPage').textContent = `第 ${inboxPage + 1} 页`;
+}
+async function loadInbox(reset = false){
+  if (!adminSession?.allowed || inboxLoading) return false;
+  if (reset) inboxPage = 0;
+  const generation = ++inboxGeneration;
+  inboxLoading = true; updateInboxControls(); $('inboxStatus').textContent = '正在读取留言…';
+  try {
+    const session = await ensureAdminSession();
+    const query = `?select=id,nickname,body,level,result,elapsed_seconds,created_at,input_started_at,play_seconds,game_record&order=created_at.desc,id.desc&limit=${INBOX_PAGE_SIZE + 1}&offset=${inboxPage * INBOX_PAGE_SIZE}`;
+    const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/emoji_mines_comments' + query, {headers:{...contentHeaders(), Authorization:'Bearer ' + session.access_token}, cache:'no-store', signal:AbortSignal.timeout(15000)});
+    if (generation !== inboxGeneration || !adminSession?.allowed) return false;
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) { clearAdminSession(); authMessage('留言读取未获授权，请重新登录。'); return false; }
+      throw new Error('暂时无法读取留言，请稍后刷新。');
+    }
+    const rows = await response.json();
+    if (generation !== inboxGeneration || !adminSession?.allowed) return false;
+    if (!Array.isArray(rows)) throw new Error('留言数据格式无法读取。');
+    inboxHasNext = rows.length > INBOX_PAGE_SIZE; inboxLoaded = true;
+    renderInbox(rows.slice(0, INBOX_PAGE_SIZE));
+    $('inboxStatus').textContent = rows.length ? `本页 ${Math.min(rows.length, INBOX_PAGE_SIZE)} 条留言，按提交时间倒序显示。` : '还没有收到留言。';
+    return true;
+  } catch(e) {
+    if (generation === inboxGeneration) { $('inboxItems').innerHTML = ''; $('inboxStatus').textContent = e.name === 'TimeoutError' ? '读取超时，请刷新重试。' : e.message; }
+    return false;
+  } finally { if (generation === inboxGeneration) { inboxLoading = false; updateInboxControls(); } }
+}
+$('adminCopyTab').addEventListener('click', () => { location.hash = 'admin'; });
+$('adminInboxTab').addEventListener('click', () => { location.hash = 'admin/inbox'; });
+$('inboxRefresh').addEventListener('click', () => loadInbox(true));
+$('inboxPrev').addEventListener('click', () => { if (!inboxLoading && inboxPage > 0) { inboxPage--; loadInbox(); } });
+$('inboxNext').addEventListener('click', () => { if (!inboxLoading && inboxHasNext) { inboxPage++; loadInbox(); } });
 
 function parsePublished(value){
   if (!value || !Number.isSafeInteger(value.revision) || value.revision < 0 || typeof value.updated_at !== 'string') throw new Error('线上文字格式无法读取。');
@@ -1166,10 +1250,24 @@ function markdownBlocks(value){
 function rulesMarkdown(value){
   return value === LEGACY_RULES ? COPY_DEFAULTS.rules : value;
 }
+function ruleSections(value, controls){
+  const heading = /(?:^|\n)[ \t]{0,3}#{1,6}[ \t]+操作方法[ \t]*\r?(?:\n|$)/.exec(value);
+  if (!heading) return {rules:value, controls};
+  const embedded = value.slice(heading.index + heading[0].length).trim();
+  return {rules:value.slice(0, heading.index).trim(), controls: controls === COPY_DEFAULTS.controls && embedded ? embedded : controls};
+}
+let rulesCollapsed = store.get('rulesCollapsed') === true;
+function updateRulesToggle(){
+  $('rulesBody').hidden = rulesCollapsed;
+  $('rulesToggle').setAttribute('aria-expanded', String(!rulesCollapsed));
+  applyFormattedCopy('rulesToggle', rulesCollapsed ? 'rulesExpand' : 'rulesCollapse');
+}
+$('rulesToggle').addEventListener('click', () => { rulesCollapsed = !rulesCollapsed; store.set('rulesCollapsed', rulesCollapsed); updateRulesToggle(); });
 const BLOCK_COPY = new Set(['rules', 'controls', 'about', 'failureBody', 'commentIntro', 'commentPrivacy', 'readingsIntro', 'recordEmpty']);
 function copyHTML(key, values = {}){
   const safeValues = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value).replace(/[\\*_`]/g, '\\$&')]));
-  const value = text(key, safeValues);
+  const sections = ruleSections(text('rules'), text('controls'));
+  const value = key === 'rules' || key === 'controls' ? sections[key] : text(key, safeValues);
   return BLOCK_COPY.has(key) ? markdownBlocks(key === 'rules' ? rulesMarkdown(value) : value) : markdownInline(value);
 }
 function applyFormattedCopy(id, key, values = {}){ $(id).innerHTML = copyHTML(key, values); $(id).classList.add('md-content'); }
@@ -1180,15 +1278,18 @@ function applyCopy(){
   document.title = text('title');
   for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', lrT: 'learnTitle', mGame: 'menuGame', mHelp: 'menuHelp', bNext: 'next', bPrev: 'prev'})) applyFormattedCopy(id, key);
   $('face').setAttribute('aria-label', text('restartLabel'));
-  $('rulesBody').innerHTML = helpHTML(); $('rulesBody').classList.add('md-content');
+  $('rulesBody').innerHTML = copyHTML('rules'); $('rulesBody').classList.add('md-content');
+  applyFormattedCopy('operationsTitle', 'operationsTitle'); applyFormattedCopy('operationsBody', 'controls'); updateRulesToggle();
+  if (G) renderRecord();
   applyCommentCopy();
   if (G) render();
 }
 function editorMessage(message){ $('adminMessage').textContent = message; }
 function fillCopyEditor(value){
-  $('copyFields').innerHTML = COPY_FIELDS.map(group => `<fieldset class="copy-group"><legend>${esc(group.label)}</legend><div class="copy-grid">${group.fields.map(field => {
+  $('copyFields').innerHTML = COPY_FIELDS.map(group => `<fieldset class="copy-group"><legend>${esc(group.label)}</legend><div class="copy-grid">${group.fields.filter(field => !RETIRED_COPY.has(field.key)).map(field => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
-    const source = field.key === 'rules' ? rulesMarkdown(value[field.key]) : value[field.key];
+    const sections = ruleSections(value.rules, value.controls);
+    const source = field.key === 'rules' ? rulesMarkdown(sections.rules) : field.key === 'controls' ? sections.controls : value[field.key];
     return `<div class="copy-field${block ? ' wide' : ''}"><label for="${id}">${esc(field.label)}</label>
       <div class="md-toolbar" role="group" aria-label="${esc(field.label)}格式"><button type="button" data-md-action="bold" data-field="${field.key}" aria-label="加粗${esc(field.label)}"><strong>B</strong> 加粗</button>${block ? `<button type="button" data-md-action="number" data-field="${field.key}">编号列表</button>` : ''}</div>
       <textarea id="${id}" name="${field.key}" class="${block ? '' : 'md-inline-input'}" rows="${field.key === 'rules' ? 12 : block ? 4 : 2}" maxlength="10000" aria-describedby="${hint}">${esc(source)}</textarea>
@@ -1196,7 +1297,7 @@ function fillCopyEditor(value){
       <div><small>显示预览</small><div class="md-preview md-content" id="preview-${field.key}">${block ? markdownBlocks(source) : markdownInline(source)}</div></div></div>`;
   }).join('')}</div></fieldset>`).join('');
 }
-function readCopyEditor(){ return validateCopy(Object.fromEntries(COPY_SCHEMA.map(field => [field.key, $('copy-' + field.key).value]))); }
+function readCopyEditor(){ return validateCopy(Object.fromEntries(COPY_SCHEMA.map(field => [field.key, RETIRED_COPY.has(field.key) ? copy[field.key] : $('copy-' + field.key).value]))); }
 function saveCopyEditor(){
   if (contentPublishing) return false;
   let draft;
@@ -1229,14 +1330,14 @@ function leaveAdmin(){
   render(); $('adminEntry').focus({preventScroll: true}); window.scrollTo(0, 0);
 }
 function routeAdmin(){
-  const target = location.hash;
-  if (contentPublishing && target !== '#admin') { location.hash = 'admin'; return; }
-  if (adminOpenedAt && target !== '#admin') {
+  const target = location.hash, adminTarget = target === '#admin' || target === '#admin/inbox';
+  if (contentPublishing && !adminTarget) { location.hash = 'admin'; return; }
+  if (adminOpenedAt && !adminTarget) {
     if (copyDirty && !window.confirm('有尚未保存的文字修改。放弃修改并返回页面？')) { location.hash = 'admin'; return; }
     leaveAdmin();
   }
   if (commentOpenedAt && target !== '#comment') leaveComment();
-  if (target === '#admin') enterAdmin();
+  if (adminTarget) { enterAdmin(); updateAdminAuthUI(); if (target === '#admin/inbox' && adminSession?.allowed && !inboxLoaded) loadInbox(true); }
   else if (target === '#comment') enterComment();
   startContentSync();
 }
@@ -1316,13 +1417,15 @@ function applyCommentCopy(){
 }
 function saveCommentDraft(){
   commentDraft = {...commentDraft, nickname: $('commentName').value, body: $('commentBody').value};
+  if ((commentDraft.nickname.trim() || commentDraft.body.trim()) && !commentDraft.input_started_at) commentDraft.input_started_at = new Date().toISOString();
   store.set('commentDraft', commentDraft);
   $('commentCount').textContent = `${$('commentBody').value.length} / 2000`;
 }
 function enterComment(){
   if (commentOpenedAt) return;
   closeMenus(); closeDlg(); commentOpenedAt = Date.now();
-  commentContext = {level: lv + 1, result: phase, elapsed_seconds: elapsed};
+  const gameRecord = gameRecordSnapshot();
+  commentContext = {level: lv + 1, result: phase, elapsed_seconds: Math.min(999, roundSnapshot()?.elapsed_seconds ?? elapsed), play_seconds:gameRecord.total_play_seconds, game_record:gameRecord};
   $('gamePage').hidden = true; $('admin').hidden = true; $('commentPage').hidden = false;
   if (!commentSubmitting) {
     $('commentName').value = typeof commentDraft.nickname === 'string' ? commentDraft.nickname.slice(0, 60) : '';
@@ -1352,7 +1455,7 @@ async function submitComment(event){
   if (body.length > 2000 || nickname.length > 60) { $('commentMessage').textContent = text('commentTooLong'); return; }
   saveCommentDraft();
   if (!connection.supabaseUrl || !connection.publishableKey) { $('commentMessage').textContent = text('commentError'); return; }
-  const values = {nickname, body, ...commentContext}, fingerprint = JSON.stringify(values);
+  const values = {nickname, body, ...commentContext, input_started_at:commentDraft.input_started_at || new Date().toISOString()}, fingerprint = JSON.stringify(values);
   const pending = commentDraft.pending;
   const id = pending?.fingerprint === fingerprint && /^[0-9a-f-]{36}$/i.test(pending.id || '') ? pending.id : submissionId();
   commentDraft.pending = {id, fingerprint}; store.set('commentDraft', commentDraft);
@@ -1385,10 +1488,50 @@ $('commentBack').addEventListener('click', () => { location.hash = ''; });
 $('bComment').addEventListener('click', () => { location.hash = 'comment'; });
 
 const FUSE = 10000;
-const record = new Set(store.get('record') || []);
 let maxLv = Math.min(Math.max(+store.get('maxLv') || 0, 0), 4);
 let lv = Math.min(Math.max(+store.get('lv') || 0, 0), maxLv);
+const savedPasses = store.get('passedLevels.v2');
+const completedLevels = new Set((Array.isArray(savedPasses) ? savedPasses : Array.from({length:Math.floor(maxLv)}, (_, i) => i)).filter(i => Number.isInteger(i) && i >= 0 && i < LEVELS.length));
+const record = new Set([...completedLevels].flatMap(i => LEVELS[i].add));
+
 let G, phase, opened, flags, locked, lit, gstate, fuses, flagMode = false, fuseSeq = 0, t0 = 0, elapsed = 0, timer = null, pressing = false, focusI = 0, evt = '', revealed = new Set();
+
+/* 只记录当前标签页的游玩概要；提交留言时才随留言写入数据库。 */
+const GAME_LOG_STORAGE = 'emojims.play-session.v1';
+let playLog = {version:1, session_started_at:null, attempts:[], omitted_attempts:0, omitted_seconds:0};
+try {
+  const previous = JSON.parse(sessionStorage.getItem(GAME_LOG_STORAGE));
+  if (previous?.version === 1 && Array.isArray(previous.attempts)) {
+    playLog = {version:1, session_started_at:previous.session_started_at || null, attempts:previous.attempts.slice(-100), omitted_attempts:Number(previous.omitted_attempts) || 0, omitted_seconds:Number(previous.omitted_seconds) || 0};
+    if (previous.current?.started_at && previous.current.result === 'playing') playLog.attempts.push({...previous.current,result:'interrupted'});
+  }
+} catch(e) {}
+let currentRound = null;
+function trimPlayLog(){
+  while (playLog.attempts.length > 100) { const row = playLog.attempts.shift(); playLog.omitted_attempts++; playLog.omitted_seconds += Number(row.elapsed_seconds) || 0; }
+}
+function roundSnapshot(result = phase){
+  if (!currentRound) return null;
+  const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || Date.now();
+  const seconds = t0 ? Math.max(0, Math.floor((endpoint - t0) / 1000)) : 0;
+  return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
+}
+function gameRecordSnapshot(){
+  trimPlayLog();
+  const current = currentRound && !currentRound.finished && currentRound.started_at ? roundSnapshot() : null;
+  const total = playLog.omitted_seconds + playLog.attempts.reduce((sum, row) => sum + (Number(row.elapsed_seconds) || 0), 0) + (current?.elapsed_seconds || 0);
+  return {...playLog, completed_levels:[...completedLevels].map(i => i + 1).sort((a,b) => a-b), current, total_play_seconds:Math.min(31536000,Math.max(0,Math.floor(total)))};
+}
+function persistPlayLog(){
+  try { sessionStorage.setItem(GAME_LOG_STORAGE, JSON.stringify(gameRecordSnapshot())); } catch(e) {}
+}
+function finishRound(result){
+  if (!currentRound || currentRound.finished || (!currentRound.started_at && result === 'restarted')) return;
+  currentRound.ended_at_ms = Date.now();
+  playLog.attempts.push(roundSnapshot(result)); currentRound.finished = true;
+  persistPlayLog();
+}
+addEventListener('beforeunload', persistPlayLog);
 
 /* ── 图形 ── */
 const SEG = {a:'1.5,.5 11.5,.5 9,3.2 4,3.2', b:'12.3,1.3 12.3,10.8 9.7,9.8 9.7,3.9', c:'12.3,12.2 12.3,21.7 9.7,19.1 9.7,13.2', d:'1.5,22.5 11.5,22.5 9,19.8 4,19.8', e:'.7,12.2 3.3,13.2 3.3,19.1 .7,21.7', f:'.7,1.3 3.3,3.9 3.3,9.8 .7,10.8', g:'1.6,11.5 3.8,10.2 9.2,10.2 11.4,11.5 9.2,12.8 3.8,12.8'};
@@ -1420,19 +1563,22 @@ const MINE = '<svg class="mic" viewBox="0 0 10 10" aria-hidden="true"><path d="M
 
 /* ── 一局 ── */
 function layout(){
-  const avail = innerWidth >= 860 ? Math.min(innerWidth - 24 - 280 - 24, 760) - 24 - 6 : Math.min(innerWidth, 760) - 24 - 24 - 6;
+  const side = Math.min(260, Math.max(200, innerWidth * .2));
+  const avail = innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth, 760) - 24 - 24 - 6;
   const cs = Math.max(22, Math.min(40, Math.floor(avail / N)));
   $('gameColumn').style.setProperty('--game-width', (cs * N + 30) + 'px');
   const w = $('win');
   w.style.setProperty('--cs', cs + 'px'); w.style.setProperty('--n', N); w.style.setProperty('--bv', (cs >= 30 ? 3 : 2) + 'px');
 }
 function reset(){
+  finishRound('restarted');
   closeMenus();
   opened = new Set(); flags = new Set(); locked = new Set(); lit = new Set();
   fuses = []; t0 = 0; elapsed = 0; pressing = false; evt = ''; focusI = 0; revealed = new Set();
   store.set('lv', lv);
   G = makeBoard(lv, 'all', 2500); N = G.n; phase = 'playing';
   gstate = G.groups.map(() => 'idle');
+  currentRound = {level:lv + 1, started_at:null, finished:false};
   layout();
   if (!timer) timer = setInterval(tick, 100);
   render();
@@ -1447,8 +1593,8 @@ function openSafe(s){
 }
 function act(fn){
   if (phase !== 'playing') return;
-  if (!t0) t0 = Date.now();
-  fn();
+  if (!t0) { t0 = Date.now(); if (currentRound) currentRound.started_at = new Date(t0).toISOString(); if (!playLog.session_started_at) playLog.session_started_at = new Date(t0).toISOString(); }
+  fn(); persistPlayLog();
 }
 function openCell(c){
   if (phase !== 'playing' || opened.has(c) || flags.has(c) || locked.has(c) || lit.has(c)) return;
@@ -1511,7 +1657,7 @@ function settle(){
 }
 function tick(){
   if (phase !== 'playing' || adminOpenedAt || commentOpenedAt) return;
-  if (t0) elapsed = Math.min(999, Math.floor((Date.now() - t0) / 1000));
+  if (t0) { elapsed = Math.min(999, Math.floor((Date.now() - t0) / 1000)); if (Math.floor(Date.now()/1000) % 5 === 0) persistPlayLog(); }
   if (fuses.length) {
     const due = fuses.filter(f => remaining(f) <= 0);
     if (due.length) { explode(due[0], text('timeout')); settle(); return; }
@@ -1522,14 +1668,29 @@ function tick(){
 }
 
 /* ── 结束 ── */
-function cardHTML(w, e){
-  const [e1, e2] = e || [w.p[0][0], w.p[1][0]];
-  const b = breakdown(w.k, e1, e2);
-  return `<div class="card"><div class="em">${e1}${e2}</div>
-    <div class="rdx">${esc(b.pre)}<mark>${esc(b.mid)}</mark>${esc(b.post)}</div></div>`;
+function groupDetails(w, e){
+  const [e1, e2] = e || w.p.map(part => part[0]), b = breakdown(w.k, e1, e2);
+  const names = [e1, e2].map(emoji => w.p.find(part => part[0] === emoji)?.[1] || emoji);
+  return `<div class="em">${e1}${e2}</div><div class="group-words">${names.map(esc).join(' ＋ ')}</div><div class="rdx">${esc(b.pre)}<mark>${esc(b.mid)}</mark>${esc(b.post)}</div><div class="restricted-word">${esc(writtenWord(w))}</div>`;
+}
+function cardHTML(w, e){ return `<div class="card">${groupDetails(w, e)}</div>`; }
+function recordHTML(){
+  const rows = LEVELS.flatMap((L, level) => L.add.filter(id => record.has(id)).map(id => {
+    const w = wordById(id), b = breakdown(w.k, w.p[0][0], w.p[1][0]);
+    return `<tr><td>第 ${level + 1} 关</td><td class="em">${w.p.map(part => part[0]).join('')}</td><td>${w.p.map(part => esc(part[1])).join(' ＋ ')}</td><td class="rdx">${esc(b.pre)}<mark>${esc(b.mid)}</mark>${esc(b.post)}</td><td>${esc(writtenWord(w))}</td></tr>`;
+  }));
+  return rows.length ? `<div class="table-scroll"><table class="record-table"><thead><tr><th>新增关卡</th><th>地雷组</th><th>对应词语</th><th>连写读音</th><th>屏蔽词</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : copyHTML('recordCollectedEmpty');
+}
+function renderRecord(){
+  applyFormattedCopy('recordT', 'recordMenu');
+  $('recordBody').innerHTML = recordHTML(); $('recordBody').classList.add('md-content');
 }
 function endLevel(){
-  G.groups.forEach(g => { record.add(g.w.id); revealed.add(g.w.id); }); store.set('record', [...record]);
+  G.groups.forEach(g => revealed.add(g.w.id));
+  if (t0) elapsed = Math.min(999, roundSnapshot()?.elapsed_seconds || 0);
+  if (phase === 'passed') { completedLevels.add(lv); LEVELS[lv].add.forEach(id => record.add(id)); store.set('passedLevels.v2', [...completedLevels]); }
+  finishRound(phase);
+  renderRecord();
   renderLearn();
   if (phase === 'passed') {
     $('learn').scrollIntoView({block: 'nearest'});
@@ -1602,7 +1763,7 @@ function render(){
   $('bNext').hidden = phase !== 'passed' || lv === LEVELS.length - 1;
   $('bComment').hidden = phase !== 'passed' || lv !== LEVELS.length - 1;
   $('bNext').classList.toggle('pri', phase === 'passed' && lv < 4);
-  renderLearn();
+  renderLearn(); renderRecord();
 }
 /* 结束后在底部显示本关实际组合，连写两个读音并标出跨格的屏蔽词读音。 */
 let learnKey = '';
@@ -1612,8 +1773,7 @@ function renderLearn(){
   const key = lv + '|' + phase + '|' + G.groups.map(g => g.w.id).join();
   if (key === learnKey) return; learnKey = key;
   $('wgrid').innerHTML = ended ? G.groups.map(g => {
-    const [e1, e2] = g.e, b = breakdown(g.w.k, e1, e2);
-    return `<div class="wc"><div class="em">${e1}${e2}</div><div class="rdx">${esc(b.pre)}<mark>${esc(b.mid)}</mark>${esc(b.post)}</div></div>`;
+    return `<div class="wc">${groupDetails(g.w, g.e)}</div>`;
   }).join('') : '';
 }
 function renderOverlay(){
@@ -1644,13 +1804,8 @@ function closeDlg(){ const d = $('dlg'); try { d.close(); } catch(e) { d.removeA
 $('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
 $('dlgX').addEventListener('click', closeDlg);
 
-function showReadings(){
-  const seen = [...new Set(G.grid)].sort((a, b) => READ.get(a).localeCompare(READ.get(b), 'ja'));
-  dlg(text('readings'), `<div>${copyHTML('readingsIntro')}</div><div class="rtab">${seen.map(e => `<span>${e} ${READ.get(e)}</span>`).join('')}</div>`, [{l: text('confirm'), pri: 1}]);
-}
 function showRecord(){
-  const ws = WORDS.filter(w => record.has(w.id));
-  dlg(text('recordTitle', {count: ws.length}), ws.length ? ws.map(w => cardHTML(w)).join('') : copyHTML('recordEmpty'), [{l: text('confirm'), pri: 1}]);
+  dlg(text('recordTitle', {count: record.size}), recordHTML(), [{l:text('confirm'), pri:1}]);
 }
 
 /* ── 菜单 ── */
@@ -1659,7 +1814,7 @@ function menuItems(id){
     {l: text('newGame'), k: 'F2', a: reset}, 'sep',
     ...LEVELS.map((L, i) => ({l: text('levelMenu', {level: i + 1, size: L.n}) + (i > maxLv ? text('locked') : ''), ck: i === lv, dis: i > maxLv, a: () => { lv = i; reset(); }})), 'sep',
     {l: text('flagMenu'), ck: flagMode, a: () => { flagMode = !flagMode; render(); }}];
-  return [{l: text('help'), a: () => dlg(text('help'), helpHTML(), [{l: text('confirm'), pri: 1}])}, {l: text('readings'), a: showReadings}, {l: text('recordMenu'), a: showRecord}, 'sep', {l: text('aboutMenu'), a: () => dlg(text('aboutTitle'), aboutHTML(), [{l: text('confirm'), pri: 1}])}];
+  return [{l: text('help'), a: () => dlg(text('help'), helpHTML(), [{l: text('confirm'), pri: 1}])}, {l: text('recordMenu'), a: showRecord}, 'sep', {l: text('aboutMenu'), a: () => dlg(text('aboutTitle'), aboutHTML(), [{l: text('confirm'), pri: 1}])}];
 }
 let menuActs = [];
 function openMenu(id){
