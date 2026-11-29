@@ -217,6 +217,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 html:lang(ja) body{line-height:1.65;line-break:strict;word-break:normal}
 html:lang(ja) .ttl{line-height:1.4}html:lang(ja) .sub{max-width:720px;white-space:pre-line;line-height:1.8;text-wrap:balance}
 html:lang(ja) .side-buttons .btn{line-height:1.6;padding:10px 12px;min-height:46px}
+/* 短操作文字作为整体显示，按钮按组等宽排布，避免末字单独落行。 */
+html:lang(ja) .btn,html:lang(ja) .mb{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+html:lang(ja) .dlg:has(.dfoot>.btn:nth-child(3)){width:min(540px,94vw)}
+html:lang(ja) .dfoot{display:grid;grid-template-columns:1fr}
+html:lang(ja) .dfoot:has(>.btn:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+html:lang(ja) .dfoot:has(>.btn:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+html:lang(ja) .dfoot .btn{width:100%;min-height:40px}
+/* 日语短标签完整显示；空间不足时整组按钮换行，不拆开最后一个字。 */
+html:lang(ja) .btn,html:lang(ja) .mb{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+html:lang(ja) .ttl,html:lang(ja) .tb>span:first-child,html:lang(ja) .tb>h2{text-wrap:balance}
+html:lang(ja) .dlg:has(.dfoot>.btn:nth-child(3)){width:min(540px,94vw)}
+html:lang(ja) .dfoot{display:grid;grid-template-columns:1fr;gap:10px}
+html:lang(ja) .dfoot:has(>.btn:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+html:lang(ja) .dfoot:has(>.btn:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+html:lang(ja) .dfoot .btn{width:100%;min-height:40px;padding:8px 12px}
+.level-option .level-name,.level-option .level-lock{display:inline-block;white-space:nowrap}
+html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2px;white-space:normal}
+@media(min-width:601px) and (max-width:999px){html:lang(ja) .side-buttons .btn{padding:10px 8px}}
+@media(max-width:600px){html:lang(ja) .dfoot:has(>.btn:nth-child(n)){grid-template-columns:1fr}}
 .tools>.btn{padding:8px 4px;font-size:13px}.tools>.nav{flex-wrap:wrap;row-gap:10px}.tools .lvl{white-space:normal;text-align:center;flex:1 1 100px}.tools .arr{flex:none}
 .tb>span:first-child,.tb>h2{min-width:0}.dbody,.mine-record-body{overscroll-behavior:contain}.record-table td,.record-table th{overflow-wrap:anywhere}
 @media(max-width:600px){
@@ -2671,7 +2690,7 @@ $('mineRecord').addEventListener('close', () => { if (!$('mineRecord').open) res
 /* ── 左侧功能面板 ── */
 const SIDE_PANELS = {rules:['rulesPanel','bRules'],levels:['levelsPanel','bLevels']};
 function renderLevels(){
-  $('levelOptions').innerHTML = LEVELS.map((L, i) => `<button type="button" class="btn level-option" data-level="${i}" aria-current="${i === lv ? 'step' : 'false'}"${i > maxLv ? ' disabled' : ''}>${i === lv ? '✓ ' : ''}${copyHTML('levelMenu', {level:i + 1, size:L.n})}${i > maxLv ? copyHTML('locked') : ''}</button>`).join('');
+  $('levelOptions').innerHTML = LEVELS.map((L, i) => `<button type="button" class="btn level-option" data-level="${i}" aria-current="${i === lv ? 'step' : 'false'}"${i > maxLv ? ' disabled' : ''}><span class="level-name">${i === lv ? '✓ ' : ''}${copyHTML('levelMenu', {level:i + 1, size:L.n})}</span>${i > maxLv ? `<span class="level-lock">${copyHTML('locked')}</span>` : ''}</button>`).join('');
 }
 function closeMenus(){
   closeRecord();
