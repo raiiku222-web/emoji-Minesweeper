@@ -208,6 +208,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 @media(max-width:999px){.operations{width:var(--game-width,100%);max-width:100%;justify-self:center}}
 @media(max-width:600px){.comment-page{padding:0 12px 24px;margin:24px auto}.comment-content{padding:20px 16px}.comment-content h2{font-size:19px}.comment-actions>.btn{padding:8px 10px}.tools{gap:8px}.tools>.nav{gap:6px}.record-dialog .mine-record-body{padding:12px}.dfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px}.dfoot .btn{width:100%}}
 @media(max-width:360px){.comment-actions{grid-template-columns:1fr}.tools>.btn{padding:6px 3px;font-size:12px}.head{gap:4px;padding:5px 4px}.face{width:34px;height:34px}.led{height:34px}}
+.admin-locale{border:2px solid light-dark(#3d6791,#8fbce9);background:light-dark(#eef5ff,#18283b)}.admin-locale h2{margin:0 0 12px;font-size:21px}.locale-buttons{display:flex;flex-wrap:wrap;gap:10px}.locale-buttons .btn{min-width:120px;padding:10px 18px;font-size:16px;font-weight:700}.locale-buttons [aria-pressed="true"]{background:light-dark(#285987,#9bc8f2);color:light-dark(#fff,#10263c);border-color:light-dark(#183b61,#c7e2ff)}#adminLocaleStatus{font-weight:700;margin-bottom:6px}#adminLocaleNote{margin:0;line-height:1.7}.admin-locale [disabled]{opacity:.6}
 </style>
 </head>
 <body>
@@ -285,7 +286,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   </div>
 </section>
 <section class="admin" id="admin" aria-labelledby="adminT" hidden>
-  <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p>修改文字后先保存草稿，再点击“更新到线上”。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
+  <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p id="adminWorkflow">选择文案语言，修改后先保存草稿，再更新对应版本。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
   <section class="copy-group" aria-labelledby="adminAuthTitle">
     <h2 id="adminAuthTitle">管理员登录</h2><p id="adminAuthStatus">请输入管理密码。</p>
     <form id="adminLoginForm"><div id="adminLoginFields" class="copy-grid">
@@ -293,10 +294,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     </div></form>
     <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
   </section>
-  <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用“## 标题”设置大标题，用“### 标题”设置小标题，用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>“保存草稿”只保留你的编辑；点击“更新到线上”才会更改玩家看到的内容。已打开的游戏会在约 5 秒内同步，关卡进度不会重置。</div>
+  <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用“## 标题”设置大标题，用“### 标题”设置小标题，用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>中文与日语分别编辑和保存。“保存草稿”只保留当前语言的编辑；中文“更新到线上”会在约 5 秒内同步给玩家，关卡进度不会重置；“更新日语版本”只保存到数据库，暂不在游戏前台启用。</div>
   <nav class="admin-tabs" id="adminTabs" aria-label="后台页面" hidden><button class="btn" type="button" id="adminCopyTab">文字编辑</button><button class="btn" type="button" id="adminInboxTab">收到的感谢</button></nav>
   <section id="adminInbox" aria-labelledby="inboxTitle" hidden><h2 id="inboxTitle">收到的感谢</h2><p class="inbox-note">查看玩家留言、输入开始时间、提交时间、累计游玩时长及每局记录。时间按当前电脑时区显示。旧留言未采集的信息显示为“未记录”。</p><div class="inbox-pager"><button class="btn" type="button" id="inboxRefresh">刷新留言</button><button class="btn" type="button" id="inboxPrev" disabled>上一页</button><span id="inboxPage">第 1 页</span><button class="btn" type="button" id="inboxNext" disabled>下一页</button></div><p id="inboxStatus" role="status" aria-live="polite"></p><div id="inboxItems"></div></section>
   <form id="copyForm" hidden>
+    <section class="copy-group admin-locale" aria-labelledby="adminLocaleTitle"><h2 id="adminLocaleTitle">文案语言 / 言語</h2><div class="locale-buttons" role="group" aria-label="切换文案语言"><button class="btn" type="button" id="adminLocaleZh" aria-pressed="true">中文</button><button class="btn" type="button" id="adminLocaleJa" aria-pressed="false" lang="ja">日本語</button></div><p id="adminLocaleStatus" role="status">正在编辑：中文 · 当前游戏使用此版本</p><p id="adminLocaleNote">中文与日语分别保存。日语版暂不用于游戏前台。</p></section>
     <div id="copyFields"></div>
     <fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
       <div class="copy-field"><label for="supabaseUrl">Supabase Project URL</label><input id="supabaseUrl" readonly type="url" placeholder="https://你的项目.supabase.co" autocomplete="off"></div>
@@ -304,7 +306,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
       <div class="copy-field wide"><small>留言和线上文字均已连接到此项目。以下为公开连接配置；文字更新不需要导出游戏文件。</small></div>
     </div></fieldset>
 
-    <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p>保存草稿不会影响玩家；更新成功后所有玩家会同步新文字。只有已登录的管理员可以更新。</p></fieldset>
+    <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p id="adminPublishNote">保存草稿不会影响玩家；中文更新成功后所有玩家会同步新文字，日语只保存到后台。只有已登录的管理员可以更新。</p></fieldset>
     <section class="copy-merge" id="copyMerge" hidden aria-labelledby="copyMergeTitle"><h2 id="copyMergeTitle">确认要发布的文字</h2><p>草稿和线上有不同版本。请选择每项要保留的内容；其他文字会自动合并，原草稿也会在当前浏览器保留备份。</p><div id="copyMergeFields"></div><button class="btn pri" type="button" id="adminMergePublish">合并并更新到线上</button><button class="btn" type="button" id="adminMergeCancel">暂不更新</button></section>
     <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
   </form>
@@ -1211,6 +1213,372 @@ if (!savedDraft) {
     if (previous?.version === 1 && previous.revision === bundle.revision) savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: null, copy: {...INITIAL_COPY, ...validateCopy(previous.copy)}};
   } catch(e) {}
 }
+/* 日语文案仅供已登录管理员维护，不接入玩家的读取、渲染或语言切换。 */
+const JA_DEFAULTS = {
+  "title": "絵文字マインスイーパー",
+  "subtitle": "すべての地雷ペアに旗を立てるか、導火線を解除するとクリア。\n数字は、そのマスを中心とする 3×3 の範囲にある地雷マスの数です。",
+  "rulesTitle": "ゲームルール",
+  "rules": "隠れた読み方を見つけ、すべての地雷ペアを処理しましょう。\n\n## 1. 地雷はどこにある？\n各絵文字には決まった日本語の読み方があります。隣り合う 2 マスをつなげて読むと、その境目をまたいで禁止語が現れることがあります。この 2 マスが「地雷ペア」です。\n\n例：👕「ふく」＋🛷「そり」→ ふ【くそ】り。「くそ」が隠れているため、👕🛷 は地雷ペアになります。同じ絵文字でも、配置によっては安全です。\n\n## 2. どの方向に読む？\n横は左から右、縦は上から下、斜めの 2 方向も上から下へ読みます。逆向きには読みません。\n\n## 3. 数字は何を表す？\n安全なマスを開くと、絵文字が消えて数字が表示されます。数字は、そのマスを中心とする **3×3 の範囲（最大 9 マス）にある地雷マスの数**です。0 のときは、つながった安全な範囲が自動で開きます。\n\n## 4. 地雷マスを開いてしまったら？\n通常、地雷ペアの片方を開くと **10 秒の導火線**に火がつきます。時間切れになる前に、同じペアのもう片方に旗を立てれば解除できます。\n\n## 5. どんなときに爆発する？\n- 同じ地雷ペアの片方にすでに旗を立てている状態で、もう片方を開くと、すぐに爆発して失敗します。\n- 導火線が燃えている間に、そのペアのもう片方を開くと爆発します。\n- 時間切れまでに解除できなかった場合も爆発します。\n\n導火線のあるマスの周囲で、相手ではないマスに旗を立てると、**その旗は残ったまま**、最も残り時間の短い導火線が **3 秒短くなります**。残り時間が 0 になると爆発します。誤った旗は自分で外せます。\n\n燃えている導火線がある状態で別の導火線にも火をつけると、すでに燃えている各導火線の残り時間が 3 秒短くなります（最低 2 秒は残ります）。\n\n## 6. どうすればクリア？\n地雷ペアは、次のいずれかの方法で処理できます。\n\n1. ペアの両方のマスに旗を立てる。\n2. 片方の導火線に火がついたら、時間切れになる前にもう片方へ旗を立てて解除する。\n\n**すべての地雷ペアを処理するとクリアです。安全なマスをすべて開く必要はありません。**\n\nクリア画面には、そのステージに登場したペアのつなげた読み方が表示されます。禁止語の部分は赤地に白文字で示され、対応する漢字も確認できます。\n\n## 7. ステージが進むと？\n全 5 ステージです。各ステージで 2 つの禁止語が加わり、以前の語も再び登場します。盤面も次第に大きくなります。\n\n導火線のヒントは徐々に減ります。ステージ 1〜2 は語全体、ステージ 3 は禁止語の部分を * で伏せた読み方（例：「う＊＊こ」）、ステージ 4〜5 は「燃焼中」だけが表示されます。\n\nクリアすると、そのステージで新しく登場した地雷ペアが「地雷記録」に追加されます。記録を開いている間は盤面とタイマーが一時停止します。",
+  "controls": "**マスを開く**：左クリック、またはスマートフォンでタップ。\n\n**旗を立てる／外す**：右クリック、またはスマートフォンで長押し。もう一度行うと旗を外せます。\n\n**旗モード**：オンにすると、クリックやタップで旗を立てたり外したりできます。オフにするとマスを開く操作に戻ります。\n\n**キーボード**：盤面にフォーカスを合わせ、矢印キーで移動、Enter で開く、F で旗を立てる／外す。\n\n**やり直す**：顔のボタン、または F2。盤面が再配置され、同じステージを最初から始めます。\n\n**次へ進む**：クリア後に「次のステージ」を選びます。下部の矢印でも、解放済みのステージへ移動できます。",
+  "learnTitle": "このステージのペアの読み方",
+  "aboutTitle": "絵文字マインスイーパーについて",
+  "about": "この作品は、中国のインターネットにおける言語検閲や、特定の語を排除するフィルタリングを背景にしています。盤面の絵文字は、それぞれ日常的な日本語の単語を表しています。隣り合う絵文字の読みをつなげ、区切りを変えると、禁止語として設定された言葉が現れ、「地雷」になります。たとえば、🐄「うし」と 🐈「ねこ」をつなげると、その中に「死ね」が現れます。\n\nそれらを避けるためには、まず、その言葉を覚えなければなりません。ステージを進むうちに、プレイヤーは絵文字の間に危険な組み合わせが隠れていないか、自分から確かめるようになります。繰り返し学び、適応していくことで、フィルタリングのルールが言葉を読む習慣に入り込んでいく。その過程に目を向ける作品です。",
+  "menuGame": "ゲーム(G)",
+  "menuHelp": "ヘルプ(H)",
+  "next": "次のステージ ▶",
+  "prev": "◀",
+  "flagOn": "旗モード：オン",
+  "flagOff": "旗モード：オフ",
+  "level": "ステージ {level} / {total}",
+  "restartLabel": "このステージをやり直す",
+  "newGame": "はじめから",
+  "levelMenu": "ステージ {level} · {size}×{size}",
+  "locked": "（未解放）",
+  "flagMenu": "旗モード",
+  "help": "遊び方",
+  "readings": "読み方一覧",
+  "recordMenu": "地雷記録",
+  "aboutMenu": "この作品について",
+  "retry": "もう一度挑戦",
+  "close": "閉じる",
+  "confirm": "確認",
+  "passed": "ステージ {level} クリア · {seconds} 秒",
+  "allPassed": "全ステージクリア · {seconds} 秒",
+  "failed": "失敗 · 顔のボタンでやり直せます",
+  "ignite": "{emoji} の導火線に着火！10 秒以内に、周囲にあるペアの相手へ旗を立ててください。",
+  "otherFuses": "ほかの導火線の残り時間が、それぞれ 3 秒短くなりました。",
+  "defused": "解除：{reading}",
+  "preflagged": "同じ地雷ペアの片方に旗がある状態で、もう片方を開いたため",
+  "exploded": "「{emoji}」が爆発しました（{reason}）。",
+  "openedHalf": "地雷ペアのもう片方を開いたため",
+  "wrongHalf": "ペアの相手ではないマスに旗を立てたため",
+  "timeout": "時間内に地雷ペアの相手へ旗を立てられなかったため",
+  "countdown": "{emoji} 導火線：{seconds} 秒",
+  "fullHint": "ヒント：{word}（{reading}）",
+  "halfHint": "ヒント：「{reading}」",
+  "wordStart": "語頭",
+  "wordEnd": "語尾",
+  "burning": "燃焼中",
+  "explosionTitle": "チャレンジ失敗",
+  "failureBody": "「{emoji}」が爆発しました（{reason}）。",
+  "readingsIntro": "このステージの絵文字の読み方：",
+  "recordTitle": "地雷記録（{count}）",
+  "recordEmpty": "記録はまだありません。",
+  "commentButton": "感想を書く",
+  "commentEntry": "終了・感想を書く",
+  "commentTitle": "感想をお聞かせください",
+  "commentIntro": "遊んでみて、どのように感じましたか？ご自由にお書きください。",
+  "commentName": "ニックネーム（任意）",
+  "commentNamePlaceholder": "お名前やニックネーム",
+  "commentBody": "感想",
+  "commentPlaceholder": "感想を入力してください…",
+  "commentPrivacy": "感想は作者に送信されます。公開はされません。",
+  "commentSubmit": "感想を送信",
+  "commentSubmitting": "送信中…",
+  "commentBack": "ゲームに戻る",
+  "commentThanks": "感想をありがとうございます",
+  "commentSuccess": "感想をお届けしました。",
+  "commentError": "送信できませんでした。しばらくしてから、もう一度お試しください。入力した内容はこの画面に残っています。",
+  "commentRequired": "感想を入力してください。",
+  "commentTooLong": "感想は 2000 文字以内、ニックネームは 60 文字以内で入力してください。",
+  "rulesExpand": "ルールを開く",
+  "rulesCollapse": "ルールを閉じる",
+  "operationsTitle": "操作方法",
+  "recordCollectedEmpty": "ステージをクリアすると、新しく登場した地雷ペアがここに追加されます。",
+  "levelSelectTitle": "ステージ選択",
+  "commentSkip": "感想を書かずに進む",
+  "commentContinue": "ゲームの続きに戻る",
+  "commentEnd": "ゲームを終了する",
+  "commentChoiceTitle": "このあと、どうしますか？",
+  "recordLevelColumn": "ステージ",
+  "recordGroupColumn": "地雷ペア",
+  "recordWordsColumn": "元の言葉",
+  "recordReadingColumn": "つなげた読み方",
+  "recordRestrictedColumn": "禁止語",
+  "recordLevelText": "ステージ {level}",
+  "recordExpand": "開く",
+  "recordCollapse": "閉じる",
+  "recordCloseLabel": "地雷記録を閉じる"
+};
+const JA_EXTRA_FIELDS = [
+  {
+    "key": "winTitle",
+    "label": "通关弹窗标题",
+    "value": "ステージクリア！"
+  },
+  {
+    "key": "soundOn",
+    "label": "音效开启",
+    "value": "効果音：オン"
+  },
+  {
+    "key": "soundOff",
+    "label": "音效关闭",
+    "value": "効果音：オフ"
+  },
+  {
+    "key": "previousLevelLabel",
+    "label": "上一关辅助说明",
+    "value": "前のステージ"
+  },
+  {
+    "key": "rulesCloseLabel",
+    "label": "关闭规则辅助说明",
+    "value": "ゲームルールを閉じる"
+  },
+  {
+    "key": "levelsCloseLabel",
+    "label": "关闭关卡选择辅助说明",
+    "value": "ステージ選択を閉じる"
+  },
+  {
+    "key": "gameNavigationLabel",
+    "label": "游戏导航辅助说明",
+    "value": "ゲームナビゲーション"
+  },
+  {
+    "key": "gameFunctionsLabel",
+    "label": "游戏功能辅助说明",
+    "value": "ゲームメニュー"
+  },
+  {
+    "key": "aboutNavigationLabel",
+    "label": "关于作品辅助说明",
+    "value": "作品について"
+  },
+  {
+    "key": "boardLabel",
+    "label": "棋盘辅助说明",
+    "value": "盤面"
+  },
+  {
+    "key": "remainingMinesLabel",
+    "label": "剩余雷格辅助说明",
+    "value": "残りの地雷マス数"
+  },
+  {
+    "key": "fuseSecondsLabel",
+    "label": "引线秒数辅助说明",
+    "value": "導火線の残り秒数"
+  },
+  {
+    "key": "elapsedSecondsLabel",
+    "label": "用时秒数辅助说明",
+    "value": "経過秒数"
+  },
+  {
+    "key": "cellPositionLabel",
+    "label": "格子行列辅助说明",
+    "value": "{row} 行 {column} 列、"
+  },
+  {
+    "key": "cellBlankLabel",
+    "label": "空白格辅助说明",
+    "value": "空白"
+  },
+  {
+    "key": "cellExplodedLabel",
+    "label": "爆炸格辅助说明",
+    "value": "、爆発"
+  },
+  {
+    "key": "cellBurningLabel",
+    "label": "引线燃烧格辅助说明",
+    "value": "、導火線が燃焼中"
+  },
+  {
+    "key": "cellDefusedLabel",
+    "label": "已解除格辅助说明",
+    "value": "、解除済み"
+  },
+  {
+    "key": "cellFlaggedLabel",
+    "label": "标旗格辅助说明",
+    "value": "、旗あり"
+  },
+  {
+    "key": "cellWrongFlagLabel",
+    "label": "错误旗子辅助说明",
+    "value": "（誤った旗）"
+  },
+  {
+    "key": "cellMineLabel",
+    "label": "地雷格辅助说明",
+    "value": "、地雷"
+  },
+  {
+    "key": "countdownCutLabel",
+    "label": "倒计时扣秒动画",
+    "value": "−3 秒"
+  },
+  {
+    "key": "wrongFlagPenalty",
+    "label": "标错后的扣时提示",
+    "value": "{reason}、残り時間が 3 秒短くなりました。"
+  }
+];
+const JA_SCHEMA = [...COPY_SCHEMA, ...JA_EXTRA_FIELDS];
+const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
+const JA_DRAFT_STORAGE = COPY_STORAGE + '.ja.draft.v1';
+let editorLocale = 'zh', localeSwitching = false, jaLoading = false;
+const jaContent = {copy:{...JA_ALL_DEFAULTS}, revision:null, updated_at:'', draft:null};
+function validateJaCopy(value, complete = false){
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('请选择有效的日语文字备份。');
+  const result = {};
+  for (const [key, source] of Object.entries(value)) {
+    if (!Object.hasOwn(JA_ALL_DEFAULTS, key) || typeof source !== 'string' || source.length > 10000) throw new Error('日语文字包含无法识别的字段或超长内容。');
+    const tokens = text => [...new Set(text.match(/\{\w+\}/g) || [])].sort().join(',');
+    if (tokens(source) !== tokens(JA_ALL_DEFAULTS[key])) throw new Error('请保留日语文字中的占位内容：' + key + '（' + tokens(JA_ALL_DEFAULTS[key]) + '）。');
+    result[key] = source;
+  }
+  if (complete && JA_SCHEMA.some(field => !Object.hasOwn(result, field.key))) throw new Error('日语文案不完整，请载入日语版本后重试。');
+  return result;
+}
+try {
+  const draft = JSON.parse(localStorage.getItem(JA_DRAFT_STORAGE));
+  if (draft?.locale === 'ja' && draft.project === CMS_CONNECTION.supabaseUrl && (draft.baseRevision === null || Number.isSafeInteger(draft.baseRevision))) {
+    jaContent.draft = {...draft, copy:{...JA_ALL_DEFAULTS, ...validateJaCopy(draft.copy)}, baseCopy:draft.baseCopy ? {...JA_ALL_DEFAULTS, ...validateJaCopy(draft.baseCopy)} : null};
+  }
+} catch(e) {}
+function editorSchema(){ return editorLocale === 'ja' ? JA_SCHEMA : COPY_SCHEMA; }
+function editorOnlineCopy(){ return editorLocale === 'ja' ? jaContent.copy : copy; }
+function jaDraftDiffers(){ return !!jaContent.draft && (jaContent.revision === 0 || JA_SCHEMA.some(field => jaContent.draft.copy[field.key] !== jaContent.copy[field.key])); }
+function persistJaDraft(){
+  try { localStorage.setItem(JA_DRAFT_STORAGE, JSON.stringify(jaContent.draft)); return true; } catch(e) { return false; }
+}
+function saveJaEditor(){
+  if (contentPublishing || jaLoading) return false;
+  let value;
+  try { value = readCopyEditor(); } catch(e) { editorMessage(e.message); return false; }
+  const previous = jaContent.draft;
+  jaContent.draft = {version:1, locale:'ja', project:CMS_CONNECTION.supabaseUrl, copy:value, baseRevision:previous ? previous.baseRevision : jaContent.revision, baseCopy:previous ? previous.baseCopy : (jaContent.revision === null ? null : {...jaContent.copy})};
+  const persisted = persistJaDraft();
+  copyDirty = !persisted; clearCopyMerge(); updatePublishControls();
+  editorMessage(persisted ? '日语草稿已保存。点击“更新日语版本”可保存到数据库；不会启用日语前台。' : '日语草稿已暂存，但浏览器无法长期保存，请先备份文字。');
+  return persisted;
+}
+function updateEditorLocaleUI(){
+  const ja = editorLocale === 'ja';
+  $('adminLocaleZh').setAttribute('aria-pressed', String(!ja));
+  $('adminLocaleJa').setAttribute('aria-pressed', String(ja));
+  $('adminLocaleStatus').textContent = ja ? '正在编辑：日本語 · 尚未向玩家开放' : '正在编辑：中文 · 当前游戏使用此版本';
+  $('adminLocaleNote').textContent = ja ? '日语文案单独保存到数据库。更新日语版本不会替换中文，也不会在游戏页面显示语言切换按钮。' : '中文与日语分别保存。切换语言前会自动保存当前修改为草稿；中文“更新到线上”仍按原方式生效。';
+  $('adminPublishNote').textContent = ja ? '更新日语版本只保存到后台数据库，不会改变玩家看到的中文游戏。只有已登录的管理员可以更新。' : '保存草稿不会影响玩家；中文更新成功后所有玩家会同步新文字。日语单独保存，暂不启用。';
+  $('copyMergeTitle').textContent = ja ? '确认要更新的日语文字' : '确认要发布的文字';
+  $('adminExport').hidden = ja; $('adminPreview').textContent = ja ? '查看当前中文游戏' : '查看游戏';
+  $('adminLoadOnline').textContent = ja ? '载入日语版本' : '载入线上文字';
+  $('adminMergePublish').textContent = ja ? '合并并更新日语版本' : '合并并更新到线上';
+  $('adminDefaults').textContent = ja ? '恢复日语初始文字' : '恢复初始文字';
+  $('copyFields').setAttribute('lang', ja ? 'ja' : 'zh-CN');
+}
+async function switchEditorLocale(locale){
+  if (!['zh','ja'].includes(locale) || locale === editorLocale || localeSwitching || contentPublishing || jaLoading) return;
+  if (!adminSession?.allowed) { editorMessage('请先登录管理员账号。'); return; }
+  if (copyDirty && !saveCopyEditor()) return;
+  localeSwitching = true; clearCopyMerge(); editorLocale = locale; copyDirty = false;
+  if (locale === 'zh') {
+    fillCopyEditor(savedDraft ? savedDraft.copy : copy);
+    editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision;
+    editorBaseCopy = savedDraft ? savedDraft.baseCopy : {...copy};
+    editorMessage('已切换到中文。中文草稿与日语草稿分别保留。');
+  } else {
+    fillCopyEditor(jaContent.draft ? jaContent.draft.copy : jaContent.copy);
+    await loadJaCopy();
+  }
+  localeSwitching = false; updateEditorLocaleUI(); updatePublishControls();
+}
+function parseJaPublished(value){
+  if (!value || !Number.isSafeInteger(value.revision) || value.revision < 0 || typeof value.updated_at !== 'string') throw new Error('日语版本数据无法读取。');
+  return {copy:{...JA_ALL_DEFAULTS, ...validateJaCopy(value.copy)}, revision:value.revision, updated_at:value.updated_at};
+}
+function acceptJaPublished(value){
+  const data = parseJaPublished(value);
+  if (jaContent.revision !== null && data.revision < jaContent.revision) return false;
+  Object.assign(jaContent, data);
+  // 离线初始草稿以日语初始文案为基线，保留之后出现的线上修改供逐项合并。
+  if (jaContent.draft && jaContent.draft.baseRevision === null) {
+    jaContent.draft.baseCopy = {...JA_ALL_DEFAULTS};
+    if (data.revision === 0) jaContent.draft.baseRevision = 0;
+    persistJaDraft();
+  }
+  return true;
+}
+async function requestJaPublished(){
+  const session = await ensureAdminSession();
+  const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/emoji_site_content_locales?locale=eq.ja&select=copy,revision,updated_at', {headers:{...contentHeaders(), Authorization:'Bearer '+session.access_token},cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? '日语版本读取未获授权，请重新登录。' : '暂时无法读取日语版本，请重试；草稿仍保留。');
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error('日语文案数据库尚未初始化；可先编辑、保存草稿和备份。');
+  return parseJaPublished(rows[0]);
+}
+async function loadJaCopy(replaceDraft = false){
+  if (contentPublishing || jaLoading) return false;
+  if (replaceDraft && (copyDirty || jaDraftDiffers()) && !window.confirm('载入数据库中的日语版本会替换当前日语草稿。继续？中文不受影响。')) return false;
+  jaLoading = true; updatePublishControls();
+  try {
+    const data = await requestJaPublished();
+    acceptJaPublished(data);
+    if (replaceDraft) { jaContent.draft = null; localStorage.removeItem(JA_DRAFT_STORAGE); copyDirty = false; }
+    if (editorLocale === 'ja' && !copyDirty) fillCopyEditor(jaContent.draft ? jaContent.draft.copy : jaContent.copy);
+    editorMessage(jaContent.draft ? '已载入日语草稿。更新日语版本只保存到数据库，暂不用于游戏前台。' : '日语版本已载入。可以编辑、保存草稿，再更新日语版本；中文游戏不变。');
+    return true;
+  } catch(e) { editorMessage(e.message); return false; }
+  finally { jaLoading = false; updatePublishControls(); }
+}
+function rebaseJaDraft(value, base, revision){
+  try { localStorage.setItem(JA_DRAFT_STORAGE + '.before-merge', JSON.stringify(jaContent.draft)); } catch(e) {}
+  jaContent.draft = {...jaContent.draft, copy:value, baseCopy:{...base}, baseRevision:revision};
+  persistJaDraft(); fillCopyEditor(value); clearCopyMerge();
+}
+function prepareJaMerge(){
+  const draft = jaContent.draft;
+  if (draft.baseRevision === jaContent.revision) return true;
+  const merged = {...jaContent.copy}, conflicts = [];
+  for (const field of JA_SCHEMA) {
+    const key = field.key, mine = draft.copy[key], online = jaContent.copy[key];
+    if (mine === online || (draft.baseCopy && mine === draft.baseCopy[key])) continue;
+    if (draft.baseCopy && online === draft.baseCopy[key]) merged[key] = mine;
+    else conflicts.push({key, label:field.label, draft:mine, online});
+  }
+  if (!conflicts.length) { rebaseJaDraft(merged, jaContent.copy, jaContent.revision); return true; }
+  mergePlan = {locale:'ja', merged, conflicts, base:{...jaContent.copy}, revision:jaContent.revision};
+  $('copyMergeFields').innerHTML = conflicts.map(item => `<div class="merge-row"><h3>${esc(item.label)} · 日本語</h3><div class="merge-versions"><div><strong>我的日语草稿</strong><pre>${esc(item.draft)}</pre></div><div><strong>数据库日语版本</strong><pre>${esc(item.online)}</pre></div></div><label for="merge-${item.key}">本次更新使用：</label> <select id="merge-${item.key}"><option value="">请选择</option><option value="draft">我的草稿</option><option value="online">数据库版本</option></select></div>`).join('');
+  $('copyMerge').hidden = false; $('copyMerge').scrollIntoView({block:'center'});
+  editorMessage('日语版本有更新。请逐项选择冲突内容，再合并更新。中文不受影响。');
+  return false;
+}
+async function publishJaCopy(){
+  if (contentPublishing || jaLoading || localeSwitching) return false;
+  if (!adminSession?.allowed) { editorMessage('请先登录管理员账号。'); return false; }
+  if (copyDirty) { editorMessage('请先保存日语草稿。'); return false; }
+  if (!jaContent.draft || !jaDraftDiffers()) { editorMessage('没有待更新的日语文字。'); return false; }
+  if (jaContent.revision === null) { editorMessage('请先载入日语版本；已有草稿会保留。'); return false; }
+  contentPublishing = true; updatePublishControls(); editorMessage('正在更新日语版本…');
+  try {
+    const session = await ensureAdminSession();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      acceptJaPublished(await requestJaPublished());
+      if (!prepareJaMerge()) return false;
+      const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/rpc/publish_emoji_locale_copy', {method:'POST',headers:{...contentHeaders(),Authorization:'Bearer '+session.access_token},body:JSON.stringify({p_locale:'ja',p_copy:validateJaCopy(jaContent.draft.copy,true),p_expected_revision:jaContent.draft.baseRevision}),signal:AbortSignal.timeout(15000)});
+      const data = await response.json();
+      if (!response.ok) {
+        if (data.code === '40001') continue;
+        if (response.status === 401 || response.status === 403) { clearAdminSession(); throw new Error('登录已失效，请重新登录。日语草稿仍保留。'); }
+        throw new Error('日语版本更新失败，请稍后重试；草稿仍保留。');
+      }
+      acceptJaPublished(data);
+      jaContent.draft = {...jaContent.draft,copy:{...jaContent.copy},baseCopy:{...jaContent.copy},baseRevision:jaContent.revision};
+      persistJaDraft(); fillCopyEditor(jaContent.copy); clearCopyMerge();
+      editorMessage('日语版本已保存到数据库。暂未启用日语前台，玩家仍看到原来的中文版本。');
+      return true;
+    }
+    throw new Error('日语版本刚有更新，请再试一次。草稿仍保留。');
+  } catch(e) { editorMessage(e.name === 'TimeoutError' || e.name === 'AbortError' ? '尚未确认日语更新结果，请重新载入核对；草稿仍保留。' : e.message); return false; }
+  finally { contentPublishing = false; updatePublishControls(); }
+}
+$('adminLocaleZh').addEventListener('click', () => switchEditorLocale('zh'));
+$('adminLocaleJa').addEventListener('click', () => switchEditorLocale('ja'));
+
 function draftDiffers(){ return savedDraft && (publishedRevision === 0 || COPY_SCHEMA.some(field => savedDraft.copy[field.key] !== copy[field.key])); }
 function persistCopyDraft(){
   try { localStorage.setItem(DRAFT_STORAGE, JSON.stringify(savedDraft)); return true; } catch(e) { return false; }
@@ -1240,6 +1608,17 @@ function prepareCopyMerge(){
   return false;
 }
 function updatePublishControls(){
+  $('adminLocaleZh').disabled = $('adminLocaleJa').disabled = contentPublishing || jaLoading || localeSwitching;
+  if (editorLocale === 'ja') {
+    $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || jaLoading || copyDirty || !jaDraftDiffers() || jaContent.revision === null;
+    $('adminPublish').textContent = contentPublishing ? '正在更新日语…' : '更新日语版本';
+    $('adminSave').disabled = contentPublishing || jaLoading;
+    $('adminLoadOnline').disabled = contentPublishing || jaLoading;
+    $('adminMergePublish').disabled = contentPublishing || jaLoading;
+    $('copyFields').querySelectorAll('textarea, button').forEach(input => { input.disabled = contentPublishing || jaLoading; });
+    $('publishStatus').textContent = jaLoading ? '正在读取数据库中的日语版本…' : jaContent.revision === null ? '尚未读取日语数据库版本；可以保存本地草稿。' : '日语数据库版本 ' + jaContent.revision + ' · ' + new Date(jaContent.updated_at).toLocaleString() + ' · 暂未向玩家开放';
+    return;
+  }
   $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || copyDirty || !savedDraft || !draftDiffers() || publishedRevision === null;
   $('adminPublish').textContent = contentPublishing ? '正在更新…' : '更新到线上';
   $('adminSave').disabled = contentPublishing;
@@ -1262,10 +1641,10 @@ async function loadPublishedCopy(){
   try {
     const data = await requestPublished();
     acceptPublished(data);
-    if (adminOpenedAt && !copyDirty && !savedDraft) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; }
+    if (adminOpenedAt && editorLocale === 'zh' && !copyDirty && !savedDraft) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; }
     return true;
   } catch(e) {
-    if (adminOpenedAt) editorMessage(e.message + ' 已有草稿和游戏进度会保留。');
+    if (adminOpenedAt && editorLocale === 'zh') editorMessage(e.message + ' 已有草稿和游戏进度会保留。');
     return false;
   } finally { contentLoading = false; updatePublishControls(); }
 }
@@ -1280,6 +1659,7 @@ function startContentSync(){
   document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') loadPublishedCopy(); });
 }
 async function publishCopy(){
+  if (editorLocale === 'ja') return publishJaCopy();
   if (contentPublishing) return false;
   if (copyDirty) { editorMessage('请先点击“保存草稿”，再更新到线上。'); return false; }
   if (!savedDraft || !draftDiffers()) { editorMessage('没有待更新的文字。'); return false; }
@@ -1325,11 +1705,17 @@ $('adminMergePublish').addEventListener('click', async () => {
     if (choice !== 'draft' && choice !== 'online') { editorMessage('请为每一项选择“我的草稿”或“当前线上”。'); $('merge-' + item.key).focus(); return; }
     selected[item.key] = item[choice];
   }
+  if (plan.locale === 'ja') {
+    rebaseJaDraft(selected, plan.base, plan.revision);
+    if (!jaDraftDiffers()) { updatePublishControls(); editorMessage('已保留数据库中的日语版本，无需更新。'); return; }
+    await publishJaCopy(); return;
+  }
   rebaseCopyDraft(selected, plan.base, plan.revision);
   if (!draftDiffers()) { updatePublishControls(); editorMessage('已保留当前线上文字，无需重复发布。'); return; }
   await publishCopy();
 });
 $('adminLoadOnline').addEventListener('click', async () => {
+  if (editorLocale === 'ja') return loadJaCopy(true);
   if ((copyDirty || draftDiffers()) && !window.confirm('载入线上文字会替换当前草稿。需要保留的话，请先“备份文字”。继续载入？')) return;
   if (contentPublishing || contentLoading) return;
   contentLoading = true; updatePublishControls();
@@ -1421,7 +1807,9 @@ function applyCopy(){
 }
 function editorMessage(message){ $('adminMessage').textContent = message; }
 function fillCopyEditor(value){
-  const groups = COPY_FIELDS.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key))})).filter(group => group.fields.length);
+  updateEditorLocaleUI();
+  const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案（待前台接入）',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
+  const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key))})).filter(group => group.fields.length);
   $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}<div class="copy-grid">${group.fields.map(field => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
     const sections = ruleSections(value.rules, value.controls);
@@ -1437,13 +1825,18 @@ function fillCopyEditor(value){
   renderRecordEditorPreview();
 }
 function renderRecordEditorPreview(){
-  const values = {...copy};
+  const values = {...editorOnlineCopy()};
   for (const field of RECORD_DIALOG_GROUP.fields) if (!RETIRED_COPY.has(field.key)) values[field.key] = $('copy-' + field.key).value;
   $('recordEditorPreview').innerHTML = `<div class="mine-record record-preview-window"><div class="tb"><h2>${recordCopyHTML('recordMenu', values)}</h2><span class="x raised" aria-hidden="true">×</span></div><div class="mine-record-body">${recordHTML(values, true)}</div></div>`;
 }
-function readCopyEditor(){ return validateCopy(Object.fromEntries(COPY_SCHEMA.map(field => [field.key, RETIRED_COPY.has(field.key) ? copy[field.key] : $('copy-' + field.key).value]))); }
+function readCopyEditor(){
+  const base = editorLocale === 'ja' ? (jaContent.draft?.copy || jaContent.copy) : (savedDraft?.copy || copy);
+  const value = Object.fromEntries(editorSchema().map(field => [field.key, RETIRED_COPY.has(field.key) ? base[field.key] : $('copy-' + field.key).value]));
+  return editorLocale === 'ja' ? validateJaCopy(value,true) : validateCopy(value);
+}
 function saveCopyEditor(){
-  if (contentPublishing) return false;
+  if (editorLocale === 'ja') return saveJaEditor();
+  if (contentPublishing || localeSwitching) return false;
   let draft;
   try { draft = readCopyEditor(); } catch(e) { editorMessage(e.message); return false; }
   clearCopyMerge();
@@ -1458,12 +1851,13 @@ function enterAdmin(){
   if (adminOpenedAt) return;
   closeMenus(); closeDlg();
   adminOpenedAt = Date.now();
-  fillCopyEditor(savedDraft ? savedDraft.copy : copy); editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision; editorBaseCopy = savedDraft ? (savedDraft.baseCopy ? {...savedDraft.baseCopy} : null) : {...copy}; $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
+  fillCopyEditor(editorLocale === 'ja' ? (jaContent.draft?.copy || jaContent.copy) : (savedDraft ? savedDraft.copy : copy)); editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision; editorBaseCopy = savedDraft ? (savedDraft.baseCopy ? {...savedDraft.baseCopy} : null) : {...copy}; $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
   $('gamePage').hidden = true; $('admin').hidden = false;
   updateAdminAuthUI();
   editorMessage(savedDraft ? '已载入上次保存的草稿；线上文字尚未因此改变。' : '当前线上文字已载入，修改后先保存草稿，再更新到线上。');
   window.scrollTo(0, 0);
   $('adminBack').focus();
+  if (editorLocale === 'ja' && adminSession?.allowed) loadJaCopy();
 }
 function leaveAdmin(){
   const paused = Date.now() - adminOpenedAt;
@@ -1477,6 +1871,7 @@ function routeAdmin(){
   const target = location.hash, adminTarget = target === '#admin' || target === '#admin/inbox';
   if (contentPublishing && !adminTarget) { location.hash = 'admin'; return; }
   if (adminOpenedAt && !adminTarget) {
+    if (localeSwitching || jaLoading) { location.hash = 'admin'; return; }
     if (copyDirty && !window.confirm('有尚未保存的文字修改。放弃修改并返回页面？')) { location.hash = 'admin'; return; }
     leaveAdmin();
   }
@@ -1498,12 +1893,12 @@ function exportedGame(value){
 $('copyForm').addEventListener('submit', event => { event.preventDefault(); saveCopyEditor(); });
 function copyEditorChanged(field){
   clearCopyMerge();
-  if (field && Object.hasOwn(COPY_DEFAULTS, field)) {
+  if (field && Object.hasOwn(editorLocale === 'ja' ? JA_ALL_DEFAULTS : COPY_DEFAULTS, field)) {
     const value = $('copy-' + field).value;
     $('preview-' + field).innerHTML = BLOCK_COPY.has(field) ? markdownBlocks(value) : markdownInline(value);
     if (RECORD_DIALOG_KEYS.has(field)) renderRecordEditorPreview();
   }
-  copyDirty = true; updatePublishControls(); editorMessage('有未保存的修改。请先保存草稿，再更新到线上。');
+  copyDirty = true; updatePublishControls(); editorMessage(editorLocale === 'ja' ? '日语有未保存的修改。请先保存草稿，再更新日语版本。' : '有未保存的修改。请先保存草稿，再更新到线上。');
 }
 $('copyForm').addEventListener('input', event => {
   if (event.target?.closest?.('#copyMerge')) return;
@@ -1513,7 +1908,7 @@ $('copyFields').addEventListener('click', event => {
   const section = event.target.closest('button[data-copy-section]');
   if (section && /^\d+$/.test(section.dataset.copySection || '')) { $('copy-section-' + section.dataset.copySection)?.scrollIntoView({block:'start'}); return; }
   const button = event.target.closest('button[data-md-action]'); if (!button) return;
-  const field = button.dataset.field; if (!Object.hasOwn(COPY_DEFAULTS, field)) return;
+  const field = button.dataset.field; if (!Object.hasOwn(editorLocale === 'ja' ? JA_ALL_DEFAULTS : COPY_DEFAULTS, field)) return;
   const input = $('copy-' + field), start = input.selectionStart, end = input.selectionEnd;
   let from = start, to = end, replacement;
   if (button.dataset.mdAction === 'bold') replacement = '**' + (input.value.slice(start, end) || '加粗文字') + '**';
@@ -1531,32 +1926,34 @@ $('copyFields').addEventListener('click', event => {
 $('adminBack').addEventListener('click', () => { location.hash = ''; });
 $('adminPreview').addEventListener('click', () => { location.hash = ''; });
 $('adminExport').addEventListener('click', () => {
-  if (!saveCopyEditor()) return;
+  if (editorLocale === 'ja' || !saveCopyEditor()) return;
   downloadFile('Emoji Minesweeper.html', exportedGame(savedDraft.copy), 'text/html;charset=utf-8');
   editorMessage('已导出草稿副本。导出不会更新线上文字；日常发布请使用“更新到线上”。');
 });
 $('adminBackup').addEventListener('click', () => {
   try {
-    downloadFile('扫雷游戏-文字备份.json', JSON.stringify({version: 1, copy: readCopyEditor()}, null, 2), 'application/json;charset=utf-8');
+    downloadFile(editorLocale === 'ja' ? 'Emoji-Minesweeper-日本語文案.json' : '扫雷游戏-文字备份.json', JSON.stringify({version: 1, locale:editorLocale, copy: readCopyEditor()}, null, 2), 'application/json;charset=utf-8');
     editorMessage(copyDirty ? '已备份当前草稿；页面修改尚未保存。' : '已导出文字备份，可在后台重新导入。');
   } catch(e) { editorMessage(e.message); }
 });
-$('adminImport').addEventListener('click', () => { $('adminFile').value = ''; $('adminFile').click(); });
+$('adminImport').addEventListener('click', () => { if (contentPublishing || jaLoading) return; $('adminFile').value = ''; $('adminFile').click(); });
 $('adminFile').addEventListener('change', async () => {
   const file = $('adminFile').files[0]; if (!file) return;
   try {
     if (file.size > 1000000) throw new Error('备份文件过大，请选择本后台导出的文字备份。');
     const data = JSON.parse(await file.text());
     if (data.version !== 1 || !data.copy || !Object.keys(data.copy).length) throw new Error('请选择本后台导出的文字备份。');
-    const imported = validateCopy(data.copy);
+    if ((data.locale || 'zh') !== editorLocale) throw new Error('备份语言与当前编辑语言不同，请先切换到对应语言。');
+    const imported = editorLocale === 'ja' ? validateJaCopy(data.copy) : validateCopy(data.copy);
     if (copyDirty && !window.confirm('导入将替换尚未保存的修改，继续导入？')) return;
-    fillCopyEditor({...INITIAL_COPY, ...imported}); copyDirty = true;
-    updatePublishControls(); editorMessage('文字已导入草稿。请先保存，再更新到线上。');
+    fillCopyEditor({...(editorLocale === 'ja' ? JA_ALL_DEFAULTS : INITIAL_COPY), ...imported}); copyDirty = true;
+    updatePublishControls(); editorMessage(editorLocale === 'ja' ? '日语文字已导入草稿。保存后可更新日语版本；中文不受影响。' : '文字已导入草稿。请先保存，再更新到线上。');
   } catch(e) { editorMessage(e instanceof SyntaxError ? '文件无法读取，请选择有效的文字备份。' : e.message); }
 });
 $('adminDefaults').addEventListener('click', () => {
-  if (!window.confirm('将草稿恢复为此游戏文件最初的文字？只有更新到线上后，玩家才会看到更改。')) return;
-  fillCopyEditor(INITIAL_COPY); copyDirty = true; updatePublishControls(); editorMessage('已将初始文字载入草稿。请先保存，再更新到线上。');
+  if (contentPublishing || jaLoading) return;
+  if (!window.confirm(editorLocale === 'ja' ? '将日语草稿恢复为初始译文？中文和数据库内容不变。' : '将草稿恢复为此游戏文件最初的文字？只有更新到线上后，玩家才会看到更改。')) return;
+  fillCopyEditor(editorLocale === 'ja' ? JA_ALL_DEFAULTS : INITIAL_COPY); copyDirty = true; updatePublishControls(); editorMessage(editorLocale === 'ja' ? '初始日语译文已载入草稿。保存后可更新日语版本；暂不启用前台。' : '已将初始文字载入草稿。请先保存，再更新到线上。');
 });
 addEventListener('hashchange', routeAdmin);
 addEventListener('beforeunload', event => { if (copyDirty || contentPublishing) { event.preventDefault(); event.returnValue = ''; } });
