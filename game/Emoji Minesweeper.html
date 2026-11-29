@@ -244,7 +244,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
       <svg class="ov" id="ov" aria-hidden="true"></svg>
     </div>
     <div class="status sunken" id="status" hidden><div id="stMain"></div><div class="evt" id="stEvt" aria-live="polite"></div></div>
-    <div class="tools"><button class="btn" id="bFlag" aria-pressed="false">标旗模式：关</button><button class="btn" id="bSound" aria-pressed="true">音效：开</button><span class="nav"><button class="btn arr" id="bPrev" aria-label="上一关">◀</button><span class="lvl" id="lvl"></span><button class="btn arr" id="bNext" hidden>下一关 ▶</button><button class="btn pri" id="bComment" hidden>留下感想</button></span></div>
+    <div class="tools"><button class="btn" id="bFlag" aria-pressed="false">标旗模式：关</button><button class="btn" id="bSound" aria-pressed="true">音效：开</button><span class="nav"><button class="btn arr" id="bPrev" aria-label="上一关">◀</button><span class="lvl" id="lvl"></span><button class="btn arr" id="bNext" aria-label="下一关">▶</button><button class="btn pri" id="bComment" hidden>留下感想</button></span></div>
   </div>
   <section class="learn" id="learn" aria-labelledby="lrT" aria-live="polite" hidden>
     <div class="tb"><h2 id="lrT">本关组合读音</h2></div>
@@ -1409,7 +1409,9 @@ function helpHTML(){ return copyHTML('rules') + '<div class="muted rules-control
 function aboutHTML(){ return copyHTML('about'); }
 function applyCopy(){
   document.title = text('title');
-  for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', bRules: 'rulesTitle', bLevels: 'levelSelectTitle', levelsT: 'levelSelectTitle', bRecord: 'recordMenu', bAbout: 'aboutMenu', lrT: 'learnTitle', bNext: 'next', bPrev: 'prev'})) applyFormattedCopy(id, key);
+  for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', bRules: 'rulesTitle', bLevels: 'levelSelectTitle', levelsT: 'levelSelectTitle', bRecord: 'recordMenu', bAbout: 'aboutMenu', lrT: 'learnTitle', bPrev: 'prev'})) applyFormattedCopy(id, key);
+  $('bNext').setAttribute('aria-label', text('next'));
+  $('bNext').title = text('next');
   $('face').setAttribute('aria-label', text('restartLabel'));
   $('rulesBody').innerHTML = copyHTML('rules'); $('rulesBody').classList.add('md-content');
   applyFormattedCopy('operationsTitle', 'operationsTitle'); applyFormattedCopy('operationsBody', 'controls'); updateRulesToggle();
@@ -2090,7 +2092,7 @@ function render(){
   applyFormattedCopy('lvl', 'level', {level: lv + 1, total: LEVELS.length});
   $('bPrev').disabled = lv === 0;
   $('bNext').disabled = !(lv < 4 && lv + 1 <= maxLv);
-  $('bNext').hidden = phase !== 'passed' || lv === LEVELS.length - 1;
+  $('bNext').hidden = false;
   $('bComment').hidden = phase !== 'passed' || lv !== LEVELS.length - 1;
   $('bNext').classList.toggle('pri', phase === 'passed' && lv < 4);
   renderLearn(); renderRecord();
