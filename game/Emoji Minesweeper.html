@@ -1720,6 +1720,27 @@ function playFuseBeat(seconds){
     return true;
   } catch(e) { return false; }
 }
+function playVictoryEffect(){
+  const round = currentRound;
+  const playSound = () => {
+    if (!soundEnabled || gameAudio?.state !== 'running' || document.hidden || phase !== 'passed' || currentRound !== round) return;
+    try {
+      const now = gameAudio.currentTime;
+      [[523.25, 0, .16], [659.25, .14, .16], [783.99, .28, .16], [1046.5, .44, .42]].forEach(([frequency, delay, duration]) => {
+        const start = now + delay, oscillator = gameAudio.createOscillator(), gain = gameAudio.createGain();
+        oscillator.type = 'triangle'; oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.0001, start);
+        gain.gain.exponentialRampToValueAtTime(.18, start + .012);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+        oscillator.connect(gain); gain.connect(gameAudio.destination);
+        oscillator.start(start); oscillator.stop(start + duration + .02);
+        oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+      });
+    } catch(e) {}
+  };
+  if (soundEnabled && gameAudio?.state !== 'running') unlockGameAudio().then(ready => { if (ready) playSound(); });
+  else playSound();
+}
 function playExplosionEffect(){
   const playSound = () => {
   if (soundEnabled && gameAudio?.state === 'running' && !document.hidden) {
@@ -1946,6 +1967,7 @@ function settle(){
   if (!fuses.length && G.groups.every((g, id) => gstate[id] === 'defused' || g.cells.every(i => flags.has(i)))) {
     phase = 'passed';
     lastFuseBeat = '';
+    playVictoryEffect();
     if (lv < 4 && maxLv < lv + 1) { maxLv = lv + 1; store.set('maxLv', maxLv); }
     render(); endLevel(); return;
   }
