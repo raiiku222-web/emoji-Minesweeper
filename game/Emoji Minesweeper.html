@@ -33,9 +33,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .side-panel .tb h2{overflow-wrap:anywhere}.side-panel .rules-body,.side-panel .mine-record-body,.level-options{max-height:min(48vh,480px);overflow:auto}
 .panel-actions{display:flex;gap:6px;align-items:center}.panel-actions .x{flex:none}
 .level-options{padding:6px}.level-option{display:block;width:100%;margin-bottom:6px;text-align:left;min-width:0}.level-option:last-child{margin-bottom:0}
-@media(max-width:999px){.play-layout{grid-template-columns:128px minmax(0,1fr);gap:14px;width:min(780px,100%)}.game-column{max-width:100%;justify-self:center}.operations{grid-column:2;width:100%}.side-panel{width:320px;max-width:calc(100vw - 24px)}.side-buttons .btn{padding:8px 10px}}
+@media(max-width:999px){.play-layout{grid-template-columns:128px minmax(0,1fr);gap:14px;width:min(780px,100%)}.game-column{max-width:100%;justify-self:center}.operations{grid-column:2;width:min(var(--game-width,100%),100%);justify-self:center}.side-panel{width:320px;max-width:calc(100vw - 24px)}.side-buttons .btn{padding:8px 10px}}
 @media(max-width:480px){.play-layout{grid-template-columns:90px minmax(0,1fr);gap:10px}.side-buttons{gap:10px}.side-buttons .btn{padding:6px;font-size:12px}.page{padding-left:8px;padding-right:8px}.side-panel{max-width:calc(100vw - 16px)}}
-.win{display:inline-grid;gap:9px;background:var(--face);color:#000;padding:6px 12px 12px;border-radius:10px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px #0006}
+.win{display:inline-grid;width:100%;gap:9px;background:var(--face);color:#000;padding:6px 12px 12px;border-radius:10px;box-shadow:0 1px 0 #fff inset,0 10px 30px -18px #0006}
 .raised{border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi)}
 .sunken{border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
 /* 菜单栏 */
@@ -53,9 +53,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .mi[disabled]{color:var(--sh);text-shadow:1px 1px 0 #fff;cursor:default;background:none}
 .sep{height:0;border-top:1px solid var(--sh);border-bottom:1px solid var(--hi);margin:3px 2px}
 /* 计数器 + 笑脸 */
-.head{display:flex;justify-content:space-between;align-items:center;padding:5px 6px;border-width:2px}
-.led{display:block;width:62px;height:38px;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#000}
-.countdown-frame{position:relative;flex:none}
+.head{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;align-items:center;padding:5px 6px;border-width:2px}
+.led{display:block;width:62px;max-width:100%;height:auto;aspect-ratio:62/38;border:1px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#000}
+.countdown-frame{position:relative;width:100%;max-width:62px;justify-self:end}
 .countdown-cut{position:absolute;right:0;top:-25px;z-index:3;padding:1px 6px;background:#a71919;color:#fff;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0}
 .countdown-frame.penalty-active .led{outline:2px solid #d52222;outline-offset:2px}
 .countdown-frame.penalty-active .countdown-cut{opacity:1;animation:countdown-cut .9s ease-out both}
@@ -92,8 +92,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .status{padding:5px 8px;min-height:44px;font-size:13px;line-height:1.5;background:var(--face)}
 .status b{font-weight:700}
 .evt{color:#000080}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.btn{min-width:84px;min-height:34px;padding:4px 14px;background:var(--face);border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:1px 1px 0 #000;font:inherit;color:#000;cursor:pointer}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.tools>.nav{grid-column:1/-1;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:84px;min-height:36px;margin:0;padding:6px 14px;background:var(--face);border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:1px 1px 0 #000;font:inherit;line-height:1.45;text-align:center;color:#000;cursor:pointer}
+.btn strong{font-weight:700}
+.side-buttons .btn,.level-option{justify-content:flex-start}
 .btn:active,.btn[aria-pressed=true]{border-color:var(--sh) var(--hi) var(--hi) var(--sh);box-shadow:none;background:#d6d6d6}
 .btn:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .btn.pri{box-shadow:1px 1px 0 #000,0 0 0 1px #000}
@@ -107,7 +110,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .learn h2{margin:0;font:inherit;font-weight:700}
 .lbody{padding:10px 12px 12px}
 .lnote{margin:0 0 8px;font-size:13px}
-.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:8px}
 .wc{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px;display:grid;gap:3px;align-content:start}
 .wc .em{font-size:28px;line-height:1.15;letter-spacing:2px}
 .wc .rdx{font-weight:700;font-size:15px}
@@ -119,21 +122,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .wc.hid{background:#e4e4e4;color:#666}
 .wc.hid .em{color:#999;font-weight:700}
 /* 对话框 */
-.dlg{padding:2px;background:var(--face);color:#000;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset -1px -1px var(--sh),inset 1px 1px #fff;width:max-content;min-width:min(300px,94vw);max-width:min(620px,94vw)}
+.dlg{padding:2px;background:var(--face);color:#000;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset -1px -1px var(--sh),inset 1px 1px #fff;width:max-content;min-width:min(300px,94vw);max-width:min(620px,94vw);max-height:calc(100dvh - 24px);overflow:hidden}
+.dlg[open]{display:flex;flex-direction:column}
+.dlg:has(.pass-combinations){width:min(620px,94vw)}
 .dlg::backdrop{background:#0003}
-.tb{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;padding:3px 3px 3px 7px}
-.x{width:24px;height:22px;padding:0;font:700 14px/1 Tahoma,Verdana,sans-serif;color:#000;background:var(--face);cursor:pointer}
+.tb{display:flex;flex:none;justify-content:space-between;align-items:center;gap:8px;min-height:30px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:700;padding:3px 3px 3px 7px;overflow-wrap:anywhere}
+.x{display:grid;place-items:center;flex:none;width:24px;height:22px;margin:0;padding:0;font:700 14px/1 Tahoma,Verdana,sans-serif;color:#000;background:var(--face);cursor:pointer}
 .x:active{border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
-.dbody{padding:12px 14px 6px;max-height:min(64vh,560px);overflow:auto;font-size:14px}
+.dbody{padding:16px 16px 0;min-height:0;max-height:min(64dvh,560px);overflow:auto;overflow-wrap:anywhere;font-size:14px}
 .dbody p{margin:0 0 8px}
 .dbody ol{margin:0 0 8px;padding-left:1.4em;display:grid;gap:6px}
-.dfoot{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:8px 14px 12px}
+.dfoot{display:flex;flex:none;flex-wrap:wrap;align-items:stretch;justify-content:flex-start;gap:10px;padding:16px}.dfoot .btn{flex:1 1 100px}
 .card{background:#fff;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:8px 10px;margin:0 0 8px}
 .card .em{font-size:22px;line-height:1.3}
 .card .rdx{font-weight:700}
 .card .rdx mark{background:#c62828;color:#fff;padding:0 3px}
 .group-words{font-size:13px;line-height:1.6}.restricted-word{font-weight:700;color:#a71919;font-size:14px}
-.rules-toggle{font:inherit;color:#fff;border:1px solid #fff9;background:transparent;cursor:pointer;padding:2px 8px;white-space:nowrap}
 .mine-record{width:100%;background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}.mine-record h2{margin:0;font:inherit;font-weight:700}.mine-record-body{padding:10px 12px}.table-scroll{overflow-x:auto}.record-table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.6}.record-table th,.record-table td{padding:8px;text-align:left;border-bottom:1px solid #999;vertical-align:top}.record-table .em{font-size:24px;white-space:nowrap}.record-table mark{background:#c62828;color:#fff;padding:0 3px}.record-table .rdx{white-space:nowrap}
 .admin-tabs{display:flex;gap:10px;margin:0 0 24px}.admin-tabs [aria-current=page]{font-weight:700;background:#dfdfdf}
 .inbox-card{padding:18px;border:1px solid light-dark(#bbb,#666);border-radius:6px;margin:16px 0;background:light-dark(#fff,#252628)}.inbox-card h3{margin:0 0 10px}.inbox-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7;margin:12px 0}.inbox-meta{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:13px;color:light-dark(#555,#bbb)}.inbox-card details{margin-top:14px}.inbox-card summary{cursor:pointer;font-weight:700}.inbox-pager{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inbox-note{color:light-dark(#666,#aaa);line-height:1.7}
@@ -165,9 +169,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .md-content p{margin:0 0 .7em}.md-content p:last-child{margin-bottom:0}.md-content ol,.md-content ul{margin:0 0 .7em;padding-left:1.8em;display:grid;gap:6px}.md-content strong{font-weight:700}.md-content code{font-family:monospace;background:#8882;padding:0 .2em}
 .md-content :is(h1,h2,h3,h4,h5,h6){line-height:1.5;margin:.8em 0 .4em;font-weight:700}
 .md-content h1{font-size:1.8em}.md-content h2{font-size:1.5em}.md-content h3{font-size:1.25em}.md-content h4{font-size:1.15em}.md-content :is(h5,h6){font-size:1.05em}.md-content>:first-child{margin-top:0}
-.record-dialog{width:min(760px,94vw);min-width:0;max-width:94vw;margin:auto}.record-dialog .tb h2{margin:0;font:inherit;font-weight:700}.record-dialog::backdrop{background:#292929ed;backdrop-filter:blur(10px)}.record-dialog .mine-record-body{max-height:72dvh;overflow:auto}
+.record-dialog{width:min(760px,94vw);min-width:0;max-width:94vw;margin:auto}.record-dialog .tb h2{margin:0;font:inherit;font-weight:700}.record-dialog::backdrop{background:#292929ed;backdrop-filter:blur(10px)}.record-dialog .mine-record-body{max-height:72dvh;min-height:0;overflow:auto}
 @media(max-width:600px){.record-dialog{width:94vw}.record-table thead{display:none}.record-table,.record-table tbody{display:block}.record-table tr{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 0;border-bottom:1px solid #888}.record-table td{display:flex;align-items:baseline;gap:12px;padding:2px 0;border:0;white-space:normal;overflow-wrap:anywhere}.record-table td::before{content:attr(data-label);flex:0 0 72px;font-size:12px;font-weight:700}.record-table .em{font-size:26px}.record-table .rdx{white-space:normal}.comment-actions{display:flex;flex-wrap:wrap;gap:10px}}
-.comment-actions{display:flex;flex-wrap:wrap;gap:10px}.comment-choices{margin-top:20px}.comment-message:empty{display:none}
+.comment-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}.comment-actions>.btn{width:100%;min-height:40px;margin:0}.comment-choices{margin-top:20px}.comment-choices>h2{margin-bottom:16px}.comment-message:empty{display:none}
 .rules-body .rules-controls{margin-top:12px;padding-top:10px;border-top:1px solid var(--sh)}.rules-body p{padding-top:0;border:0}
 .admin-actions{position:sticky;bottom:0;padding:16px;background:var(--face);color:#000;border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:0 -4px 18px #0001}
 .admin-action-buttons{display:flex;flex-wrap:wrap;gap:10px}.admin-actions p{margin:10px 0 0;font-size:13px}
@@ -183,7 +187,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .comment-content input,.comment-content textarea{display:block;width:100%;color:#000;background:#fff;font:14px/1.7 Tahoma,Verdana,"Microsoft YaHei",sans-serif;border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);padding:10px;margin:0 0 18px;border-radius:0}
 .comment-content textarea{resize:vertical;margin-bottom:2px}.comment-content input:focus,.comment-content textarea:focus{outline:2px solid #000080;outline-offset:1px}
 .comment-count{text-align:right;font-size:12px;color:#555}.comment-privacy{font-size:12px;color:#444;margin:8px 0 18px}
-.comment-message{color:#000080;min-height:1.7em;margin:12px 0}.comment-content h2{font-size:20px;margin:0 0 10px}.comment-content #commentBack{margin-top:4px}
+.comment-message{color:#000080;min-height:1.7em;margin:12px 0}.comment-content h2{font-size:20px;margin:0 0 16px;line-height:1.5}
 
 /* 后台层级：分区标题、字段标题、编辑与预览采用不同视觉层级。 */
 .admin{--admin-blue:light-dark(#234d83,#a9cbff);--admin-border:light-dark(#b8c9dd,#506784);--edit-bg:light-dark(#edf5ff,#182b43);--preview-bg:light-dark(#fff8e8,#352e20);--preview-ink:light-dark(#77501a,#f4d291);max-width:1180px}
@@ -198,6 +202,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .record-editor-preview{margin-bottom:24px;border:1px solid light-dark(#dfcca5,#77603b);border-radius:8px}.record-editor-preview h3{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--preview-ink)}.record-editor-preview>p{font-size:12px;color:var(--preview-ink);margin:0 0 14px}.record-preview-window{max-width:100%;font-size:13px}.record-preview-window .x{display:grid;place-items:center}.record-preview-window .tb{overflow-wrap:anywhere}.record-preview-window .mine-record-body{max-height:360px;overflow:auto}
 .admin-actions{border:1px solid var(--admin-border);border-top:3px solid var(--admin-blue);background:light-dark(#eaf0f8,#243650);color:var(--ink);border-radius:8px;box-shadow:0 -4px 16px #0002}.admin-actions .pri{background:#234d83;color:#fff;border-color:#527caf #0e2b50 #0e2b50 #527caf}.admin-actions p{font-weight:700;font-size:13px}
 @media(max-width:760px){.field-workspace{grid-template-columns:1fr}.field-workspace>.preview-pane{border-left:0;border-top:1px solid light-dark(#e4d4b3,#6d5b37)}.admin .copy-group{padding:14px}.admin .copy-group legend{font-size:20px}.edit-pane,.preview-pane{padding:14px}.copy-section-nav{padding:16px}.admin-head h1{font-size:24px}.record-preview-window .mine-record-body{padding:8px}}
+/* 工具栏按行对齐；窄屏的操作说明与格盘共用宽度。 */
+.win{width:100%}.tools>.btn{width:100%}.tools>.nav{width:100%;justify-content:center;grid-column:1/-1}.tools .btn{min-width:0}.head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.head>.led{width:100%;max-width:62px;justify-self:start}.countdown-frame{width:100%;max-width:62px;justify-self:end}.countdown-frame .led{width:100%}
+.comment-content{padding:24px}.comment-window .tb{min-height:32px}.comment-content #commentDone[hidden]~.comment-choices{margin-top:0}
+@media(max-width:999px){.operations{width:var(--game-width,100%);max-width:100%;justify-self:center}}
+@media(max-width:600px){.comment-page{padding:0 12px 24px;margin:24px auto}.comment-content{padding:20px 16px}.comment-content h2{font-size:19px}.comment-actions>.btn{padding:8px 10px}.tools{gap:8px}.tools>.nav{gap:6px}.record-dialog .mine-record-body{padding:12px}.dfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px}.dfoot .btn{width:100%}}
+@media(max-width:360px){.comment-actions{grid-template-columns:1fr}.tools>.btn{padding:6px 3px;font-size:12px}.head{gap:4px;padding:5px 4px}.face{width:34px;height:34px}.led{height:34px}}
 </style>
 </head>
 <body>
@@ -246,7 +256,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   <div class="page-links"><a class="admin-entry" href="#admin" id="adminEntry" hidden>文字后台</a></div>
 </main>
 <dialog class="dlg record-dialog" id="mineRecord" aria-labelledby="recordT">
-      <div class="tb"><h2 id="recordT">地雷记录</h2><div class="panel-actions"><button class="rules-toggle" type="button" id="recordToggle" aria-expanded="true" aria-controls="recordBody">收起</button><button class="x raised" type="button" id="recordClose" aria-label="关闭地雷记录">×</button></div></div>
+      <div class="tb"><h2 id="recordT">地雷记录</h2><button class="x raised" type="button" id="recordClose" aria-label="关闭地雷记录">×</button></div>
       <div class="mine-record-body" id="recordBody" aria-live="polite"></div>
     </dialog>
 <dialog class="dlg" id="dlg" aria-labelledby="dlgT">
@@ -556,7 +566,7 @@ const COPY_FIELDS = [
       {
         "key": "rules",
         "label": "规则内容（Markdown）",
-        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n倒计时烧完，或者直接翻开另一半，会爆炸并导致本关失败。引线燃烧时在周围标错另一格，不会取消这次错误标旗，爆炸倒计时会缩短 3 秒；扣减后归零仍会爆炸。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
+        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n如果同一地雷组的一格已经标旗，再翻开同一地雷组的另一格，会立即引发爆炸，导致本关失败。倒计时烧完，或者直接翻开另一半，会爆炸并导致本关失败。引线燃烧时在周围标错另一格，不会取消这次错误标旗，爆炸倒计时会缩短 3 秒；扣减后归零仍会爆炸。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
         "multiline": true
       },
       {
@@ -724,8 +734,8 @@ const COPY_FIELDS = [
       },
       {
         "key": "preflagged",
-        "label": "提前标出另一半的提示",
-        "value": "（另一半已提前标出）"
+        "label": "已标旗后翻开另一格时的原因",
+        "value": "同一地雷组的一格已标旗，又翻开了另一格"
       },
       {
         "key": "exploded",
@@ -908,7 +918,7 @@ const COPY_FIELDS = [
   }
 ];
 const COPY_SCHEMA = COPY_FIELDS.flatMap(group => group.fields);
-const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty', 'menuGame', 'menuHelp', 'help', 'newGame', 'flagMenu', 'rulesExpand', 'rulesCollapse', 'commentBack', 'recordTitle']);
+const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty', 'menuGame', 'menuHelp', 'help', 'newGame', 'flagMenu', 'rulesExpand', 'rulesCollapse', 'commentBack', 'recordTitle', 'recordExpand', 'recordCollapse']);
 COPY_FIELDS[1].fields.push({key:'levelSelectTitle',label:'关卡选择按钮与标题',value:'关卡选择'});
 COPY_FIELDS[0].fields.push({key:'rulesExpand',label:'展开规则按钮',value:'展开规则'}, {key:'rulesCollapse',label:'收起规则按钮',value:'收起规则'}, {key:'operationsTitle',label:'操作方法栏标题',value:'操作方法'});
 COPY_FIELDS.find(group => group.label === '读音表与地雷记录').label = '地雷记录';
@@ -1385,13 +1395,6 @@ function ruleSections(value, controls){
   return {rules:value.slice(0, heading.index).trim(), controls: controls === COPY_DEFAULTS.controls && embedded ? embedded : controls};
 }
 let sidePanel = '', recordOpenedAt = 0;
-let recordCollapsed = store.get('recordCollapsed') === true;
-function updateRecordToggle(){
-  $('recordBody').hidden = recordCollapsed;
-  $('recordToggle').setAttribute('aria-expanded', String(!recordCollapsed));
-  applyFormattedCopy('recordToggle', recordCollapsed ? 'recordExpand' : 'recordCollapse');
-}
-$('recordToggle').addEventListener('click', () => { recordCollapsed = !recordCollapsed; store.set('recordCollapsed', recordCollapsed); updateRecordToggle(); });
 function updateRulesToggle(){ $('rulesBody').hidden = false; }
 const BLOCK_COPY = new Set(['rules', 'controls', 'about', 'failureBody', 'commentIntro', 'commentPrivacy', 'readingsIntro', 'recordEmpty', 'recordCollectedEmpty']);
 function copyHTML(key, values = {}){
@@ -1434,7 +1437,7 @@ function fillCopyEditor(value){
 function renderRecordEditorPreview(){
   const values = {...copy};
   for (const field of RECORD_DIALOG_GROUP.fields) if (!RETIRED_COPY.has(field.key)) values[field.key] = $('copy-' + field.key).value;
-  $('recordEditorPreview').innerHTML = `<div class="mine-record record-preview-window"><div class="tb"><h2>${recordCopyHTML('recordMenu', values)}</h2><div class="panel-actions"><span class="rules-toggle">${recordCopyHTML('recordCollapse', values)}</span><span class="x raised" aria-hidden="true">×</span></div></div><div class="mine-record-body">${recordHTML(values, true)}</div></div>`;
+  $('recordEditorPreview').innerHTML = `<div class="mine-record record-preview-window"><div class="tb"><h2>${recordCopyHTML('recordMenu', values)}</h2><span class="x raised" aria-hidden="true">×</span></div><div class="mine-record-body">${recordHTML(values, true)}</div></div>`;
 }
 function readCopyEditor(){ return validateCopy(Object.fromEntries(COPY_SCHEMA.map(field => [field.key, RETIRED_COPY.has(field.key) ? copy[field.key] : $('copy-' + field.key).value]))); }
 function saveCopyEditor(){
@@ -1836,6 +1839,7 @@ function layout(){
   const avail = innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth - (innerWidth <= 480 ? 16 + 90 + 10 : 24 + 128 + 14), 620) - 30;
   const cs = Math.max(12, Math.min(40, Math.floor(avail / N)));
   $('gameColumn').style.setProperty('--game-width', (cs * N + 30) + 'px');
+  $('gamePage').style.setProperty('--game-width', (cs * N + 30) + 'px');
   const w = $('win');
   w.style.setProperty('--cs', cs + 'px'); w.style.setProperty('--n', N); w.style.setProperty('--bv', (cs >= 30 ? 3 : 2) + 'px');
 }
@@ -1872,6 +1876,13 @@ function act(fn){
 function openCell(c){
   if (phase !== 'playing' || opened.has(c) || flags.has(c) || locked.has(c) || lit.has(c)) return;
   if (!G.danger[c]) { openSafe(c); settle(); return; }
+  // 已标旗的同组另一格优先判爆，不创建引线，也不进入自动解除逻辑。
+  const flaggedGroups = G.gAt[c].filter(id => flags.has(other(id, c)));
+  if (flaggedGroups.length) {
+    lit.add(c);
+    explode({pending:new Set(flaggedGroups)}, text('preflagged'));
+    settle(); return;
+  }
   lit.add(c);
   /* 翻到正在燃烧的另一半 → 立刻爆炸 */
   for (const f of fuses.slice()) if ([...f.pending].some(gid => other(gid, f.lit) === c)) explode(f, text('openedHalf'));
@@ -1889,13 +1900,13 @@ function ignite(c, gids){
   gids.forEach(id => gstate[id] = 'burning');
   fuses.push(f);
   evt = text('ignite', {emoji: G.grid[c]}) + (fuses.length > 1 ? text('otherFuses') : '');
-  for (const id of gids) { const p = other(id, c); if (flags.has(p) || resolvedCell(p)) defuse(f, id, true); }
+  for (const id of gids) { const p = other(id, c); if (resolvedCell(p)) defuse(f, id); }
 }
-function defuse(f, gid, auto){
+function defuse(f, gid){
   const p = other(gid, f.lit);
   gstate[gid] = 'defused'; f.pending.delete(gid);
   flags.add(p); locked.add(p); locked.add(f.lit);
-  evt = text('defused', {reading: label(G.groups[gid], true)}) + (auto ? text('preflagged') : '');
+  evt = text('defused', {reading: label(G.groups[gid], true)});
   if (!f.pending.size) fuses = fuses.filter(x => x !== f);
 }
 function explode(f, why){
@@ -1918,7 +1929,7 @@ function toggleFlag(c){
   const near = fuses.filter(f => nb(f.lit).includes(c));
   if (near.length) {
     const hits = near.flatMap(f => [...f.pending].filter(gid => other(gid, f.lit) === c).map(gid => [f, gid]));
-    if (hits.length) hits.forEach(([f, gid]) => defuse(f, gid, false));
+    if (hits.length) hits.forEach(([f, gid]) => defuse(f, gid));
     else {
       const next = near.reduce((a, b) => a.end <= b.end ? a : b);
       next.end -= 3000;
@@ -1979,7 +1990,7 @@ function renderRecord(){
   applyFormattedCopy('recordT', 'recordMenu');
   $('recordClose').setAttribute('aria-label', text('recordCloseLabel'));
   $('recordBody').innerHTML = recordHTML(); $('recordBody').classList.add('md-content');
-  updateRecordToggle();
+  $('recordBody').hidden = false;
 }
 function endLevel(){
   G.groups.forEach(g => revealed.add(g.w.id));
@@ -2118,7 +2129,7 @@ function closeRecord(){
 }
 function showRecord(){
   closeMenus(); closeDlg();
-  recordOpenedAt = Date.now(); recordCollapsed = false; renderRecord();
+  recordOpenedAt = Date.now(); renderRecord();
   $('bRecord').setAttribute('aria-expanded', 'true');
   $('gamePage').inert = true;
   const dialog = $('mineRecord');
