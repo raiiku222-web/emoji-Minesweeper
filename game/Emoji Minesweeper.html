@@ -209,9 +209,36 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 @media(max-width:600px){.comment-page{padding:0 12px 24px;margin:24px auto}.comment-content{padding:20px 16px}.comment-content h2{font-size:19px}.comment-actions>.btn{padding:8px 10px}.tools{gap:8px}.tools>.nav{gap:6px}.record-dialog .mine-record-body{padding:12px}.dfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px}.dfoot .btn{width:100%}}
 @media(max-width:360px){.comment-actions{grid-template-columns:1fr}.tools>.btn{padding:6px 3px;font-size:12px}.head{gap:4px;padding:5px 4px}.face{width:34px;height:34px}.led{height:34px}}
 .admin-locale{border:2px solid light-dark(#3d6791,#8fbce9);background:light-dark(#eef5ff,#18283b)}.admin-locale h2{margin:0 0 12px;font-size:21px}.locale-buttons{display:flex;flex-wrap:wrap;gap:10px}.locale-buttons .btn{min-width:120px;padding:10px 18px;font-size:16px;font-weight:700}.locale-buttons [aria-pressed="true"]{background:light-dark(#285987,#9bc8f2);color:light-dark(#fff,#10263c);border-color:light-dark(#183b61,#c7e2ff)}#adminLocaleStatus{font-weight:700;margin-bottom:6px}#adminLocaleNote{margin:0;line-height:1.7}.admin-locale [disabled]{opacity:.6}
+/* 玩家语言栏独立于游戏菜单；同样适用于留言页和弹窗。 */
+.game-language{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 12px 0}
+.game-language .btn,.dialog-languages .btn{min-width:0;min-height:32px;padding:4px 12px;font-weight:700}
+.game-language [aria-pressed=true],.dialog-languages [aria-pressed=true]{background:#000080;color:#fff;border-color:#4c6cad #000 #000 #4c6cad}
+.dialog-languages{display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}.dialog-languages .btn{font-size:12px;padding:2px 6px;min-height:25px}
+html:lang(ja) body{line-height:1.65;line-break:strict;word-break:normal}
+html:lang(ja) .ttl{line-height:1.4}html:lang(ja) .sub{max-width:720px;white-space:pre-line;line-height:1.8;text-wrap:balance}
+html:lang(ja) .side-buttons .btn{line-height:1.6;padding:10px 12px;min-height:46px}
+.tools>.btn{padding:8px 4px;font-size:13px}.tools>.nav{flex-wrap:wrap;row-gap:10px}.tools .lvl{white-space:normal;text-align:center;flex:1 1 100px}.tools .arr{flex:none}
+.tb>span:first-child,.tb>h2{min-width:0}.dbody,.mine-record-body{overscroll-behavior:contain}.record-table td,.record-table th{overflow-wrap:anywhere}
+@media(max-width:600px){
+ .game-language{padding-top:12px}.page{gap:14px;padding-top:18px}
+ .play-layout{grid-template-columns:minmax(0,1fr);width:100%;gap:16px}
+ .game-sidebar{grid-column:1;max-width:var(--game-width,100%);justify-self:center}
+ .side-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .side-buttons .btn,html:lang(ja) .side-buttons .btn{justify-content:center;text-align:center;font-size:13px;min-height:42px;padding:8px}
+ .side-panel{width:100%;max-width:100%}.side-panel .rules-body,.level-options{max-height:55dvh}
+ .game-column,.operations{grid-column:1;max-width:100%;justify-self:center}
+ .tools>.btn{padding:8px 5px}.rules-body{padding:12px;line-height:1.8}
+ .comment-actions{grid-template-columns:1fr}.comment-actions>.btn{min-height:44px}
+ .dlg .tb{flex-wrap:wrap}.dialog-languages{gap:3px}.dbody{padding:14px 12px 0}
+}
+@media(max-width:480px){.dfoot{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<nav class="game-language" id="gameLanguage" aria-label="语言 / 言語">
+ <button class="btn" type="button" data-game-locale="zh" lang="zh-CN" aria-pressed="true">中文</button>
+ <button class="btn" type="button" data-game-locale="ja" lang="ja" aria-pressed="false">日本語</button>
+</nav>
 <main class="page" id="gamePage">
   <h1 class="ttl" id="pageTitle">Emoji × マインスイーパー</h1>
   <p class="sub" id="pageSubtitle">相邻 Emoji 的读音连起来，可能读出被限制的词。</p>
@@ -257,11 +284,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
   <div class="page-links"><a class="admin-entry" href="#admin" id="adminEntry" hidden>文字后台</a></div>
 </main>
 <dialog class="dlg record-dialog" id="mineRecord" aria-labelledby="recordT">
-      <div class="tb"><h2 id="recordT">地雷记录</h2><button class="x raised" type="button" id="recordClose" aria-label="关闭地雷记录">×</button></div>
+      <div class="tb"><h2 id="recordT">地雷记录</h2><div class="dialog-languages" role="group" aria-label="语言 / 言語"><button class="btn" type="button" data-game-locale="zh" lang="zh-CN">中文</button><button class="btn" type="button" data-game-locale="ja" lang="ja">日本語</button></div><button class="x raised" type="button" id="recordClose" aria-label="关闭地雷记录">×</button></div>
       <div class="mine-record-body" id="recordBody" aria-live="polite"></div>
     </dialog>
 <dialog class="dlg" id="dlg" aria-labelledby="dlgT">
-  <div class="tb"><span id="dlgT"></span><button class="x raised" id="dlgX" aria-label="关闭">×</button></div>
+  <div class="tb"><span id="dlgT"></span><div class="dialog-languages" role="group" aria-label="语言 / 言語"><button class="btn" type="button" data-game-locale="zh" lang="zh-CN">中文</button><button class="btn" type="button" data-game-locale="ja" lang="ja">日本語</button></div><button class="x raised" id="dlgX" aria-label="关闭">×</button></div>
   <div class="dbody" id="dlgB"></div>
   <div class="dfoot" id="dlgF"></div>
 </dialog>
@@ -294,11 +321,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
     </div></form>
     <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
   </section>
-  <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用“## 标题”设置大标题，用“### 标题”设置小标题，用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>中文与日语分别编辑和保存。“保存草稿”只保留当前语言的编辑；中文“更新到线上”会在约 5 秒内同步给玩家，关卡进度不会重置；“更新日语版本”只保存到数据库，暂不在游戏前台启用。</div>
+  <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用“## 标题”设置大标题，用“### 标题”设置小标题，用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>中文与日语分别编辑和保存。“保存草稿”只保留当前语言的编辑；中文“更新到线上”会在约 5 秒内同步给玩家，关卡进度不会重置；“更新日语版本”会在约 5 秒内同步给选择日语的玩家。</div>
   <nav class="admin-tabs" id="adminTabs" aria-label="后台页面" hidden><button class="btn" type="button" id="adminCopyTab">文字编辑</button><button class="btn" type="button" id="adminInboxTab">收到的感谢</button></nav>
   <section id="adminInbox" aria-labelledby="inboxTitle" hidden><h2 id="inboxTitle">收到的感谢</h2><p class="inbox-note">查看玩家留言、输入开始时间、提交时间、累计游玩时长及每局记录。时间按当前电脑时区显示。旧留言未采集的信息显示为“未记录”。</p><div class="inbox-pager"><button class="btn" type="button" id="inboxRefresh">刷新留言</button><button class="btn" type="button" id="inboxPrev" disabled>上一页</button><span id="inboxPage">第 1 页</span><button class="btn" type="button" id="inboxNext" disabled>下一页</button></div><p id="inboxStatus" role="status" aria-live="polite"></p><div id="inboxItems"></div></section>
   <form id="copyForm" hidden>
-    <section class="copy-group admin-locale" aria-labelledby="adminLocaleTitle"><h2 id="adminLocaleTitle">文案语言 / 言語</h2><div class="locale-buttons" role="group" aria-label="切换文案语言"><button class="btn" type="button" id="adminLocaleZh" aria-pressed="true">中文</button><button class="btn" type="button" id="adminLocaleJa" aria-pressed="false" lang="ja">日本語</button></div><p id="adminLocaleStatus" role="status">正在编辑：中文 · 当前游戏使用此版本</p><p id="adminLocaleNote">中文与日语分别保存。日语版暂不用于游戏前台。</p></section>
+    <section class="copy-group admin-locale" aria-labelledby="adminLocaleTitle"><h2 id="adminLocaleTitle">文案语言 / 言語</h2><div class="locale-buttons" role="group" aria-label="切换文案语言"><button class="btn" type="button" id="adminLocaleZh" aria-pressed="true">中文</button><button class="btn" type="button" id="adminLocaleJa" aria-pressed="false" lang="ja">日本語</button></div><p id="adminLocaleStatus" role="status">正在编辑：中文 · 玩家可选择此版本</p><p id="adminLocaleNote">中文与日语分别保存。玩家可在游戏页面选择中文或日本語。</p></section>
     <div id="copyFields"></div>
     <fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
       <div class="copy-field"><label for="supabaseUrl">Supabase Project URL</label><input id="supabaseUrl" readonly type="url" placeholder="https://你的项目.supabase.co" autocomplete="off"></div>
@@ -306,7 +333,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
       <div class="copy-field wide"><small>留言和线上文字均已连接到此项目。以下为公开连接配置；文字更新不需要导出游戏文件。</small></div>
     </div></fieldset>
 
-    <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p id="adminPublishNote">保存草稿不会影响玩家；中文更新成功后所有玩家会同步新文字，日语只保存到后台。只有已登录的管理员可以更新。</p></fieldset>
+    <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p id="adminPublishNote">保存草稿不会影响玩家；中文更新成功后所有玩家会同步新文字，日语更新同步给选择日语的玩家。只有已登录的管理员可以更新。</p></fieldset>
     <section class="copy-merge" id="copyMerge" hidden aria-labelledby="copyMergeTitle"><h2 id="copyMergeTitle">确认要发布的文字</h2><p>草稿和线上有不同版本。请选择每项要保留的内容；其他文字会自动合并，原草稿也会在当前浏览器保留备份。</p><div id="copyMergeFields"></div><button class="btn pri" type="button" id="adminMergePublish">合并并更新到线上</button><button class="btn" type="button" id="adminMergeCancel">暂不更新</button></section>
     <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
   </form>
@@ -1213,7 +1240,7 @@ if (!savedDraft) {
     if (previous?.version === 1 && previous.revision === bundle.revision) savedDraft = {version: 2, project: CMS_CONNECTION.supabaseUrl, baseRevision: null, copy: {...INITIAL_COPY, ...validateCopy(previous.copy)}};
   } catch(e) {}
 }
-/* 日语文案仅供已登录管理员维护，不接入玩家的读取、渲染或语言切换。 */
+/* 中日文案独立保存；玩家只读取已发布版本，草稿仅供管理员编辑。 */
 const JA_DEFAULTS = {
   "title": "絵文字マインスイーパー",
   "subtitle": "すべての地雷ペアに旗を立てるか、導火線を解除するとクリア。\n数字は、そのマスを中心とする 3×3 の範囲にある地雷マスの数です。",
@@ -1419,6 +1446,54 @@ const JA_EXTRA_FIELDS = [
 ];
 const JA_SCHEMA = [...COPY_SCHEMA, ...JA_EXTRA_FIELDS];
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
+const ZH_UI_DEFAULTS = {
+ winTitle:'恭喜过关',soundOn:'音效：开',soundOff:'音效：关',previousLevelLabel:'上一关',rulesCloseLabel:'关闭游戏规则',levelsCloseLabel:'关闭关卡选择',gameNavigationLabel:'游戏导航',gameFunctionsLabel:'游戏功能',aboutNavigationLabel:'关于作品',boardLabel:'棋盘',remainingMinesLabel:'剩余雷格',fuseSecondsLabel:'引线剩余秒数',elapsedSecondsLabel:'用时秒数',cellPositionLabel:'{row}行{column}列，',cellBlankLabel:'空白',cellExplodedLabel:'，爆炸',cellBurningLabel:'，引线燃烧中',cellDefusedLabel:'，已解除',cellFlaggedLabel:'，已标旗',cellWrongFlagLabel:'（标错）',cellMineLabel:'，雷',countdownCutLabel:'−3 秒',wrongFlagPenalty:'{reason}，倒计时缩短 3 秒。'
+};
+const GAME_LOCALE_STORAGE = COPY_STORAGE + '.game-locale.v1';
+const JA_LIVE_STORAGE = COPY_STORAGE + '.ja.published.v1';
+let gameLocale = 'zh', jaPlayerLoading = false;
+let jaPlayer = {copy:{...JA_ALL_DEFAULTS},revision:null,updated_at:''};
+try {
+ const requested = new URLSearchParams(location.search).get('lang');
+ const stored = localStorage.getItem(GAME_LOCALE_STORAGE);
+ gameLocale = ['zh','ja'].includes(requested) ? requested : stored === 'ja' ? 'ja' : 'zh';
+ const cached = JSON.parse(localStorage.getItem(JA_LIVE_STORAGE));
+ if (cached?.project === CMS_CONNECTION.supabaseUrl) jaPlayer = parseJaPublished(cached);
+} catch(e) {}
+function playerCopy(){ return gameLocale === 'ja' ? jaPlayer.copy : {...ZH_UI_DEFAULTS,...copy}; }
+function switchGameLocale(locale){
+ if (!['zh','ja'].includes(locale) || adminOpenedAt || locale === gameLocale) return;
+ gameLocale = locale;
+ try { localStorage.setItem(GAME_LOCALE_STORAGE,locale); } catch(e) {}
+ applyCopy();
+ if (locale === 'ja') loadPlayerJa();
+}
+document.addEventListener('click',event => {
+ const button = event.target.closest?.('[data-game-locale]');
+ if (button) switchGameLocale(button.dataset.gameLocale);
+});
+async function loadPlayerJa(){
+ if (jaPlayerLoading || !CMS_CONNECTION.supabaseUrl || !CMS_CONNECTION.publishableKey) return false;
+ jaPlayerLoading = true;
+ try {
+  const response = await fetch(CMS_CONNECTION.supabaseUrl + '/rest/v1/emoji_site_content_locales?locale=eq.ja&select=copy,revision,updated_at',{headers:contentHeaders(),cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if (!response.ok) return false;
+  const rows = await response.json();
+  if (!Array.isArray(rows) || rows.length !== 1) return false;
+  return acceptPlayerJa(rows[0]);
+ } catch(e) { return false; }
+ finally { jaPlayerLoading = false; }
+}
+
+function acceptPlayerJa(value){
+ const data = parseJaPublished(value);
+ if (jaPlayer.revision !== null && data.revision < jaPlayer.revision) return false;
+ const changed = jaPlayer.revision !== data.revision;
+ jaPlayer = data;
+ try { localStorage.setItem(JA_LIVE_STORAGE,JSON.stringify({project:CMS_CONNECTION.supabaseUrl,...data})); } catch(e) {}
+ if (changed && gameLocale === 'ja') applyCopy();
+ return true;
+}
 const JA_DRAFT_STORAGE = COPY_STORAGE + '.ja.draft.v1';
 let editorLocale = 'zh', localeSwitching = false, jaLoading = false;
 const jaContent = {copy:{...JA_ALL_DEFAULTS}, revision:null, updated_at:'', draft:null};
@@ -1454,18 +1529,18 @@ function saveJaEditor(){
   jaContent.draft = {version:1, locale:'ja', project:CMS_CONNECTION.supabaseUrl, copy:value, baseRevision:previous ? previous.baseRevision : jaContent.revision, baseCopy:previous ? previous.baseCopy : (jaContent.revision === null ? null : {...jaContent.copy})};
   const persisted = persistJaDraft();
   copyDirty = !persisted; clearCopyMerge(); updatePublishControls();
-  editorMessage(persisted ? '日语草稿已保存。点击“更新日语版本”可保存到数据库；不会启用日语前台。' : '日语草稿已暂存，但浏览器无法长期保存，请先备份文字。');
+  editorMessage(persisted ? '日语草稿已保存。点击“更新日语版本”后，日语玩家会同步看到新文字。' : '日语草稿已暂存，但浏览器无法长期保存，请先备份文字。');
   return persisted;
 }
 function updateEditorLocaleUI(){
   const ja = editorLocale === 'ja';
   $('adminLocaleZh').setAttribute('aria-pressed', String(!ja));
   $('adminLocaleJa').setAttribute('aria-pressed', String(ja));
-  $('adminLocaleStatus').textContent = ja ? '正在编辑：日本語 · 尚未向玩家开放' : '正在编辑：中文 · 当前游戏使用此版本';
-  $('adminLocaleNote').textContent = ja ? '日语文案单独保存到数据库。更新日语版本不会替换中文，也不会在游戏页面显示语言切换按钮。' : '中文与日语分别保存。切换语言前会自动保存当前修改为草稿；中文“更新到线上”仍按原方式生效。';
-  $('adminPublishNote').textContent = ja ? '更新日语版本只保存到后台数据库，不会改变玩家看到的中文游戏。只有已登录的管理员可以更新。' : '保存草稿不会影响玩家；中文更新成功后所有玩家会同步新文字。日语单独保存，暂不启用。';
+  $('adminLocaleStatus').textContent = ja ? '正在编辑：日本語 · 玩家可选择此版本' : '正在编辑：中文 · 玩家可选择此版本';
+  $('adminLocaleNote').textContent = ja ? '日语文案独立保存。更新成功后日语玩家会同步新文字，中文文案不受影响。' : '中文与日语分别保存。切换语言前会自动保存当前修改为草稿；中文“更新到线上”仍按原方式生效。';
+  $('adminPublishNote').textContent = ja ? '日语更新成功后，选择日本語的玩家会同步新文字。只有已登录的管理员可以更新。' : '保存草稿不会影响玩家；中文更新成功后所有玩家会同步新文字。中日文案独立更新。';
   $('copyMergeTitle').textContent = ja ? '确认要更新的日语文字' : '确认要发布的文字';
-  $('adminExport').hidden = ja; $('adminPreview').textContent = ja ? '查看当前中文游戏' : '查看游戏';
+  $('adminExport').hidden = ja; $('adminPreview').textContent = ja ? '查看游戏' : '查看游戏';
   $('adminLoadOnline').textContent = ja ? '载入日语版本' : '载入线上文字';
   $('adminMergePublish').textContent = ja ? '合并并更新日语版本' : '合并并更新到线上';
   $('adminDefaults').textContent = ja ? '恢复日语初始文字' : '恢复初始文字';
@@ -1495,6 +1570,8 @@ function acceptJaPublished(value){
   const data = parseJaPublished(value);
   if (jaContent.revision !== null && data.revision < jaContent.revision) return false;
   Object.assign(jaContent, data);
+  acceptPlayerJa(data);
+  acceptPlayerJa(data);
   // 离线初始草稿以日语初始文案为基线，保留之后出现的线上修改供逐项合并。
   if (jaContent.draft && jaContent.draft.baseRevision === null) {
     jaContent.draft.baseCopy = {...JA_ALL_DEFAULTS};
@@ -1520,7 +1597,7 @@ async function loadJaCopy(replaceDraft = false){
     acceptJaPublished(data);
     if (replaceDraft) { jaContent.draft = null; localStorage.removeItem(JA_DRAFT_STORAGE); copyDirty = false; }
     if (editorLocale === 'ja' && !copyDirty) fillCopyEditor(jaContent.draft ? jaContent.draft.copy : jaContent.copy);
-    editorMessage(jaContent.draft ? '已载入日语草稿。更新日语版本只保存到数据库，暂不用于游戏前台。' : '日语版本已载入。可以编辑、保存草稿，再更新日语版本；中文游戏不变。');
+    editorMessage(jaContent.draft ? '已载入日语草稿。更新日语版本后，选择日本語的玩家会同步新文字。' : '日语版本已载入。可以编辑、保存草稿，再更新日语版本；中文游戏不变。');
     return true;
   } catch(e) { editorMessage(e.message); return false; }
   finally { jaLoading = false; updatePublishControls(); }
@@ -1569,7 +1646,7 @@ async function publishJaCopy(){
       acceptJaPublished(data);
       jaContent.draft = {...jaContent.draft,copy:{...jaContent.copy},baseCopy:{...jaContent.copy},baseRevision:jaContent.revision};
       persistJaDraft(); fillCopyEditor(jaContent.copy); clearCopyMerge();
-      editorMessage('日语版本已保存到数据库。暂未启用日语前台，玩家仍看到原来的中文版本。');
+      editorMessage('日语版本已更新。日语玩家会在约 5 秒内同步新文字；中文文案保持原样。');
       return true;
     }
     throw new Error('日语版本刚有更新，请再试一次。草稿仍保留。');
@@ -1616,7 +1693,7 @@ function updatePublishControls(){
     $('adminLoadOnline').disabled = contentPublishing || jaLoading;
     $('adminMergePublish').disabled = contentPublishing || jaLoading;
     $('copyFields').querySelectorAll('textarea, button').forEach(input => { input.disabled = contentPublishing || jaLoading; });
-    $('publishStatus').textContent = jaLoading ? '正在读取数据库中的日语版本…' : jaContent.revision === null ? '尚未读取日语数据库版本；可以保存本地草稿。' : '日语数据库版本 ' + jaContent.revision + ' · ' + new Date(jaContent.updated_at).toLocaleString() + ' · 暂未向玩家开放';
+    $('publishStatus').textContent = jaLoading ? '正在读取数据库中的日语版本…' : jaContent.revision === null ? '尚未读取日语数据库版本；可以保存本地草稿。' : '日语数据库版本 ' + jaContent.revision + ' · ' + new Date(jaContent.updated_at).toLocaleString() + ' · 已向日语玩家开放';
     return;
   }
   $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || copyDirty || !savedDraft || !draftDiffers() || publishedRevision === null;
@@ -1652,11 +1729,11 @@ function startContentSync(){
   if (syncStarted) return;
   syncStarted = true;
   initializeAdminAuth();
-  loadPublishedCopy();
-  setInterval(() => { if (document.visibilityState !== 'hidden') loadPublishedCopy(); }, 5000);
-  addEventListener('focus', () => loadPublishedCopy());
-  addEventListener('online', () => loadPublishedCopy());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') loadPublishedCopy(); });
+  loadPublishedCopy(); loadPlayerJa();
+  setInterval(() => { if (document.visibilityState !== 'hidden') { loadPublishedCopy(); loadPlayerJa(); } }, 5000);
+  addEventListener('focus', () => { loadPublishedCopy(); loadPlayerJa(); });
+  addEventListener('online', () => { loadPublishedCopy(); loadPlayerJa(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') { loadPublishedCopy(); loadPlayerJa(); } });
 }
 async function publishCopy(){
   if (editorLocale === 'ja') return publishJaCopy();
@@ -1728,7 +1805,7 @@ $('adminLoadOnline').addEventListener('click', async () => {
   finally { contentLoading = false; updatePublishControls(); }
 });
 
-const text = (key, values = {}) => copy[key].replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
+const text = (key, values = {}) => (playerCopy()[key] ?? COPY_DEFAULTS[key] ?? '').replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
 // 只生成段落、列表和行内格式；原始 HTML 始终作为文字显示。
 function markdownInline(value, depth = 0){
   const source = String(value); let html = '', i = 0;
@@ -1794,6 +1871,16 @@ const paragraphs = markdownBlocks;
 function helpHTML(){ return copyHTML('rules') + '<div class="muted rules-controls md-content">' + copyHTML('controls') + '</div>'; }
 function aboutHTML(){ return copyHTML('about'); }
 function applyCopy(){
+  document.documentElement.lang = adminOpenedAt ? 'zh-CN' : gameLocale === 'ja' ? 'ja' : 'zh-CN';
+  $('gameLanguage').hidden = !!adminOpenedAt;
+  document.querySelectorAll('[data-game-locale]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.gameLocale === gameLocale)));
+  for (const [id,key] of Object.entries({bPrev:'previousLevelLabel',rulesClose:'rulesCloseLabel',levelsClose:'levelsCloseLabel',board:'boardLabel',dlgX:'close'})) $(id).setAttribute('aria-label',text(key));
+  document.querySelector('.game-sidebar')?.setAttribute('aria-label',text('gameNavigationLabel'));
+  document.querySelector('.side-buttons')?.setAttribute('aria-label',text('gameFunctionsLabel'));
+  document.querySelector('.menubar')?.setAttribute('aria-label',text('aboutNavigationLabel'));
+  document.querySelector('.countdown-cut')?.replaceChildren(document.createTextNode(text('countdownCutLabel')));
+  if (lastExplosion?.reasonKey) lastExplosion.reason = text(lastExplosion.reasonKey);
+  renderSoundControl();
   document.title = text('title');
   for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', bRules: 'rulesTitle', bLevels: 'levelSelectTitle', levelsT: 'levelSelectTitle', bRecord: 'recordMenu', bAbout: 'aboutMenu', lrT: 'learnTitle', bPrev: 'prev'})) applyFormattedCopy(id, key);
   $('bNext').setAttribute('aria-label', text('next'));
@@ -1804,11 +1891,12 @@ function applyCopy(){
   if (G) { renderRecord(); renderLevels(); }
   applyCommentCopy();
   if (G) render();
+  if ($('dlg').open) refreshGameDialog();
 }
 function editorMessage(message){ $('adminMessage').textContent = message; }
 function fillCopyEditor(value){
   updateEditorLocaleUI();
-  const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案（待前台接入）',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
+  const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
   const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key))})).filter(group => group.fields.length);
   $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}<div class="copy-grid">${group.fields.map(field => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
@@ -1848,6 +1936,7 @@ function saveCopyEditor(){
   return true;
 }
 function enterAdmin(){
+  $('gameLanguage').hidden = true; document.documentElement.lang = 'zh-CN';
   if (adminOpenedAt) return;
   closeMenus(); closeDlg();
   adminOpenedAt = Date.now();
@@ -1860,6 +1949,7 @@ function enterAdmin(){
   if (editorLocale === 'ja' && adminSession?.allowed) loadJaCopy();
 }
 function leaveAdmin(){
+  $('gameLanguage').hidden = false; document.documentElement.lang = gameLocale === 'ja' ? 'ja' : 'zh-CN';
   const paused = Date.now() - adminOpenedAt;
   if (t0 && phase === 'playing') t0 += paused;
   fuses.forEach(fuse => fuse.end += paused);
@@ -1953,14 +2043,17 @@ $('adminFile').addEventListener('change', async () => {
 $('adminDefaults').addEventListener('click', () => {
   if (contentPublishing || jaLoading) return;
   if (!window.confirm(editorLocale === 'ja' ? '将日语草稿恢复为初始译文？中文和数据库内容不变。' : '将草稿恢复为此游戏文件最初的文字？只有更新到线上后，玩家才会看到更改。')) return;
-  fillCopyEditor(editorLocale === 'ja' ? JA_ALL_DEFAULTS : INITIAL_COPY); copyDirty = true; updatePublishControls(); editorMessage(editorLocale === 'ja' ? '初始日语译文已载入草稿。保存后可更新日语版本；暂不启用前台。' : '已将初始文字载入草稿。请先保存，再更新到线上。');
+  fillCopyEditor(editorLocale === 'ja' ? JA_ALL_DEFAULTS : INITIAL_COPY); copyDirty = true; updatePublishControls(); editorMessage(editorLocale === 'ja' ? '初始日语译文已载入草稿。保存后可更新日语版本，同步给日语玩家。' : '已将初始文字载入草稿。请先保存，再更新到线上。');
 });
 addEventListener('hashchange', routeAdmin);
 addEventListener('beforeunload', event => { if (copyDirty || contentPublishing) { event.preventDefault(); event.returnValue = ''; } });
 
 /* 最后进入留言页；提交失败保留草稿，同一次提交使用同一个编号避免重复记录。 */
+let commentMessageKey = '';
+function setCommentMessage(key){ commentMessageKey = key; $('commentMessage').textContent = text(key); }
 let commentOpenedAt = 0, commentSubmitting = false, commentContext = null, commentDraft = store.get('commentDraft') || {};
 function applyCommentCopy(){
+  if ($('commentMessage').textContent && commentMessageKey) $('commentMessage').textContent = text(commentMessageKey);
   for (const [id, key] of Object.entries({bComment:'commentButton',commentEntry:'commentEntry',commentTitle:'commentTitle',commentIntro:'commentIntro',commentNameLabel:'commentName',commentBodyLabel:'commentBody',commentPrivacy:'commentPrivacy',commentBack:'commentContinue',commentSkip:'commentSkip',commentEnd:'commentEnd',commentChoiceTitle:'commentChoiceTitle',commentThanks:'commentThanks',commentSuccess:'commentSuccess'})) applyFormattedCopy(id, key);
   $('commentName').placeholder = text('commentNamePlaceholder');
   $('commentBody').placeholder = text('commentPlaceholder');
@@ -2004,10 +2097,10 @@ async function submitComment(event){
   event.preventDefault();
   if (commentSubmitting) return;
   const body = $('commentBody').value.trim(), nickname = $('commentName').value.trim();
-  if (!body) { $('commentMessage').textContent = text('commentRequired'); $('commentBody').focus(); return; }
-  if (body.length > 2000 || nickname.length > 60) { $('commentMessage').textContent = text('commentTooLong'); return; }
+  if (!body) { setCommentMessage('commentRequired'); $('commentBody').focus(); return; }
+  if (body.length > 2000 || nickname.length > 60) { setCommentMessage('commentTooLong'); return; }
   saveCommentDraft();
-  if (!connection.supabaseUrl || !connection.publishableKey) { $('commentMessage').textContent = text('commentError'); return; }
+  if (!connection.supabaseUrl || !connection.publishableKey) { setCommentMessage('commentError'); return; }
   const values = {nickname, body, ...commentContext, input_started_at:commentDraft.input_started_at || new Date().toISOString()}, fingerprint = JSON.stringify(values);
   const pending = commentDraft.pending;
   const id = pending?.fingerprint === fingerprint && /^[0-9a-f-]{36}$/i.test(pending.id || '') ? pending.id : submissionId();
@@ -2028,7 +2121,7 @@ async function submitComment(event){
     $('commentIntro').hidden = true; $('commentForm').hidden = true; $('commentDone').hidden = false; $('commentChoices').hidden = false;
     $('commentMessage').textContent = '';
   } catch(e) {
-    $('commentMessage').textContent = text('commentError');
+    setCommentMessage('commentError');
   } finally {
     clearTimeout(timeout); commentSubmitting = false;
     $('commentSubmit').disabled = false; $('commentName').disabled = false; $('commentBody').disabled = false;
@@ -2080,7 +2173,7 @@ function showCountdownPenalty(){
 let gameAudio = null, lastFuseBeat = '', audioResume = null;
 let soundEnabled = store.get('soundEnabled') !== false;
 function renderSoundControl(){
-  $('bSound').textContent = soundEnabled ? '音效：开' : '音效：关';
+  $('bSound').textContent = text(soundEnabled ? 'soundOn' : 'soundOff');
   $('bSound').setAttribute('aria-pressed', String(soundEnabled));
 }
 function unlockGameAudio(){
@@ -2256,7 +2349,7 @@ const MINE = '<svg class="mic" viewBox="0 0 10 10" aria-hidden="true"><path d="M
 /* ── 一局 ── */
 function layout(){
   const side = Math.min(260, Math.max(200, innerWidth * .2));
-  const avail = innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth - (innerWidth <= 480 ? 16 + 90 + 10 : 24 + 128 + 14), 620) - 30;
+  const avail = innerWidth <= 600 ? innerWidth - 46 : innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth - (innerWidth <= 480 ? 16 + 90 + 10 : 24 + 128 + 14), 620) - 30;
   const cs = Math.max(12, Math.min(40, Math.floor(avail / N)));
   $('gameColumn').style.setProperty('--game-width', (cs * N + 30) + 'px');
   $('gamePage').style.setProperty('--game-width', (cs * N + 30) + 'px');
@@ -2300,12 +2393,12 @@ function openCell(c){
   const flaggedGroups = G.gAt[c].filter(id => flags.has(other(id, c)));
   if (flaggedGroups.length) {
     lit.add(c);
-    explode({pending:new Set(flaggedGroups)}, text('preflagged'));
+    explode({pending:new Set(flaggedGroups)}, 'preflagged');
     settle(); return;
   }
   lit.add(c);
   /* 翻到正在燃烧的另一半 → 立刻爆炸 */
-  for (const f of fuses.slice()) if ([...f.pending].some(gid => other(gid, f.lit) === c)) explode(f, text('openedHalf'));
+  for (const f of fuses.slice()) if ([...f.pending].some(gid => other(gid, f.lit) === c)) explode(f, 'openedHalf');
   if (phase !== 'playing') { settle(); return; }
   const fresh = G.gAt[c].filter(id => gstate[id] === 'idle');
   if (fresh.length) ignite(c, fresh);
@@ -2319,25 +2412,25 @@ function ignite(c, gids){
   const f = {id: ++fuseSeq, lit: c, gids, pending: new Set(gids), end: now + FUSE};
   gids.forEach(id => gstate[id] = 'burning');
   fuses.push(f);
-  evt = text('ignite', {emoji: G.grid[c]}) + (fuses.length > 1 ? text('otherFuses') : '');
+  evt = {key:'ignite',values:{emoji:G.grid[c]},otherFuses:fuses.length > 1};
   for (const id of gids) { const p = other(id, c); if (resolvedCell(p)) defuse(f, id); }
 }
 function defuse(f, gid){
   const p = other(gid, f.lit);
   gstate[gid] = 'defused'; f.pending.delete(gid);
   flags.add(p); locked.add(p); locked.add(f.lit);
-  evt = text('defused', {reading: label(G.groups[gid], true)});
+  evt = {key:'defused',values:{reading:label(G.groups[gid],true)}};
   if (!f.pending.size) fuses = fuses.filter(x => x !== f);
 }
 function explode(f, why){
   if (phase !== 'playing') return;
   phase = 'failed';
   lastFuseBeat = ''; playExplosionEffect();
-  lastExplosion = {emoji:[...f.pending].map(gid => G.groups[gid].e.join('')).join('、'), reason:why};
+  lastExplosion = {emoji:[...f.pending].map(gid => G.groups[gid].e.join('')).join('、'), reasonKey:why,reason:text(why)};
   for (const gid of f.pending) {
     gstate[gid] = 'exploded'; revealed.add(G.groups[gid].w.id);
     G.groups[gid].cells.forEach(x => { locked.add(x); flags.delete(x); });
-    evt = text('exploded', {emoji:lastExplosion.emoji, reading: label(G.groups[gid], false), reason: why});
+    evt = {key:'exploded',values:{emoji:lastExplosion.emoji,reading:label(G.groups[gid],false)},reasonKey:why};
   }
   f.pending.clear();
   fuses = fuses.filter(x => x !== f);
@@ -2354,8 +2447,8 @@ function toggleFlag(c){
       const next = near.reduce((a, b) => a.end <= b.end ? a : b);
       next.end -= 3000;
       showCountdownPenalty();
-      evt = text('wrongHalf') + '，倒计时缩短 3 秒。';
-      if (remaining(next) <= 0) explode(next, text('timeout'));
+      evt = {key:'wrongFlagPenalty',reasonKey:'wrongHalf'};
+      if (remaining(next) <= 0) explode(next, 'timeout');
     }
   }
   settle();
@@ -2378,7 +2471,7 @@ function tick(){
   if (t0) { elapsed = Math.min(999, Math.floor((Date.now() - t0) / 1000)); if (Math.floor(Date.now()/1000) % 5 === 0) persistPlayLog(); }
   if (fuses.length) {
     const due = fuses.filter(f => remaining(f) <= 0);
-    if (due.length) { explode(due[0], text('timeout')); settle(); return; }
+    if (due.length) { explode(due[0], 'timeout'); settle(); return; }
     updateFuseSound();
     fuses.forEach(f => document.querySelectorAll(`[data-fz="${f.id}"]`).forEach(el => el.style.width = remaining(f) / FUSE * 100 + '%'));
     renderStatus();
@@ -2393,11 +2486,11 @@ function groupDetails(w, e){
   return `<div class="em">${e1}${e2}</div><div class="group-words">${names.map(esc).join(' ＋ ')}</div><div class="rdx">${esc(b.pre)}<mark>${esc(b.mid)}</mark>${esc(b.post)}</div><div class="restricted-word">${esc(writtenWord(w))}</div>`;
 }
 function cardHTML(w, e){ return `<div class="card">${groupDetails(w, e)}</div>`; }
-function recordCopyHTML(key, values = copy, substitutions = {}){
+function recordCopyHTML(key, values = playerCopy(), substitutions = {}){
   const value = values[key] ?? COPY_DEFAULTS[key];
   return markdownInline(value.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(substitutions, name) ? String(substitutions[name]) : match));
 }
-function recordHTML(values = copy, preview = false){
+function recordHTML(values = playerCopy(), preview = false){
   const columns = ['recordLevelColumn','recordGroupColumn','recordWordsColumn','recordReadingColumn','recordRestrictedColumn'];
   const labels = columns.map(key => esc((values[key] ?? COPY_DEFAULTS[key]).replace(/[*_`]/g, '')));
   const rows = LEVELS.flatMap((L, level) => L.add.filter(id => preview ? level === 0 : record.has(id)).map(id => {
@@ -2420,11 +2513,15 @@ function endLevel(){
   finishRound(phase);
   renderRecord();
   renderLearn();
+  showEndDialog();
+}
+function showEndDialog(){
+  dialogKind = 'end';
   if (phase === 'passed') {
     const next = lv < LEVELS.length - 1;
-    dlg('恭喜过关', '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}, {l:text('close')}]);
+    dlg(text('winTitle'), '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}, {l:text('close')}]);
   } else {
-    dlg(text('explosionTitle'), copyHTML('failureBody', {event: evt, groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
+    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
   }
 }
 
@@ -2443,11 +2540,12 @@ function hintFor(f){
 }
 function renderLeds(){
   const left = G.danger.reduce((a, b) => a + b, 0) - flags.size - [...lit].filter(i => !flags.has(i)).length;
-  led($('ledL'), phase === 'passed' ? 0 : left, '剩余雷格');
-  if (fuses.length) led($('ledR'), Math.ceil(Math.min(...fuses.map(remaining)) / 1000), '引线剩余秒数');
-  else led($('ledR'), elapsed, '用时秒数');
+  led($('ledL'), phase === 'passed' ? 0 : left, text('remainingMinesLabel'));
+  if (fuses.length) led($('ledR'), Math.ceil(Math.min(...fuses.map(remaining)) / 1000), text('fuseSecondsLabel'));
+  else led($('ledR'), elapsed, text('elapsedSecondsLabel'));
   renderFace();
 }
+function eventText(){ return typeof evt === 'string' ? evt : text(evt.key,{...evt.values,...(evt.reasonKey ? {reason:text(evt.reasonKey)} : {})}) + (evt.otherFuses ? text('otherFuses') : ''); }
 function renderStatus(){
   let h = '';
   if (fuses.length) h = fuses.map(f => `<b>${copyHTML('countdown', {emoji: G.grid[f.lit], seconds: (remaining(f) / 1000).toFixed(1)})}</b>　${hintFor(f)}`).join('<br>');
@@ -2455,7 +2553,7 @@ function renderStatus(){
   $('status').hidden = !h && !evt;
   $('stMain').hidden = !h;
   $('stMain').innerHTML = h;
-  $('stEvt').innerHTML = markdownInline(evt);
+  $('stEvt').innerHTML = markdownInline(eventText());
 }
 function render(){
   const board = $('board'), hadFocus = board.contains(document.activeElement), ended = phase !== 'playing';
@@ -2463,23 +2561,23 @@ function render(){
   let h = '';
   for (let i = 0; i < N * N; i++) {
     const e = G.grid[i], st = G.gAt[i].map(id => gstate[id]);
-    let cls = 'c', inner = '', aria = `${Math.floor(i / N) + 1}行${i % N + 1}列，`;
+    let cls = 'c', inner = '', aria = text('cellPositionLabel',{row:Math.floor(i / N)+1,column:i%N+1});
     if (phase === 'failed' && G.danger[i]) cls += ' revealed-mine';
     if (opened.has(i)) {
       cls += ' o';
       inner = G.num[i] ? `<span class="n n${G.num[i]}">${G.num[i]}</span>` : '';
-      aria += G.num[i] ? String(G.num[i]) : '空白';
+      aria += G.num[i] ? String(G.num[i]) : text('cellBlankLabel');
     } else {
       inner = `<span class="e">${e}</span>`; aria += e;
-      if (st.includes('exploded')) { cls += ' xp'; aria += '，爆炸'; }
-      else if (burn.has(i)) { const f = burn.get(i); cls += ' lit'; inner += `<span class="fz" data-fz="${f.id}" style="width:${remaining(f) / FUSE * 100}%"></span>`; aria += '，引线燃烧中'; }
-      else if (st.includes('defused') && (lit.has(i) || locked.has(i))) { cls += ' dfd'; aria += '，已解除'; }
+      if (st.includes('exploded')) { cls += ' xp'; aria += text('cellExplodedLabel'); }
+      else if (burn.has(i)) { const f = burn.get(i); cls += ' lit'; inner += `<span class="fz" data-fz="${f.id}" style="width:${remaining(f) / FUSE * 100}%"></span>`; aria += text('cellBurningLabel'); }
+      else if (st.includes('defused') && (lit.has(i) || locked.has(i))) { cls += ' dfd'; aria += text('cellDefusedLabel'); }
       else if (phase === 'failed' && G.danger[i] && !flags.has(i)) cls += ' mine';
       else cls += ' u';
-      if (flags.has(i)) { cls += ' f'; inner += FLAG; aria += '，已标旗'; if (ended && !G.danger[i]) { cls += ' bad'; aria += '（标错）'; } }
-      if (G.danger[i] && (ended || st.includes('defused'))) { inner += MINE; aria += '，雷'; }
+      if (flags.has(i)) { cls += ' f'; inner += FLAG; aria += text('cellFlaggedLabel'); if (ended && !G.danger[i]) { cls += ' bad'; aria += text('cellWrongFlagLabel'); } }
+      if (G.danger[i] && (ended || st.includes('defused'))) { inner += MINE; aria += text('cellMineLabel'); }
     }
-    h += `<button class="${cls}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" aria-label="${aria}">${inner}</button>`;
+    h += `<button class="${cls}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" aria-label="${esc(aria)}">${inner}</button>`;
   }
   board.innerHTML = h;
   board.classList.toggle('live', phase === 'playing');
@@ -2520,6 +2618,14 @@ function renderOverlay(){
 
 /* ── 对话框 ── */
 let dlgActs = [];
+let dialogKind = '';
+function refreshGameDialog(){
+ const focus = document.activeElement;
+ if (dialogKind === 'end') showEndDialog();
+ else if (dialogKind === 'about') showAbout();
+ focus?.focus();
+}
+function showAbout(){ dlg(text('aboutTitle'),aboutHTML(),[{l:text('close'),pri:1}]); dialogKind = 'about'; }
 function dlg(title, body, btns){
   closeMenus();
   $('dlgT').innerHTML = markdownInline(title); $('dlgB').innerHTML = body; $('dlgB').classList.add('md-content'); $('dlgB').scrollTop = 0;
@@ -2529,7 +2635,7 @@ function dlg(title, body, btns){
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
   ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn'))?.focus();
 }
-function closeDlg(){ const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
+function closeDlg(){ dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
 $('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
 $('dlgX').addEventListener('click', closeDlg);
 
@@ -2592,7 +2698,7 @@ $('levelOptions').addEventListener('click', ev => {
   if (!Number.isInteger(selected) || selected < 0 || selected > maxLv || selected >= LEVELS.length) return;
   lv = selected; reset(); $('bLevels').focus();
 });
-$('bAbout').addEventListener('click', () => dlg(text('aboutTitle'), aboutHTML(), [{l:text('close'), pri:1}]));
+$('bAbout').addEventListener('click', showAbout);
 
 /* ── 棋盘操作 ── */
 const board = $('board');
