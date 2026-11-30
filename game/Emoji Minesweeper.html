@@ -244,6 +244,13 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
  .dlg .tb{flex-wrap:wrap}.dbody{padding:14px 12px 0}
 }
 @media(max-width:480px){.dfoot{grid-template-columns:1fr}}
+/* 失败后优先继续挑战，结束入口缩窄并留出间距。 */
+.dlg.failure-dialog .dfoot:has(>.btn:nth-child(2)){display:grid;grid-template-columns:minmax(0,2fr) minmax(max-content,1fr);gap:18px}
+.dlg.failure-dialog .dfoot .btn{width:100%;min-height:44px}
+@media(max-width:600px){
+ .dlg.failure-dialog .dfoot:has(>.btn:nth-child(2)){grid-template-columns:minmax(0,1fr);gap:16px}
+ .dlg.failure-dialog .dfoot .btn:last-child{width:auto;min-width:44px;max-width:100%;justify-self:end;padding-inline:24px}
+}
 </style>
 </head>
 <body>
@@ -2535,7 +2542,7 @@ function showEndDialog(){
     const next = lv < LEVELS.length - 1;
     dlg(text('winTitle'), '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}]);
   } else {
-    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}]);
+    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}], 'failure-dialog');
   }
 }
 
@@ -2640,12 +2647,13 @@ function refreshGameDialog(){
  focus?.focus();
 }
 function showAbout(){ dlg(text('aboutTitle'),aboutHTML(),[]); dialogKind = 'about'; }
-function dlg(title, body, btns){
+function dlg(title, body, btns, variant = ''){
   closeMenus();
   $('dlgT').innerHTML = markdownInline(title); $('dlgB').innerHTML = body; $('dlgB').classList.add('md-content'); $('dlgB').scrollTop = 0;
   $('dlgF').innerHTML = btns.map((b, k) => `<button class="btn${b.pri ? ' pri' : ''}" data-k="${k}">${markdownInline(b.l)}</button>`).join('');
   dlgActs = btns.map(b => b.a);
   const d = $('dlg');
+  d.classList.toggle('failure-dialog', variant === 'failure-dialog');
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
   ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn') || $('dlgX')).focus();
 }
