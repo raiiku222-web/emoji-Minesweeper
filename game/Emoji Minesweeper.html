@@ -209,29 +209,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 @media(max-width:600px){.comment-page{padding:0 12px 24px;margin:24px auto}.comment-content{padding:20px 16px}.comment-content h2{font-size:19px}.comment-actions>.btn{padding:8px 10px}.tools{gap:8px}.tools>.nav{gap:6px}.record-dialog .mine-record-body{padding:12px}.dfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px}.dfoot .btn{width:100%}}
 @media(max-width:360px){.comment-actions{grid-template-columns:1fr}.tools>.btn{padding:6px 3px;font-size:12px}.head{gap:4px;padding:5px 4px}.face{width:34px;height:34px}.led{height:34px}}
 .admin-locale{border:2px solid light-dark(#3d6791,#8fbce9);background:light-dark(#eef5ff,#18283b)}.admin-locale h2{margin:0 0 12px;font-size:21px}.locale-buttons{display:flex;flex-wrap:wrap;gap:10px}.locale-buttons .btn{min-width:120px;padding:10px 18px;font-size:16px;font-weight:700}.locale-buttons [aria-pressed="true"]{background:light-dark(#285987,#9bc8f2);color:light-dark(#fff,#10263c);border-color:light-dark(#183b61,#c7e2ff)}#adminLocaleStatus{font-weight:700;margin-bottom:6px}#adminLocaleNote{margin:0;line-height:1.7}.admin-locale [disabled]{opacity:.6}
-/* 玩家语言栏独立于游戏菜单；同样适用于留言页和弹窗。 */
+/* 玩家语言切换只保留在游戏主页面。 */
 .game-language{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 12px 0}
-.game-language .btn,.dialog-languages .btn{min-width:0;min-height:32px;padding:4px 12px;font-weight:700}
-.game-language [aria-pressed=true],.dialog-languages [aria-pressed=true]{background:#000080;color:#fff;border-color:#4c6cad #000 #000 #4c6cad}
-.dialog-languages{display:flex;gap:5px;align-items:center;margin-left:auto;flex:none}.dialog-languages .btn{font-size:12px;padding:2px 6px;min-height:25px}
+.game-language .btn{min-width:0;min-height:32px;padding:4px 12px;font-weight:700}
+.game-language [aria-pressed=true]{background:#000080;color:#fff;border-color:#4c6cad #000 #000 #4c6cad}
 html:lang(ja) body{line-height:1.65;line-break:strict;word-break:normal}
 html:lang(ja) .ttl{line-height:1.4}html:lang(ja) .sub{max-width:720px;white-space:pre-line;line-height:1.8;text-wrap:balance}
 html:lang(ja) .side-buttons .btn{line-height:1.6;padding:10px 12px;min-height:46px}
-/* 短操作文字作为整体显示，按钮按组等宽排布，避免末字单独落行。 */
-html:lang(ja) .btn,html:lang(ja) .mb{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
-html:lang(ja) .dlg:has(.dfoot>.btn:nth-child(3)){width:min(540px,94vw)}
-html:lang(ja) .dfoot{display:grid;grid-template-columns:1fr}
-html:lang(ja) .dfoot:has(>.btn:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
-html:lang(ja) .dfoot:has(>.btn:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
-html:lang(ja) .dfoot .btn{width:100%;min-height:40px}
 /* 日语短标签完整显示；空间不足时整组按钮换行，不拆开最后一个字。 */
 html:lang(ja) .btn,html:lang(ja) .mb{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
 html:lang(ja) .ttl,html:lang(ja) .tb>span:first-child,html:lang(ja) .tb>h2{text-wrap:balance}
-html:lang(ja) .dlg:has(.dfoot>.btn:nth-child(3)){width:min(540px,94vw)}
+html:lang(ja) .dlg:has(.dfoot>.btn:nth-child(2)){width:min(440px,94vw)}
 html:lang(ja) .dfoot{display:grid;grid-template-columns:1fr;gap:10px}
 html:lang(ja) .dfoot:has(>.btn:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
-html:lang(ja) .dfoot:has(>.btn:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
 html:lang(ja) .dfoot .btn{width:100%;min-height:40px;padding:8px 12px}
+.dfoot:empty{display:none}
+.dlg:has(.dfoot:empty) .dbody{padding-bottom:16px}
 .level-option .level-name,.level-option .level-lock{display:inline-block;white-space:nowrap}
 html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2px;white-space:normal}
 @media(min-width:601px) and (max-width:999px){html:lang(ja) .side-buttons .btn{padding:10px 8px}}
@@ -248,7 +241,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
  .game-column,.operations{grid-column:1;max-width:100%;justify-self:center}
  .tools>.btn{padding:8px 5px}.rules-body{padding:12px;line-height:1.8}
  .comment-actions{grid-template-columns:1fr}.comment-actions>.btn{min-height:44px}
- .dlg .tb{flex-wrap:wrap}.dialog-languages{gap:3px}.dbody{padding:14px 12px 0}
+ .dlg .tb{flex-wrap:wrap}.dbody{padding:14px 12px 0}
 }
 @media(max-width:480px){.dfoot{grid-template-columns:1fr}}
 </style>
@@ -303,11 +296,11 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
   <div class="page-links"><a class="admin-entry" href="#admin" id="adminEntry" hidden>文字后台</a></div>
 </main>
 <dialog class="dlg record-dialog" id="mineRecord" aria-labelledby="recordT">
-      <div class="tb"><h2 id="recordT">地雷记录</h2><div class="dialog-languages" role="group" aria-label="语言 / 言語"><button class="btn" type="button" data-game-locale="zh" lang="zh-CN">中文</button><button class="btn" type="button" data-game-locale="ja" lang="ja">日本語</button></div><button class="x raised" type="button" id="recordClose" aria-label="关闭地雷记录">×</button></div>
+      <div class="tb"><h2 id="recordT">地雷记录</h2><button class="x raised" type="button" id="recordClose" aria-label="关闭地雷记录">×</button></div>
       <div class="mine-record-body" id="recordBody" aria-live="polite"></div>
     </dialog>
 <dialog class="dlg" id="dlg" aria-labelledby="dlgT">
-  <div class="tb"><span id="dlgT"></span><div class="dialog-languages" role="group" aria-label="语言 / 言語"><button class="btn" type="button" data-game-locale="zh" lang="zh-CN">中文</button><button class="btn" type="button" data-game-locale="ja" lang="ja">日本語</button></div><button class="x raised" id="dlgX" aria-label="关闭">×</button></div>
+  <div class="tb"><span id="dlgT"></span><button class="x raised" id="dlgX" aria-label="关闭">×</button></div>
   <div class="dbody" id="dlgB"></div>
   <div class="dfoot" id="dlgF"></div>
 </dialog>
@@ -1891,7 +1884,7 @@ function helpHTML(){ return copyHTML('rules') + '<div class="muted rules-control
 function aboutHTML(){ return copyHTML('about'); }
 function applyCopy(){
   document.documentElement.lang = adminOpenedAt ? 'zh-CN' : gameLocale === 'ja' ? 'ja' : 'zh-CN';
-  $('gameLanguage').hidden = !!adminOpenedAt;
+  $('gameLanguage').hidden = !!(adminOpenedAt || commentOpenedAt);
   document.querySelectorAll('[data-game-locale]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.gameLocale === gameLocale)));
   for (const [id,key] of Object.entries({bPrev:'previousLevelLabel',rulesClose:'rulesCloseLabel',levelsClose:'levelsCloseLabel',board:'boardLabel',dlgX:'close'})) $(id).setAttribute('aria-label',text(key));
   document.querySelector('.game-sidebar')?.setAttribute('aria-label',text('gameNavigationLabel'));
@@ -2091,6 +2084,7 @@ function enterComment(){
   const gameRecord = gameRecordSnapshot();
   commentContext = {level: lv + 1, result: phase, elapsed_seconds: Math.min(999, roundSnapshot()?.elapsed_seconds ?? elapsed), play_seconds:gameRecord.total_play_seconds, game_record:gameRecord};
   $('gamePage').hidden = true; $('admin').hidden = true; $('commentPage').hidden = false;
+  $('gameLanguage').hidden = true;
   if (!commentSubmitting) {
     $('commentName').value = typeof commentDraft.nickname === 'string' ? commentDraft.nickname.slice(0, 60) : '';
     $('commentBody').value = typeof commentDraft.body === 'string' ? commentDraft.body.slice(0, 2000) : '';
@@ -2104,6 +2098,7 @@ function leaveComment(){
   if (t0 && phase === 'playing') t0 += paused;
   fuses.forEach(fuse => fuse.end += paused);
   commentOpenedAt = 0; $('commentPage').hidden = true;
+  $('gameLanguage').hidden = false;
   $('gamePage').hidden = false; render(); window.scrollTo(0, 0);
 }
 function submissionId(){
@@ -2538,9 +2533,9 @@ function showEndDialog(){
   dialogKind = 'end';
   if (phase === 'passed') {
     const next = lv < LEVELS.length - 1;
-    dlg(text('winTitle'), '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}, {l:text('close')}]);
+    dlg(text('winTitle'), '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}]);
   } else {
-    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}, {l: text('close')}]);
+    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}), [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}]);
   }
 }
 
@@ -2644,7 +2639,7 @@ function refreshGameDialog(){
  else if (dialogKind === 'about') showAbout();
  focus?.focus();
 }
-function showAbout(){ dlg(text('aboutTitle'),aboutHTML(),[{l:text('close'),pri:1}]); dialogKind = 'about'; }
+function showAbout(){ dlg(text('aboutTitle'),aboutHTML(),[]); dialogKind = 'about'; }
 function dlg(title, body, btns){
   closeMenus();
   $('dlgT').innerHTML = markdownInline(title); $('dlgB').innerHTML = body; $('dlgB').classList.add('md-content'); $('dlgB').scrollTop = 0;
@@ -2652,7 +2647,7 @@ function dlg(title, body, btns){
   dlgActs = btns.map(b => b.a);
   const d = $('dlg');
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
-  ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn'))?.focus();
+  ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn') || $('dlgX')).focus();
 }
 function closeDlg(){ dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
 $('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
