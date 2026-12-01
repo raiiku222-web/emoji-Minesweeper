@@ -263,6 +263,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
   <div class="play-layout">
   <aside class="game-sidebar" aria-label="游戏导航">
     <nav class="side-buttons" aria-label="游戏功能">
+      <button class="btn" id="bTutorial" type="button">新手教程</button>
       <button class="btn" id="bRules" type="button" aria-expanded="false" aria-controls="rulesPanel">游戏规则</button>
       <button class="btn" id="bLevels" type="button" aria-expanded="false" aria-controls="levelsPanel">关卡选择</button>
       <button class="btn" id="bRecord" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mineRecord">地雷记录</button>
@@ -1668,7 +1669,16 @@ const TUTORIAL_COPY_FIELDS = [
   }
 ];
 const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
-COPY_FIELDS.push({label:'新手教学关卡（暂未上线）',fields:TUTORIAL_COPY_FIELDS});
+// Older published text and drafts retain removed fields. Ignore only these
+// known retired keys so the rest of the author's content can still load.
+const RETIRED_TUTORIAL_COPY_KEYS = new Set([
+  'tutorialHintZero', 'tutorialHintNumber', 'tutorialHintModeEnabled',
+  'tutorialHintMode', 'tutorialHintModeOff', 'tutorialHintShortcut',
+  'tutorialHintDefuseRange', 'tutorialHintDefuseTarget', 'tutorialHintIgnite',
+  'tutorialHintReview', 'tutorialPageHint', 'tutorialPageMenu',
+  'tutorialPageRestart', 'tutorialPageSecond', 'tutorialPageReport'
+]);
+COPY_FIELDS.push({label:'新手教学关卡',fields:TUTORIAL_COPY_FIELDS});
 COPY_SCHEMA.push(...TUTORIAL_COPY_FIELDS);
 const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
 const COPY_STORAGE = 'emojims.web.copy.v1';
@@ -1676,6 +1686,7 @@ function validateCopy(value){
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('请选择有效的文字备份文件。');
   const result = {};
   for (const [key, text] of Object.entries(value)) {
+    if (RETIRED_TUTORIAL_COPY_KEYS.has(key)) continue;
     if (!Object.hasOwn(COPY_DEFAULTS, key) || typeof text !== 'string' || text.length > 10000) throw new Error('文字备份包含无法识别的内容，请使用本后台导出的备份。');
     result[key] = text;
   }
@@ -2192,6 +2203,7 @@ function validateJaCopy(value, complete = false){
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('请选择有效的日语文字备份。');
   const result = {};
   for (const [key, source] of Object.entries(value)) {
+    if (RETIRED_TUTORIAL_COPY_KEYS.has(key)) continue;
     if (!Object.hasOwn(JA_ALL_DEFAULTS, key) || typeof source !== 'string' || source.length > 10000) throw new Error('日语文字包含无法识别的字段或超长内容。');
     const tokens = text => [...new Set(text.match(/\{\w+\}/g) || [])].sort().join(',');
     if (tokens(source) !== tokens(JA_ALL_DEFAULTS[key])) throw new Error('请保留日语文字中的占位内容：' + key + '（' + tokens(JA_ALL_DEFAULTS[key]) + '）。');
@@ -2573,6 +2585,7 @@ function applyCopy(){
   if (lastExplosion?.reasonKey) lastExplosion.reason = text(lastExplosion.reasonKey);
   renderSoundControl();
   document.title = text('title');
+  $('bTutorial').textContent = gameLocale === 'ja' ? 'チュートリアル' : '新手教程';
   for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', bRules: 'rulesTitle', bLevels: 'levelSelectTitle', levelsT: 'levelSelectTitle', bRecord: 'recordMenu', bAbout: 'aboutMenu', lrT: 'learnTitle', bPrev: 'prev'})) applyFormattedCopy(id, key);
   $('bNext').setAttribute('aria-label', text('next'));
   $('bNext').title = text('next');
@@ -2589,7 +2602,7 @@ function fillCopyEditor(value){
   updateEditorLocaleUI();
   const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
   const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key))})).filter(group => group.fields.length);
-  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。保存草稿后点击“更新到线上”（日文为“更新日语版本”），联网的教学测试版会在约 5 秒内同步。仅保存草稿不会改变测试版。教学关卡仍不会上线正式游戏前台。组合 Emoji、读音和汉字由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
+  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。保存草稿后点击“更新到线上”（日文为“更新日语版本”），线上教学关卡与测试版会在约 5 秒内同步。仅保存草稿不会改变玩家看到的文字。组合 Emoji、读音和汉字由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
     const sections = ruleSections(value.rules, value.controls);
     const source = field.key === 'rules' ? rulesMarkdown(sections.rules) : field.key === 'controls' ? sections.controls : value[field.key];
@@ -3446,6 +3459,22 @@ document.addEventListener('keydown', ev => {
   if (ev.altKey && (ev.key === 'g' || ev.key === 'G')) { ev.preventDefault(); openSidePanel('levels'); }
   if (ev.altKey && (ev.key === 'h' || ev.key === 'H')) { ev.preventDefault(); openSidePanel('rules'); }
 });
+// Tutorial completion is separate from all saved game progress and editor drafts.
+const TUTORIAL_VISIT_KEY = 'emojims.web.tutorial.v1';
+function tutorialURL(){
+ const target=new URL('tutorial.html',location.href);target.searchParams.set('lang',gameLocale);return target.href;
+}
+$('bTutorial').addEventListener('click',()=>{location.assign(tutorialURL());});
+function enterFirstVisitTutorial(){
+ if(location.protocol!=='https:'||location.hostname!=='raiiku222-web.github.io'||!decodeURIComponent(location.pathname).endsWith('/Emoji Minesweeper.html'))return;
+ // Direct links to administrative, comment and authentication screens stay on those screens.
+ if(location.hash||new URLSearchParams(location.search).has('admin'))return;
+ const returning=new URLSearchParams(location.search).get('tutorial')==='done';
+ if(returning){try{if(!localStorage.getItem(TUTORIAL_VISIT_KEY))localStorage.setItem(TUTORIAL_VISIT_KEY,'visited');}catch(e){}return;}
+ try{if(localStorage.getItem(TUTORIAL_VISIT_KEY))return;}catch(e){}
+ location.replace(tutorialURL());
+}
+enterFirstVisitTutorial();
 let rz = null;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (G) layout(); }, 120); });
 applyCopy();
