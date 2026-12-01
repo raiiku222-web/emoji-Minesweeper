@@ -2123,7 +2123,29 @@ Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => 
 const JA_SCHEMA = [...COPY_SCHEMA, ...JA_EXTRA_FIELDS];
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
 const ZH_UI_DEFAULTS = {
- winTitle:'恭喜过关',soundOn:'音效：开',soundOff:'音效：关',previousLevelLabel:'上一关',rulesCloseLabel:'关闭游戏规则',levelsCloseLabel:'关闭关卡选择',gameNavigationLabel:'游戏导航',gameFunctionsLabel:'游戏功能',aboutNavigationLabel:'关于作品',boardLabel:'棋盘',remainingMinesLabel:'剩余雷格',fuseSecondsLabel:'引线剩余秒数',elapsedSecondsLabel:'用时秒数',cellPositionLabel:'{row}行{column}列，',cellBlankLabel:'空白',cellExplodedLabel:'，爆炸',cellBurningLabel:'，引线燃烧中',cellDefusedLabel:'，已解除',cellFlaggedLabel:'，已标旗',cellWrongFlagLabel:'（标错）',cellMineLabel:'，雷',countdownCutLabel:'−3 秒',wrongFlagPenalty:'{reason}，倒计时缩短 3 秒。'
+  "winTitle": "恭喜过关",
+  "soundOn": "音效：开",
+  "soundOff": "音效：关",
+  "previousLevelLabel": "上一关",
+  "rulesCloseLabel": "关闭游戏规则",
+  "levelsCloseLabel": "关闭关卡选择",
+  "gameNavigationLabel": "游戏导航",
+  "gameFunctionsLabel": "游戏功能",
+  "aboutNavigationLabel": "关于作品",
+  "boardLabel": "棋盘",
+  "remainingMinesLabel": "剩余地雷",
+  "fuseSecondsLabel": "爆炸倒计时剩余秒数",
+  "elapsedSecondsLabel": "用时秒数",
+  "cellPositionLabel": "{row}行{column}列，",
+  "cellBlankLabel": "空白",
+  "cellExplodedLabel": "，爆炸",
+  "cellBurningLabel": "，引线燃烧中",
+  "cellDefusedLabel": "，已解除",
+  "cellFlaggedLabel": "，已标旗",
+  "cellWrongFlagLabel": "（标错）",
+  "cellMineLabel": "，雷",
+  "countdownCutLabel": "−3 秒",
+  "wrongFlagPenalty": "{reason}，倒计时缩短 3 秒。"
 };
 const GAME_LOCALE_STORAGE = COPY_STORAGE + '.game-locale.v1';
 const JA_LIVE_STORAGE = COPY_STORAGE + '.ja.published.v1';
@@ -2572,14 +2594,14 @@ function applyCopy(){
   if ($('dlg').open) refreshGameDialog();
 }
 function editorMessage(message){ $('adminMessage').textContent = message; }
-// Empty tutorial items stay out of the editor, while their exact values are
-// retained for draft saves, language switches and older published documents.
-let emptyTutorialEditorValues = new Map();
+// Removed bilingual editor rows retain their values for compatible imports and saves.
+const REMOVED_BILINGUAL_EDITOR_KEYS = new Set(["commentRequired", "tutorialPracticeLabel", "tutorialPracticeFrameTitle", "tutorialPracticeRegionLabel", "tutorialRemainingMinesLabel", "tutorialFuseSecondsLabel", "tutorialElapsedSecondsLabel", "tutorialBoardLabel"]);
+let hiddenEditorValues = new Map();
 function fillCopyEditor(value){
-  emptyTutorialEditorValues = new Map(TUTORIAL_COPY_FIELDS.filter(field => typeof value[field.key] === 'string' && !value[field.key].trim()).map(field => [field.key,value[field.key]]));
+  hiddenEditorValues = new Map(editorSchema().filter(field => REMOVED_BILINGUAL_EDITOR_KEYS.has(field.key) || (TUTORIAL_COPY_KEYS.has(field.key) && typeof value[field.key] === 'string' && !value[field.key].trim())).map(field => [field.key,value[field.key]]));
   updateEditorLocaleUI();
   const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
-  const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key) && !emptyTutorialEditorValues.has(field.key))})).filter(group => group.fields.length);
+  const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key) && !hiddenEditorValues.has(field.key))})).filter(group => group.fields.length);
   $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。保存草稿后点击“更新到线上”（日文为“更新日语版本”），线上教学关卡与测试版会在约 5 秒内同步。仅保存草稿不会改变玩家看到的文字。组合 Emoji、读音和汉字由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
     const sections = ruleSections(value.rules, value.controls);
@@ -2602,7 +2624,7 @@ function renderRecordEditorPreview(){
 }
 function readCopyEditor(){
   const base = editorLocale === 'ja' ? (jaContent.draft?.copy || jaContent.copy) : (savedDraft?.copy || copy);
-  const value = Object.fromEntries(editorSchema().map(field => [field.key, RETIRED_COPY.has(field.key) ? base[field.key] : emptyTutorialEditorValues.has(field.key) ? emptyTutorialEditorValues.get(field.key) : $('copy-' + field.key).value]));
+  const value = Object.fromEntries(editorSchema().map(field => [field.key, RETIRED_COPY.has(field.key) ? base[field.key] : hiddenEditorValues.has(field.key) ? hiddenEditorValues.get(field.key) : $('copy-' + field.key).value]));
   return editorLocale === 'ja' ? validateJaCopy(value,true) : validateCopy(value);
 }
 function saveCopyEditor(){
