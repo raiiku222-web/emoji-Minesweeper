@@ -248,6 +248,8 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 /* 失败弹窗在手机和电脑上均使用等宽、上下排列的按钮。 */
 .dlg.failure-dialog .dfoot:has(>.btn:nth-child(2)){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .dlg.failure-dialog .dfoot .btn{width:100%}
+.tutorial-copy-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.tutorial-copy-nav a{padding:8px 12px;border:1px solid #a5bbdb;border-radius:5px;background:#eff5ff;color:#234e82;font-size:13px;font-weight:700;text-decoration:none;line-height:1.5;overflow-wrap:anywhere}.tutorial-copy-nav a:focus-visible{outline:2px solid #345a9b;outline-offset:2px}
+.tutorial-copy-heading{scroll-margin-top:20px;grid-column:1/-1;margin:16px 0 0;padding:12px 14px;border-left:5px solid #345a9b;background:#e6edf8;color:#193b6b;font-size:19px;line-height:1.5;font-weight:800}
 </style>
 </head>
 <body>
@@ -996,6 +998,678 @@ const RECORD_DIALOG_KEYS = new Set(RECORD_DIALOG_GROUP.fields.map(field => field
 const RULES_FIELD = COPY_SCHEMA.find(field => field.key === 'rules');
 const LEGACY_RULES = RULES_FIELD.value;
 RULES_FIELD.value = LEGACY_RULES.split('\n').map((line, i) => `${i + 1}. ${line}`).join('\n');
+/* 后台预备文案：这里只注册编辑字段，不创建或启用前台教学关卡。 */
+const TUTORIAL_COPY_FIELDS = [
+  {
+    "key": "tutorialZeroTitle",
+    "label": "步骤 1 · 标题",
+    "value": "先展开安全区",
+    "ja": "安全な範囲を開こう",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialZeroBody",
+    "label": "步骤 1 · 展开安全区说明",
+    "value": "周围没有雷格的格子，可以展开安全区。点开高亮格试试。",
+    "ja": "周囲に地雷がないマスを開くと、安全な範囲が広がります。光るマスをタップ。",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialNumberTitle",
+    "label": "步骤 2 · 标题",
+    "value": "安全区展开了，再看看 2",
+    "ja": "安全な範囲が開いた！ 次は 2",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialNumberBody",
+    "label": "步骤 2 · 数字含义说明",
+    "value": "以 2 为中心，周围 8 格有 2 个雷格，不含自身。这一圈只剩两格没翻开，所以它们都是雷格。点 2 继续。",
+    "ja": "2 を囲む 8 マスに地雷が 2 つ。数字自身は含みません。この範囲で未開封は 2 マスだけなので、両方が地雷です。2 をタップ。",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialModeTitle",
+    "label": "步骤 3 · 标题",
+    "value": "插旗方法一：标旗模式",
+    "ja": "旗の立て方 ① 旗モード",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialModeEnabledBody",
+    "label": "步骤 3 · 开启模式后",
+    "value": "点高亮的 🍂，给第一个雷格插旗。",
+    "ja": "光る 🍂 をタップして、最初の地雷に旗を。",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialModeBody",
+    "label": "步骤 3 · 开启模式前",
+    "value": "先点“标旗模式”开启，再点 🍂。",
+    "ja": "旗モードをオンにして、🍂 をタップ。",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialModeOffTitle",
+    "label": "步骤 4 · 标题",
+    "value": "插旗方法二：先关闭模式",
+    "ja": "旗の立て方 ② モードをオフ",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialModeOffBody",
+    "label": "步骤 4 · 关闭模式说明",
+    "value": "点击上方“标旗模式”关闭，再试另一种插旗方式。",
+    "ja": "上の旗モードをオフにして、別の立て方を試そう。",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialShortcutTitle",
+    "label": "步骤 5 · 标题",
+    "value": "插旗方法二：右键 / 长按",
+    "ja": "旗の立て方 ② 右クリック / 長押し",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialShortcutBody",
+    "label": "步骤 5 · 右键或长按说明",
+    "value": "给剩下的 ☂️ 插旗：电脑鼠标右键，手机触屏长按。",
+    "ja": "残った ☂️ に旗を。PC は右クリック、スマホは長押し。",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialReviewTitle",
+    "label": "复习雷组 · 标题",
+    "value": "找出学过的雷组",
+    "ja": "覚えたペアを探そう",
+    "section": "第二关 · 复习与解除引线",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialReviewBody",
+    "label": "复习雷组 · 说明",
+    "value": "🍂☂️ 横着从左往右读。给两格插旗。",
+    "ja": "横並びの 🍂☂️ は左から右へ。両方に旗を。",
+    "section": "第二关 · 复习与解除引线",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialIgniteTitle",
+    "label": "点燃引线 · 标题",
+    "value": "试试解除引线",
+    "ja": "導火線を解除してみよう",
+    "section": "第二关 · 复习与解除引线",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialIgniteModeOnBody",
+    "label": "点燃引线 · 模式开启时",
+    "value": "关闭标旗模式，点开 👕。",
+    "ja": "旗モードをオフにして 👕 を開こう。",
+    "section": "第二关 · 复习与解除引线",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialIgniteBody",
+    "label": "点燃引线 · 模式关闭时",
+    "value": "点开 👕。",
+    "ja": "👕 を開いてみよう。",
+    "section": "第二关 · 复习与解除引线",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialDirectionHorizontal",
+    "label": "横排读向",
+    "value": "横着从左往右读。",
+    "ja": "横並びは左から右へ。",
+    "section": "第二关 · 复习与解除引线",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialDirectionDiagonal",
+    "label": "斜排读向",
+    "value": "斜着从上往下读。",
+    "ja": "斜めは上から下へ。",
+    "section": "第二关 · 复习与解除引线",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialDefuseTitle",
+    "label": "解除引线 · 标题",
+    "value": "给另一半插旗！",
+    "ja": "相手に旗を！",
+    "section": "第二关 · 复习与解除引线",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialDefuseBody",
+    "label": "解除引线 · 说明",
+    "value": "给未翻开的另一半插旗，别翻开。",
+    "ja": "未開封の相手に旗を。開かないでね。",
+    "section": "第二关 · 复习与解除引线",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPassFirstBody",
+    "label": "第一关通关说明",
+    "value": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两格组成雷组。",
+    "ja": "斜めは上から下へ。🍂「おちば」＋☂️「かさ」に禁止語「ばか」が隠れているので、この 2 マスが地雷ペアです。",
+    "section": "两关通关说明与按钮",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPassSecondBody",
+    "label": "第二关通关说明",
+    "value": "给两格插旗，或点燃一格后给另一半插旗，都能拆除雷组。接下来，词会越来越多，读音提示会越来越少。",
+    "ja": "両方に旗を立てるか、導火線を点けて相手に旗を立てれば解除できます。この先は言葉が増え、読み方のヒントが減っていきます。",
+    "section": "两关通关说明与按钮",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPassNext",
+    "label": "第一关下一步按钮",
+    "value": "试试另一个拆地雷的方法",
+    "ja": "別の解除方法も試してみよう",
+    "section": "两关通关说明与按钮",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPassFinish",
+    "label": "第二关开始实战按钮",
+    "value": "完成练习，开始实战",
+    "ja": "練習完了！ 本番に挑戦",
+    "section": "两关通关说明与按钮",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPassFirstTitle",
+    "label": "第一关通关标题",
+    "value": "恭喜通过！",
+    "ja": "クリア！",
+    "section": "两关通关说明与按钮",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPassSecondTitle",
+    "label": "第二关通关标题",
+    "value": "恭喜通过！",
+    "ja": "クリア！",
+    "section": "两关通关说明与按钮",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialRetryTitle",
+    "label": "重试标题",
+    "value": "再试一次",
+    "ja": "もう一度",
+    "section": "第二关 · 爆炸后重试",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialRetryTimeout",
+    "label": "超时后说明",
+    "value": "时间到。下次给另一半插旗。",
+    "ja": "時間切れ。次は相手に旗を。",
+    "section": "第二关 · 爆炸后重试",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialRetryOpened",
+    "label": "翻开另一半后说明",
+    "value": "另一半要插旗，不能翻开。",
+    "ja": "相手は開かず、旗を立てよう。",
+    "section": "第二关 · 爆炸后重试",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialRetryButton",
+    "label": "重试按钮",
+    "value": "再试一次",
+    "ja": "もう一度",
+    "section": "第二关 · 爆炸后重试",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintZero",
+    "label": "安全区线索",
+    "value": "周围没有雷格，会自动展开安全区。",
+    "ja": "周囲に地雷がなければ、安全な範囲が開きます。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintNumber",
+    "label": "数字线索",
+    "value": "数字数的是雷格，不是雷组。",
+    "ja": "数字はペア数ではなく、地雷マスの数。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintModeEnabled",
+    "label": "已开启标旗模式的线索",
+    "value": "点亮着的 🍂 插旗。",
+    "ja": "光る 🍂 をタップして旗を。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintMode",
+    "label": "未开启标旗模式的线索",
+    "value": "开启上方的标旗模式。",
+    "ja": "上の旗モードをオンにしよう。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintModeOff",
+    "label": "关闭模式线索",
+    "value": "点击亮着的标旗模式，把它关闭。",
+    "ja": "オンになっている旗モードをタップしてオフに。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintShortcut",
+    "label": "快捷插旗线索",
+    "value": "不用开标旗模式：右键或长按 ☂️。",
+    "ja": "旗モードは不要。☂️ を右クリック、または長押し。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintDefuseRange",
+    "label": "引线范围线索",
+    "value": "另一半在引线周围 8 格内。",
+    "ja": "相手は導火線の周囲 8 マス。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintDefuseTarget",
+    "label": "引线目标线索",
+    "value": "给 {emoji} 插旗。",
+    "ja": "{emoji} に旗を立てよう。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": "请保留占位内容：{emoji}"
+  },
+  {
+    "key": "tutorialHintIgnite",
+    "label": "点燃引线线索",
+    "value": "点开 👕，再给另一半插旗。",
+    "ja": "👕 を開き、相手に旗を。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialHintReview",
+    "label": "复习雷组线索",
+    "value": "电脑右键、手机长按，也能插旗。",
+    "ja": "PC は右クリック、スマホは長押しでも旗を立てられます。",
+    "section": "求助与停留提示",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackOpenedMine",
+    "label": "翻开雷格后误插旗",
+    "value": "已翻开的格子不能插旗，标另一半。",
+    "ja": "開いたマスには旗を立てられません。相手に旗を。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackFinishFuse",
+    "label": "尚有引线未解除",
+    "value": "先解除当前引线。",
+    "ja": "まず、この導火線を解除しよう。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackZeroFirst",
+    "label": "还未展开安全区",
+    "value": "先点高亮的安全格。",
+    "ja": "まず、光る安全なマスをタップ。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackModeOffFirst",
+    "label": "还未关闭标旗模式",
+    "value": "先关闭标旗模式，再练右键或长按。",
+    "ja": "旗モードをオフにしてから、右クリックか長押しを試そう。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackNumberFirst",
+    "label": "还未查看数字",
+    "value": "点一下蓝框里的 2。",
+    "ja": "青枠の 2 をタップ。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackModeFirst",
+    "label": "未按标旗模式操作",
+    "value": "这次用标旗模式：开启后点 🍂。",
+    "ja": "まずは旗モード。オンにして 🍂 をタップ。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackShortcutFirst",
+    "label": "未用快捷方式插旗",
+    "value": "这次用右键或长按给 ☂️ 插旗。",
+    "ja": "今度は ☂️ を右クリック、または長押し。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackSolo",
+    "label": "给独立诱饵插旗",
+    "value": "单独的 🍂 没有组成敏感词，是安全格。",
+    "ja": "この 🍂 は禁止語になる相手がいないので安全。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackNotPair",
+    "label": "给安全格插旗",
+    "value": "这格是安全格，找相邻的雷组。",
+    "ja": "ここは安全。隣り合うペアを探そう。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackTryFuse",
+    "label": "新雷组需要练习引线",
+    "value": "试试另一种方法：点开 👕。",
+    "ja": "別の方法も試そう。👕 を開いてみよう。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackRetryFirst",
+    "label": "需先点击重试",
+    "value": "点“再试一次”继续。",
+    "ja": "「もう一度」で再開。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFinishedSkippedTitle",
+    "label": "跳过后的标题",
+    "value": "已跳过练习",
+    "ja": "練習をスキップしました",
+    "section": "跳过与练习完成",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFinishedTitle",
+    "label": "完成后的标题",
+    "value": "你已经会拆雷了！",
+    "ja": "解除できました！",
+    "section": "跳过与练习完成",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFinishedSkippedBody",
+    "label": "跳过后的说明",
+    "value": "随时可以重玩。",
+    "ja": "いつでもやり直せます。",
+    "section": "跳过与练习完成",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFinishedBody",
+    "label": "完成后的说明",
+    "value": "接下来，词会越来越多，读音提示会越来越少。",
+    "ja": "この先は言葉が増え、読み方のヒントが減っていきます。",
+    "section": "跳过与练习完成",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFinishedReplay",
+    "label": "重玩按钮",
+    "value": "再玩一次",
+    "ja": "もう一度遊ぶ",
+    "section": "跳过与练习完成",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageSteps",
+    "label": "步骤进度说明",
+    "value": "本关五步练习",
+    "ja": "5 ステップの練習",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageHint",
+    "label": "求助按钮",
+    "value": "给我线索",
+    "ja": "ヒント",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageSkip",
+    "label": "跳过按钮",
+    "value": "跳过本关",
+    "ja": "スキップ",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageKicker",
+    "label": "提示框顶部关卡名",
+    "value": "练习 {level} / 2 · {topic}",
+    "ja": "練習 {level} / 2 · {topic}",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": "请保留占位内容：{level}、{topic}"
+  },
+  {
+    "key": "tutorialPageMenu",
+    "label": "试玩菜单标题",
+    "value": "试玩菜单",
+    "ja": "テストメニュー",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageRestart",
+    "label": "重玩第一关按钮",
+    "value": "重玩第 1 关",
+    "ja": "ステージ 1 をやり直す",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageSecond",
+    "label": "直接练拆雷按钮",
+    "value": "直接练拆雷",
+    "ja": "解除を練習する",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageReport",
+    "label": "导出记录按钮",
+    "value": "导出试玩记录",
+    "ja": "テスト記録を保存",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageTitle",
+    "label": "页面标题",
+    "value": "Emoji Minesweeper",
+    "ja": "絵文字マインスイーパー",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageTagline",
+    "label": "标题后缀",
+    "value": "边玩边学",
+    "ja": "遊んで覚えよう",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageSubtitle",
+    "label": "页面副标题",
+    "value": "独立测试版 · 两关小练习",
+    "ja": "独立テスト版 · 2 つのミニステージ",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageDocumentTitle",
+    "label": "浏览器标题",
+    "value": "新手教程测试版 · 边玩边学",
+    "ja": "チュートリアル・遊んで覚えよう",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageProgress",
+    "label": "雷组完成数",
+    "value": "地雷组 {done} / {total}",
+    "ja": "地雷ペア {done} / {total}",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": "请保留占位内容：{done}、{total}"
+  },
+  {
+    "key": "tutorialPageCountdown",
+    "label": "引线倒计时",
+    "value": "剩余 {seconds} 秒",
+    "ja": "残り {seconds} 秒",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": "请保留占位内容：{seconds}"
+  },
+  {
+    "key": "tutorialPageFirstTopic",
+    "label": "第一关主题名",
+    "value": "数字与雷组",
+    "ja": "数字とペア",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPageSecondTopic",
+    "label": "第二关主题名",
+    "value": "引线与应用",
+    "ja": "導火線と応用",
+    "section": "页面、菜单与状态文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPracticeLabel",
+    "label": "实战顶部说明",
+    "value": "本地实战 · 不上传记录",
+    "ja": "ローカル練習 · 記録は送信されません",
+    "section": "实战衔接文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPracticeBack",
+    "label": "返回教程按钮",
+    "value": "返回教程",
+    "ja": "練習に戻る",
+    "section": "实战衔接文字",
+    "block": false,
+    "hint": ""
+  }
+];
+const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
+COPY_FIELDS.push({label:'新手教学关卡（暂未上线）',fields:TUTORIAL_COPY_FIELDS});
+COPY_SCHEMA.push(...TUTORIAL_COPY_FIELDS);
 const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
 const COPY_STORAGE = 'emojims.web.copy.v1';
 function validateCopy(value){
@@ -1460,6 +2134,7 @@ const JA_EXTRA_FIELDS = [
     "value": "{reason}、残り時間が 3 秒短くなりました。"
   }
 ];
+Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => [field.key,field.ja])));
 const JA_SCHEMA = [...COPY_SCHEMA, ...JA_EXTRA_FIELDS];
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
 const ZH_UI_DEFAULTS = {
@@ -1875,7 +2550,7 @@ function ruleSections(value, controls){
 }
 let sidePanel = '', recordOpenedAt = 0;
 function updateRulesToggle(){ $('rulesBody').hidden = false; }
-const BLOCK_COPY = new Set(['rules', 'controls', 'about', 'failureBody', 'commentIntro', 'commentPrivacy', 'readingsIntro', 'recordEmpty', 'recordCollectedEmpty']);
+const BLOCK_COPY = new Set([...TUTORIAL_COPY_FIELDS.filter(field => field.block).map(field => field.key), 'rules', 'controls', 'about', 'failureBody', 'commentIntro', 'commentPrivacy', 'readingsIntro', 'recordEmpty', 'recordCollectedEmpty']);
 function copyHTML(key, values = {}){
   const safeValues = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value).replace(/[\\*_`]/g, '\\$&')]));
   const sections = ruleSections(text('rules'), text('controls'));
@@ -1914,11 +2589,12 @@ function fillCopyEditor(value){
   updateEditorLocaleUI();
   const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
   const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key))})).filter(group => group.fields.length);
-  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}<div class="copy-grid">${group.fields.map(field => {
+  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。这里只保存教学文案，更新文字不会启用游戏前台的教学关卡。组合 Emoji、读音和计数由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
     const sections = ruleSections(value.rules, value.controls);
     const source = field.key === 'rules' ? rulesMarkdown(sections.rules) : field.key === 'controls' ? sections.controls : value[field.key];
-    return `<div class="copy-field${block ? ' wide' : ''}"><label class="copy-field-title" for="${id}">${esc(field.label)}</label><div class="field-workspace">
+    const sectionHeading = field.section && (fieldIndex === 0 || group.fields[fieldIndex - 1].section !== field.section) ? `<h3 class="tutorial-copy-heading" id="tutorial-section-${field.key}">${esc(field.section)}</h3>` : '';
+    return `${sectionHeading}<div class="copy-field${block ? ' wide' : ''}"><label class="copy-field-title" for="${id}">${esc(field.label)}</label><div class="field-workspace">
       <div class="edit-pane"><div class="pane-heading"><span class="pane-badge">编辑文字</span><span>可修改</span></div>
       <div class="md-toolbar" role="group" aria-label="${esc(field.label)}格式"><button type="button" data-md-action="bold" data-field="${field.key}" aria-label="加粗${esc(field.label)}"><strong>B</strong> 加粗</button>${block ? `<button type="button" data-md-action="heading" data-field="${field.key}">大标题</button><button type="button" data-md-action="subheading" data-field="${field.key}">小标题</button><button type="button" data-md-action="number" data-field="${field.key}">编号列表</button>` : ''}</div>
       <textarea id="${id}" name="${field.key}" class="${block ? '' : 'md-inline-input'}" rows="${field.key === 'rules' ? 12 : block ? 4 : 2}" maxlength="10000" aria-describedby="${hint}">${esc(source)}</textarea>
@@ -2011,6 +2687,8 @@ $('copyForm').addEventListener('input', event => {
   copyEditorChanged(event.target?.name);
 });
 $('copyFields').addEventListener('click', event => {
+  const tutorialSection = event.target.closest('a[href^="#tutorial-section-"]');
+  if (tutorialSection) { event.preventDefault(); $(tutorialSection.getAttribute('href').slice(1))?.scrollIntoView({block:'start'}); return; }
   const section = event.target.closest('button[data-copy-section]');
   if (section && /^\d+$/.test(section.dataset.copySection || '')) { $('copy-section-' + section.dataset.copySection)?.scrollIntoView({block:'start'}); return; }
   const button = event.target.closest('button[data-md-action]'); if (!button) return;
