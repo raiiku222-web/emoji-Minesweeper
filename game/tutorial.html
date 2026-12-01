@@ -285,7 +285,6 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
 .discovery-feedback{width:100%;line-height:1.6;color:#944009;font-size:13px;font-weight:700}
 .discovery-feedback .number-note{color:#354568}
 .discovery-feedback:not(:empty){padding-top:8px;margin-top:8px;border-top:1px solid #e8d6bb;color:#87400c}
-.discovery-progress{margin:0;width:100%;font-size:13px;color:#555;font-weight:700;display:flex;gap:10px;flex-wrap:wrap}
 .discovery-preview .c:not(.o) .e{font-size:calc(var(--cs)*.46);transform:translateY(-.14em)}
 .discovery-preview .cell-reading{position:absolute;left:0;bottom:3px;width:100%;font:700 clamp(9px,calc(var(--cs)*.2),12px)/1.2 sans-serif;white-space:nowrap;color:#222;pointer-events:none}
 .discovery-preview .c.number-range{background:#edf3f8}
@@ -353,7 +352,6 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
     </section>
   </aside>
   <div class="game-column" id="gameColumn">
-<p id="discoveryProgress" class="discovery-progress"></p>
   <div class="win" id="win">
     <nav class="menubar" aria-label="关于作品"><button class="mb" id="bAbout" type="button">关于本作</button></nav>
     <div class="head sunken">
@@ -1555,24 +1553,6 @@ const TUTORIAL_COPY_FIELDS = [
     "hint": "请保留占位内容：{level}、{topic}"
   },
   {
-    "key": "tutorialPageTitle",
-    "label": "页面标题",
-    "value": "Emoji Minesweeper",
-    "ja": "絵文字マインスイーパー",
-    "section": "页面、菜单与状态文字",
-    "block": false,
-    "hint": ""
-  },
-  {
-    "key": "tutorialPageTagline",
-    "label": "标题后缀",
-    "value": "边玩边学",
-    "ja": "遊んで覚えよう",
-    "section": "页面、菜单与状态文字",
-    "block": false,
-    "hint": ""
-  },
-  {
     "key": "tutorialPageSubtitle",
     "label": "页面副标题",
     "value": "独立测试版 · 两关小练习",
@@ -1589,15 +1569,6 @@ const TUTORIAL_COPY_FIELDS = [
     "section": "页面、菜单与状态文字",
     "block": false,
     "hint": ""
-  },
-  {
-    "key": "tutorialPageProgress",
-    "label": "雷组完成数",
-    "value": "地雷组 {done} / {total}",
-    "ja": "地雷ペア {done} / {total}",
-    "section": "页面、菜单与状态文字",
-    "block": false,
-    "hint": "请保留占位内容：{done}、{total}"
   },
   {
     "key": "tutorialPageCountdown",
@@ -1761,7 +1732,8 @@ const RETIRED_TUTORIAL_COPY_KEYS = new Set([
   'tutorialHintMode', 'tutorialHintModeOff', 'tutorialHintShortcut',
   'tutorialHintDefuseRange', 'tutorialHintDefuseTarget', 'tutorialHintIgnite',
   'tutorialHintReview', 'tutorialPageHint', 'tutorialPageMenu',
-  'tutorialPageRestart', 'tutorialPageSecond', 'tutorialPageReport'
+  'tutorialPageRestart', 'tutorialPageSecond', 'tutorialPageReport',
+  'tutorialPageProgress', 'tutorialPageTitle', 'tutorialPageTagline'
 ]);
 COPY_FIELDS.push({label:'新手教学关卡',fields:TUTORIAL_COPY_FIELDS});
 COPY_SCHEMA.push(...TUTORIAL_COPY_FIELDS);
@@ -2683,10 +2655,14 @@ function applyCopy(){
   if ($('dlg').open) refreshGameDialog();
 }
 function editorMessage(message){ $('adminMessage').textContent = message; }
+// Empty tutorial items stay out of the editor, while their exact values are
+// retained for draft saves, language switches and older published documents.
+let emptyTutorialEditorValues = new Map();
 function fillCopyEditor(value){
+  emptyTutorialEditorValues = new Map(TUTORIAL_COPY_FIELDS.filter(field => typeof value[field.key] === 'string' && !value[field.key].trim()).map(field => [field.key,value[field.key]]));
   updateEditorLocaleUI();
   const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
-  const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key))})).filter(group => group.fields.length);
+  const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key) && !emptyTutorialEditorValues.has(field.key))})).filter(group => group.fields.length);
   $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。保存草稿后点击“更新到线上”（日文为“更新日语版本”），线上教学关卡与测试版会在约 5 秒内同步。仅保存草稿不会改变玩家看到的文字。组合 Emoji、读音和汉字由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
     const sections = ruleSections(value.rules, value.controls);
@@ -2709,7 +2685,7 @@ function renderRecordEditorPreview(){
 }
 function readCopyEditor(){
   const base = editorLocale === 'ja' ? (jaContent.draft?.copy || jaContent.copy) : (savedDraft?.copy || copy);
-  const value = Object.fromEntries(editorSchema().map(field => [field.key, RETIRED_COPY.has(field.key) ? base[field.key] : $('copy-' + field.key).value]));
+  const value = Object.fromEntries(editorSchema().map(field => [field.key, RETIRED_COPY.has(field.key) ? base[field.key] : emptyTutorialEditorValues.has(field.key) ? emptyTutorialEditorValues.get(field.key) : $('copy-' + field.key).value]));
   return editorLocale === 'ja' ? validateJaCopy(value,true) : validateCopy(value);
 }
 function saveCopyEditor(){
@@ -3807,12 +3783,10 @@ function discoveryPaint(){
     $('discoveryCoach').innerHTML=`<p class="discovery-kicker">${th('tutorialPageKicker',{level:discovery.level+1,topic:tc(discovery.level===0?'tutorialPageFirstTopic':'tutorialPageSecondTopic')})}</p>${segments}<h2 id="discoveryHeading">${heading}</h2><div class="discovery-body md-content">${body}</div>${extra}<div id="discoveryFeedback" class="discovery-feedback" role="status" aria-live="polite"></div>${actions}`;
     discovery.key=key;
   }
-  $('pageTitle').innerHTML=th('tutorialPageTitle')+`<span class="preview-title-detail"> · ${th('tutorialPageTagline')}</span>`;
+  $('pageTitle').innerHTML=copyHTML('title');
   $('pageSubtitle').textContent=tc('tutorialPageSubtitle');
-  document.title=tc('tutorialPageDocumentTitle');
+  document.title=tc('tutorialPageDocumentTitle')||text('title');
   $('discoveryFeedback').innerHTML=feedbackText();
-  const done=G.groups.filter((g,id)=>discoveryGroupDone(id)).length;
-  $('discoveryProgress').textContent=tc('tutorialPageProgress',{done,total:G.groups.length});
   $('status').hidden=true;$('bComment').hidden=true;
   const focus=discoveryGuideTarget();
   $('bFlag').classList.toggle('control-cue',focus.kind==='control'&&phase==='playing'&&!discovery.retry);
