@@ -1030,8 +1030,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialNumberBody",
     "label": "步骤 2 · 数字含义说明",
-    "value": "以 2 为中心，周围 8 格有 2 个雷格，不含自身。这一圈只剩两格没翻开，所以它们都是雷格。点 2 继续。",
-    "ja": "2 を囲む 8 マスに地雷が 2 つ。数字自身は含みません。この範囲で未開封は 2 マスだけなので、両方が地雷です。2 をタップ。",
+    "value": "以 2 为中心，周围 8 格有 2 个雷格，不含自身。这一圈只剩两格没翻开，所以它们都是雷格。",
+    "ja": "2 を囲む 8 マスに地雷が 2 つ。数字自身は含みません。この範囲で未開封は 2 マスだけなので、両方が地雷です。",
     "section": "第一关 · 安全区与两种插旗",
     "block": true,
     "hint": ""
@@ -1097,6 +1097,15 @@ const TUTORIAL_COPY_FIELDS = [
     "ja": "残った ☂️ に旗を。PC は右クリック、スマホは長押し。",
     "section": "第一关 · 安全区与两种插旗",
     "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialNumberContinue",
+    "label": "步骤 2 · 继续按钮",
+    "value": "知道了",
+    "ja": "わかった",
+    "section": "第一关 · 安全区与两种插旗",
+    "block": false,
     "hint": ""
   },
   {
@@ -1176,6 +1185,24 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "解除引线 · 说明",
     "value": "给未翻开的另一半插旗，别翻开。",
     "ja": "未開封の相手に旗を。開かないでね。",
+    "section": "第二关 · 复习与解除引线",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialReviewRemainingTitle",
+    "label": "解除新雷组后 · 剩余雷组标题",
+    "value": "找出学过的雷组",
+    "ja": "覚えたペアを探そう",
+    "section": "第二关 · 复习与解除引线",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialReviewRemainingBody",
+    "label": "解除新雷组后 · 剩余雷组说明",
+    "value": "还剩 🍂☂️，从左往右读，给两格插旗。",
+    "ja": "残りは 🍂☂️。左から右へ読み、両方に旗を。",
     "section": "第二关 · 复习与解除引线",
     "block": true,
     "hint": ""
@@ -1399,8 +1426,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackNumberFirst",
     "label": "还未查看数字",
-    "value": "点一下蓝框里的 2。",
-    "ja": "青枠の 2 をタップ。",
+    "value": "先阅读数字提示，再点“知道了”。",
+    "ja": "数字のヒントを読んで「わかった」をタップ。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1663,6 +1690,114 @@ const TUTORIAL_COPY_FIELDS = [
     "value": "返回教程",
     "ja": "練習に戻る",
     "section": "实战衔接文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPracticeFrameTitle",
+    "label": "实战框架说明",
+    "value": "本地实战练习",
+    "ja": "ローカル実戦練習",
+    "section": "实战衔接文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPracticeRegionLabel",
+    "label": "实战区域说明",
+    "value": "本地实战练习",
+    "ja": "ローカル実戦練習",
+    "section": "实战衔接文字",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFlagOn",
+    "label": "标旗模式 · 开启",
+    "value": "标旗模式：开",
+    "ja": "旗モード：オン",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFlagOff",
+    "label": "标旗模式 · 关闭",
+    "value": "标旗模式：关",
+    "ja": "旗モード：オフ",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialSoundOn",
+    "label": "音效开关 · 开启",
+    "value": "音效：开",
+    "ja": "サウンド：オン",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialSoundOff",
+    "label": "音效开关 · 关闭",
+    "value": "音效：关",
+    "ja": "サウンド：オフ",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialRestartLabel",
+    "label": "笑脸按钮说明",
+    "value": "重新开始本关",
+    "ja": "このステージをやり直す",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialRemainingMinesLabel",
+    "label": "地雷格数量说明",
+    "value": "剩余雷格",
+    "ja": "残り地雷マス",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialFuseSecondsLabel",
+    "label": "引线计时器说明",
+    "value": "引线剩余秒数",
+    "ja": "導火線の残り秒数",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialElapsedSecondsLabel",
+    "label": "游玩计时器说明",
+    "value": "用时秒数",
+    "ja": "経過秒数",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialBoardLabel",
+    "label": "教程棋盘说明",
+    "value": "教学棋盘",
+    "ja": "練習用ボード",
+    "section": "教学界面按钮与无障碍说明",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPrevious",
+    "label": "回顾 · 上一步按钮",
+    "value": "上一步",
+    "ja": "前のステップ",
+    "section": "教学界面按钮与无障碍说明",
     "block": false,
     "hint": ""
   }
@@ -2589,7 +2724,7 @@ function fillCopyEditor(value){
   updateEditorLocaleUI();
   const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
   const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key))})).filter(group => group.fields.length);
-  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。这里只保存教学文案，更新文字不会启用游戏前台的教学关卡。组合 Emoji、读音和计数由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
+  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。保存草稿后点击“更新到线上”（日文为“更新日语版本”），联网的教学测试版会在约 5 秒内同步。仅保存草稿不会改变测试版。教学关卡仍不会上线正式游戏前台。组合 Emoji、读音和汉字由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
     const sections = ruleSections(value.rules, value.controls);
     const source = field.key === 'rules' ? rulesMarkdown(sections.rules) : field.key === 'controls' ? sections.controls : value[field.key];
