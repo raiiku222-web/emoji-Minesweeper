@@ -8,7 +8,7 @@
 <style>
 /* VOICE: 老式 Windows 扫雷的那扇灰窗口——熟悉、无害、一本正经
    IDEA: 经典扫雷本身：凸起的灰格、红色数码管、黄色笑脸；只是格子里换成了 Emoji
-   PICTURE: 棋盘就是全部画面，随关卡从 5×5 长到 10×10
+   PICTURE: 棋盘就是全部画面，随关卡从 5×5 长到 9×9
    COLOUR and TYPE: #c0c0c0 灰、白/深灰斜面、数码管红、经典数字色；Tahoma 等系统字体
    LAYOUT: 页面居中一扇窗口：菜单栏、计数器+笑脸、棋盘、状态栏；对话框用经典蓝色标题栏 */
 :root{color-scheme:light dark;--bg:light-dark(#f4f4ee,#1d1e20);--ink:light-dark(#222,#e6e4de);--face:#c0c0c0;--hi:#fff;--sh:#808080}
@@ -463,10 +463,10 @@ const NEUTRAL = [['🍎','りんご'],['🚗','くるま'],['🌸','さくら'],
 /* 每关的词是固定的（第一版方案）：每关新增两个，保留全部旧词；一关里每个词只出现一组 */
 const LEVELS = [
  {n:5, add:['kuso','baka'],       hint:'full', hintLabel:'完整敏感词', touch:[0,0]},
- {n:7, add:['shine','korosu'],    hint:'full', hintLabel:'完整敏感词', touch:[0,0]},
- {n:8, add:['goukan','taima'],    hint:'masked', hintLabel:'屏蔽词读音用星号遮盖',   touch:[1,2]},
- {n:9, add:['seifu','keisatsu'],  hint:'none', hintLabel:'只显示在燃烧',     touch:[1,2]},
- {n:10,add:['tennou','hanran'],   hint:'none', hintLabel:'只显示在燃烧',     touch:[2,3]}
+ {n:6, add:['shine','korosu'],    hint:'full', hintLabel:'完整敏感词', touch:[0,0]},
+ {n:7, add:['goukan','taima'],    hint:'masked', hintLabel:'屏蔽词读音用星号遮盖',   touch:[1,2]},
+ {n:8, add:['seifu','keisatsu'],  hint:'none', hintLabel:'只显示在燃烧',     touch:[1,2]},
+ {n:9, add:['tennou','hanran'],   hint:'none', hintLabel:'只显示在燃烧',     touch:[2,3]}
 ];
 const TABLE_GROUPS = [2,3,5,6,8];
 /* 不允许意外读音：雷组只用词库里的常规写法。
