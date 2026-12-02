@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .page{display:grid;justify-items:center;gap:14px;padding:clamp(16px,4vw,44px) 12px 32px}
 .ttl{margin:0;font:700 clamp(20px,3.4vw,26px)/1.1 Tahoma,Verdana,"Hiragino Sans","Microsoft YaHei",sans-serif;letter-spacing:.01em;text-align:center}
 .sub{margin:-6px 0 0;font-size:13px;color:light-dark(#666,#9a988f);text-align:center}
-.play-layout{display:grid;grid-template-columns:clamp(200px,20vw,260px) max-content clamp(200px,20vw,260px);align-items:start;gap:20px;max-width:100%}
+.play-layout{display:grid;grid-template-columns:clamp(280px,22vw,360px) max-content clamp(200px,18vw,260px);align-items:start;gap:16px;max-width:100%}
 .game-column{display:grid;justify-items:center;gap:14px;min-width:0;width:var(--game-width,510px)}
 .game-column .learn{width:100%}
 .rules{width:100%;background:var(--face);color:#000;padding:2px;border:2px solid;border-color:#dfdfdf #000 #000 #dfdfdf}
@@ -31,7 +31,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .side-buttons{display:grid;gap:12px}.side-buttons .btn{width:100%;text-align:left;min-height:40px}
 .side-buttons .btn[aria-expanded=true]{border-color:var(--sh) var(--hi) var(--hi) var(--sh);background:#d6d6d6;box-shadow:none}
 .side-panel{position:absolute;left:0;top:calc(100% + 12px);width:100%;box-shadow:2px 3px 0 #0004}
-.side-panel .tb h2{overflow-wrap:anywhere}.side-panel .rules-body,.side-panel .mine-record-body,.level-options{max-height:min(48vh,480px);overflow:auto}
+.side-panel .tb h2{overflow-wrap:normal;word-break:normal}.side-panel .rules-body,.side-panel .mine-record-body,.level-options{max-height:min(48vh,480px);overflow:auto}
+@media(min-width:1000px){.play-layout{font-size:clamp(14px,1.15vw,16px)}.play-layout .rules-body{font-size:inherit;line-height:1.8}.play-layout .rules-body h2{font-size:1.2em}.play-layout .status,.play-layout .tools>.btn,.play-layout .lvl{font-size:inherit}}
+.operations-end{padding:0 14px 14px}.operations-end .btn{width:100%}
 .panel-actions{display:flex;gap:6px;align-items:center}.panel-actions .x{flex:none}
 .level-options{padding:6px}.level-option{display:block;width:100%;margin-bottom:6px;text-align:left;min-width:0}.level-option:last-child{margin-bottom:0}
 @media(max-width:999px){.play-layout{grid-template-columns:128px minmax(0,1fr);gap:14px;width:min(780px,100%)}.game-column{max-width:100%;justify-self:center}.operations{grid-column:2;width:min(var(--game-width,100%),100%);justify-self:center}.side-panel{width:320px;max-width:calc(100vw - 24px)}.side-buttons .btn{padding:8px 10px}}
@@ -248,6 +250,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 /* 失败弹窗在手机和电脑上均使用等宽、上下排列的按钮。 */
 .dlg.failure-dialog .dfoot:has(>.btn:nth-child(2)){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .dlg.failure-dialog .dfoot .btn{width:100%}
+.failure-retry{margin-top:18px}.failure-retry .btn{width:100%;min-height:42px}
 .failure-guide{position:relative;margin-top:22px;padding:20px 14px 14px;background:#fff6d6;border:1px solid #d1a13f;border-left:5px solid #d49300;border-radius:8px;color:#4b3815}
 .failure-guide::before{content:'💡';position:absolute;left:10px;top:-15px;display:grid;place-items:center;width:30px;height:30px;background:#ffe7a1;border:1px solid #d1a13f;border-radius:50%;font-size:18px;line-height:1}
 .failure-guide p{margin:0 0 12px;line-height:1.75}
@@ -281,7 +284,6 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
       <button class="btn" id="bRules" type="button" aria-expanded="false" aria-controls="rulesPanel">游戏规则</button>
       <button class="btn" id="bLevels" type="button" aria-expanded="false" aria-controls="levelsPanel">关卡选择</button>
       <button class="btn" id="bRecord" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mineRecord">地雷记录</button>
-      <button class="btn" id="commentEntry" type="button">结束并留言</button>
     </nav>
     <section class="rules side-panel" id="rulesPanel" role="region" aria-labelledby="rulesT" hidden>
       <div class="tb"><h2 id="rulesT">游戏规则</h2><button class="x raised" type="button" id="rulesClose" aria-label="关闭游戏规则">×</button></div>
@@ -312,7 +314,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     <div class="lbody"><div class="wgrid" id="wgrid"></div></div>
   </section>
   </div>
-  <aside class="rules operations" aria-labelledby="operationsTitle"><div class="tb"><h2 id="operationsTitle">操作方法</h2></div><div class="rules-body md-content" id="operationsBody"></div></aside>
+  <aside class="rules operations" aria-labelledby="operationsTitle"><div class="tb"><h2 id="operationsTitle">操作方法</h2></div><div class="rules-body md-content" id="operationsBody"></div><div class="operations-end"><button class="btn" id="commentEntry" type="button">结束并留言</button></div></aside>
   </div>
   <div class="page-links"><a class="admin-entry" href="#admin" id="adminEntry" hidden>文字后台</a></div>
 </main>
@@ -363,7 +365,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     <section class="visual-workspace copy-group" aria-labelledby="visualTitle">
       <h2 id="visualTitle">直接在游戏页面上改文字</h2><p class="visual-help">先选择要修改的页面，再点击预览里的文字。虚线框表示可以编辑；这里的操作不会影响玩家或游戏进度。</p>
       <div class="visual-toolbar">
-        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="tutorial">新手教程</option></select></label>
+        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
         <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
@@ -1001,14 +1003,14 @@ const COPY_FIELDS = [
   }
 ];
 const COPY_SCHEMA = COPY_FIELDS.flatMap(group => group.fields);
-const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty', 'menuGame', 'menuHelp', 'help', 'newGame', 'flagMenu', 'rulesExpand', 'rulesCollapse', 'commentBack', 'recordTitle', 'recordExpand', 'recordCollapse']);
+const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty', 'menuGame', 'menuHelp', 'help', 'newGame', 'flagMenu', 'rulesExpand', 'rulesCollapse', 'commentBack', 'recordTitle', 'recordExpand', 'recordCollapse', 'fullHint', 'wordStart', 'wordEnd', 'burning']);
 COPY_FIELDS[1].fields.push({key:'levelSelectTitle',label:'关卡选择按钮与标题',value:'关卡选择'});
 COPY_FIELDS[0].fields.push({key:'rulesExpand',label:'展开规则按钮',value:'展开规则'}, {key:'rulesCollapse',label:'收起规则按钮',value:'收起规则'}, {key:'operationsTitle',label:'操作方法栏标题',value:'操作方法'});
 COPY_FIELDS.find(group => group.label === '读音表与地雷记录').label = '地雷记录';
-const RECORD_EMPTY_FIELD = {key:'recordCollectedEmpty',label:'尚未收集地雷时的提示',value:'通关后，本关新增的地雷组会加入记录表。'};
+const RECORD_EMPTY_FIELD = {key:'recordCollectedEmpty',label:'尚未收集地雷时的提示',value:'通关时新增的地雷组，以及爆炸时遇到的地雷组，会加入记录表。'};
 COPY_FIELDS.find(group => group.label === '地雷记录').fields.push(RECORD_EMPTY_FIELD);
 COPY_SCHEMA.push(...COPY_FIELDS[0].fields.slice(-3), RECORD_EMPTY_FIELD, COPY_FIELDS[1].fields.at(-1));
-const COMMENT_ACTION_FIELDS = [{key:'commentSkip',label:'跳过留言按钮',value:'不留言'},{key:'commentContinue',label:'继续当前进度按钮',value:'返回继续游戏'},{key:'commentEnd',label:'结束并重置进度按钮',value:'结束游戏'},{key:'commentChoiceTitle',label:'留言后的选择标题',value:'接下来想做什么？'}];
+const COMMENT_ACTION_FIELDS = [{key:'commentSkip',label:'跳过留言按钮',value:'不留言'},{key:'commentContinue',label:'继续当前进度按钮',value:'返回继续游戏'},{key:'commentEnd',label:'结束并重置进度按钮',value:'结束游戏'},{key:'commentChoiceTitle',label:'留言后的选择标题',value:'接下来想做什么？'},{key:'commentExitTitle',label:'跳过留言后的页面标题',value:'结束游戏'}];
 COPY_FIELDS.find(group => group.label === '留言页面').fields.push(...COMMENT_ACTION_FIELDS);
 COPY_SCHEMA.push(...COMMENT_ACTION_FIELDS);
 const RECORD_DIALOG_FIELDS = [
@@ -1691,8 +1693,8 @@ COPY_FIELDS.push({label:'新手教学关卡',fields:TUTORIAL_COPY_FIELDS});
 COPY_SCHEMA.push(...TUTORIAL_COPY_FIELDS);
 const JA_EXTRA_FIELDS = [
   {key:"tutorialMenu",label:"新手教程按钮",value:"チュートリアル"},
-  {key:"failureTutorialGuide",label:"新手教程推荐文字",value:"チュートリアルで練習してから、もう一度挑戦できます。"},
-  {key:"failureRecordGuide",label:"地雷记录推荐文字（仅有记录时显示）",value:"覚えた地雷ペアを地雷記録で確認することもできます。"},
+  {key:"failureTutorialGuide",label:"新手教程推荐文字",value:"チュートリアルで練習し直すこともできます。"},
+  {key:"failureRecordGuide",label:"地雷记录推荐文字（仅有记录时显示）",value:"これまでに出てきた地雷ペアは、地雷記録で確認できます。"},
   {
     "key": "winTitle",
     "label": "通关弹窗标题",
@@ -2140,7 +2142,7 @@ const JA_DEFAULTS = {
   "otherFuses": "ほかの導火線の残り時間が、それぞれ 3 秒短くなりました。",
   "defused": "解除：{reading}",
   "preflagged": "同じ地雷ペアの片方に旗がある状態で、もう片方を開いたため",
-  "exploded": "「{emoji}」が爆発しました（{reason}）。",
+  "exploded": "{reason}、「{emoji}」が爆発しました。",
   "openedHalf": "地雷ペアのもう片方を開いたため",
   "wrongHalf": "ペアの相手ではないマスに旗を立てたため",
   "timeout": "時間内に地雷ペアの相手へ旗を立てられなかったため",
@@ -2151,7 +2153,7 @@ const JA_DEFAULTS = {
   "wordEnd": "語尾",
   "burning": "燃焼中",
   "explosionTitle": "チャレンジ失敗",
-  "failureBody": "「{emoji}」が爆発しました（{reason}）。",
+  "failureBody": "{reason}、「{emoji}」が爆発しました。",
   "readingsIntro": "このステージの絵文字の読み方：",
   "recordTitle": "地雷記録（{count}）",
   "recordEmpty": "記録はまだありません。",
@@ -2181,6 +2183,7 @@ const JA_DEFAULTS = {
   "commentContinue": "ゲームの続きに戻る",
   "commentEnd": "ゲームを終了する",
   "commentChoiceTitle": "このあと、どうしますか？",
+  "commentExitTitle": "ゲームの終了",
   "recordLevelColumn": "ステージ",
   "recordGroupColumn": "地雷ペア",
   "recordWordsColumn": "元の言葉",
@@ -2861,7 +2864,7 @@ function visualFrameRuntime(config){
     const footer=$('dlgF').querySelectorAll('button');
     if(config.scene==='passed'&&footer[0])footer[0].dataset.visualCopy='next';
     if(config.scene==='allPassed'&&footer[0])footer[0].dataset.visualCopy='commentButton';
-    if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy='retry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
+    if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy=config.scene==='failed'?'retry':'commentEntry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
     if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
     document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';const button=node.closest('button');if(button){if(!button.dataset.visualCopy)button.dataset.visualCopy=node.dataset.visualCopy;button.disabled=false;button.title='点击修改文字';}});
   }
@@ -2893,7 +2896,7 @@ function visualFrameRuntime(config){
       if(config.scene==='passed'||config.scene==='allPassed'){phase='passed';G.groups.forEach(g=>g.cells.forEach(c=>flags.add(c)));render();showEndDialog();}
       if(config.scene.startsWith('failed')){consecutiveFailures=config.scene==='failed'?1:2;record.clear();if(config.scene==='failedHelp')record.add(LEVELS[0].add[0]);phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
       if(config.scene==='fuse'){const g=G.groups[0],c=g.cells[0];lit.add(c);opened.add(c);gstate[0]='burning';fuses=[{id:1,lit:c,gids:[0],pending:new Set([0]),end:Date.now()+6500}];render();}
-      if(config.scene==='comment'||config.scene==='thanks'){enterComment();if(config.scene==='thanks'){$('commentIntro').hidden=true;$('commentForm').hidden=true;$('commentDone').hidden=false;$('commentChoices').hidden=false;}}
+      if(config.scene==='comment'||config.scene==='thanks'||config.scene==='commentExit'){enterComment();if(config.scene==='commentExit')skipComment();if(config.scene==='thanks'){$('commentIntro').hidden=true;$('commentForm').hidden=true;$('commentDone').hidden=false;$('commentChoices').hidden=false;}}
     }
     mapText();
   }
@@ -2991,6 +2994,7 @@ let commentOpenedAt = 0, commentSubmitting = false, commentContext = null, comme
 function applyCommentCopy(){
   if ($('commentMessage').textContent && commentMessageKey) $('commentMessage').textContent = text(commentMessageKey);
   for (const [id, key] of Object.entries({bComment:'commentButton',commentEntry:'commentEntry',commentTitle:'commentTitle',commentIntro:'commentIntro',commentNameLabel:'commentName',commentBodyLabel:'commentBody',commentPrivacy:'commentPrivacy',commentBack:'commentContinue',commentSkip:'commentSkip',commentEnd:'commentEnd',commentChoiceTitle:'commentChoiceTitle',commentThanks:'commentThanks',commentSuccess:'commentSuccess'})) applyFormattedCopy(id, key);
+  applyFormattedCopy('commentTitle', !$('commentChoices').hidden && $('commentDone').hidden ? 'commentExitTitle' : 'commentTitle');
   $('commentName').placeholder = text('commentNamePlaceholder');
   $('commentBody').placeholder = text('commentPlaceholder');
   applyFormattedCopy('commentSubmit', commentSubmitting ? 'commentSubmitting' : 'commentSubmit');
@@ -3073,7 +3077,7 @@ function skipComment(){
   saveCommentDraft();
   $('commentIntro').hidden = true; $('commentForm').hidden = true; $('commentDone').hidden = true;
   $('commentChoices').hidden = false; $('commentMessage').textContent = '';
-  $('commentBack').focus();
+  applyCommentCopy(); $('commentBack').focus();
 }
 function continueGame(){
   if (commentSubmitting) return;
@@ -3083,7 +3087,8 @@ function endGame(){
   if (commentSubmitting) return;
   leaveComment();
   lv = 0; maxLv = 0; consecutiveFailures = 0; completedLevels.clear(); record.clear();
-  store.set('lv', 0); store.set('maxLv', 0); store.set('passedLevels.v2', []);
+  store.set('lv', 0); store.set('maxLv', 0); store.set('passedLevels.v2', []); store.set('encounteredMines.v1', []);
+  try { localStorage.removeItem('emojims.web.tutorial.v1'); } catch(e) {}
   currentRound = null;
   playLog = {version:1, session_started_at:null, attempts:[], omitted_attempts:0, omitted_seconds:0};
   flagMode = false; reset(); persistPlayLog(); location.hash = '';
@@ -3216,7 +3221,8 @@ let maxLv = Math.min(Math.max(+store.get('maxLv') || 0, 0), 4);
 let lv = Math.min(Math.max(+store.get('lv') || 0, 0), maxLv);
 const savedPasses = store.get('passedLevels.v2');
 const completedLevels = new Set((Array.isArray(savedPasses) ? savedPasses : Array.from({length:Math.floor(maxLv)}, (_, i) => i)).filter(i => Number.isInteger(i) && i >= 0 && i < LEVELS.length));
-const record = new Set([...completedLevels].flatMap(i => LEVELS[i].add));
+const savedMines = store.get('encounteredMines.v1');
+const record = new Set([...completedLevels].flatMap(i => LEVELS[i].add).concat(Array.isArray(savedMines) ? savedMines.filter(id => WORDS.some(w => w.id === id)) : []));
 
 let G, phase, opened, flags, locked, lit, gstate, fuses, flagMode = false, fuseSeq = 0, t0 = 0, elapsed = 0, timer = null, pressing = false, focusI = 0, evt = '', lastExplosion = null, revealed = new Set(), consecutiveFailures = 0, recordFromFailure = false;
 
@@ -3287,9 +3293,11 @@ const MINE = '<svg class="mic" viewBox="0 0 10 10" aria-hidden="true"><path d="M
 
 /* ── 一局 ── */
 function layout(){
-  const side = Math.min(260, Math.max(200, innerWidth * .2));
-  const avail = innerWidth <= 600 ? innerWidth - 46 : innerWidth >= 1000 ? Math.min(innerWidth - 24 - 2 * side - 40, 760) - 30 : Math.min(innerWidth - (innerWidth <= 480 ? 16 + 90 + 10 : 24 + 128 + 14), 620) - 30;
-  const cs = Math.max(12, Math.min(40, Math.floor(avail / N)));
+  const left = Math.min(360, Math.max(280, innerWidth * .22));
+  const right = Math.min(260, Math.max(200, innerWidth * .18));
+  const avail = innerWidth <= 600 ? innerWidth - 46 : innerWidth >= 1000 ? Math.min(innerWidth - 24 - left - right - 32, 750) - 30 : Math.min(innerWidth - (24 + 128 + 14), 620) - 30;
+  const preferred = innerWidth <= 600 ? 76 : innerWidth >= 1000 ? Math.min(76, Math.max(48, innerWidth * .052)) : 60;
+  const cs = Math.max(12, Math.min(Math.floor(preferred), Math.floor(avail / N)));
   $('gameColumn').style.setProperty('--game-width', (cs * N + 30) + 'px');
   $('gamePage').style.setProperty('--game-width', (cs * N + 30) + 'px');
   const w = $('win');
@@ -3322,11 +3330,17 @@ function openSafe(s){
 function act(fn){
   if (phase !== 'playing' || recordOpenedAt || adminOpenedAt || commentOpenedAt) return;
   unlockGameAudio();
-  if (!t0) { t0 = Date.now(); if (currentRound) currentRound.started_at = new Date(t0).toISOString(); if (!playLog.session_started_at) playLog.session_started_at = new Date(t0).toISOString(); }
   fn(); persistPlayLog();
+}
+function startRoundClock(){
+  if (t0) return;
+  t0 = Date.now();
+  if (currentRound) currentRound.started_at = new Date(t0).toISOString();
+  if (!playLog.session_started_at) playLog.session_started_at = new Date(t0).toISOString();
 }
 function openCell(c){
   if (phase !== 'playing' || opened.has(c) || flags.has(c) || locked.has(c) || lit.has(c)) return;
+  startRoundClock();
   if (!G.danger[c]) { openSafe(c); settle(); return; }
   // 已标旗的同组另一格优先判爆，不创建引线，也不进入自动解除逻辑。
   const flaggedGroups = G.gAt[c].filter(id => flags.has(other(id, c)));
@@ -3368,6 +3382,7 @@ function explode(f, why){
   lastExplosion = {emoji:[...f.pending].map(gid => G.groups[gid].e.join('')).join('、'), reasonKey:why,reason:text(why)};
   for (const gid of f.pending) {
     gstate[gid] = 'exploded'; revealed.add(G.groups[gid].w.id);
+    record.add(G.groups[gid].w.id); store.set('encounteredMines.v1', [...record]);
     G.groups[gid].cells.forEach(x => { locked.add(x); flags.delete(x); });
     evt = {key:'exploded',values:{emoji:lastExplosion.emoji,reading:label(G.groups[gid],false)},reasonKey:why};
   }
@@ -3376,6 +3391,7 @@ function explode(f, why){
 }
 function toggleFlag(c){
   if (phase !== 'playing' || opened.has(c) || locked.has(c) || lit.has(c)) return;
+  startRoundClock();
   if (flags.has(c)) { flags.delete(c); render(); return; }
   flags.add(c);
   const near = fuses.filter(f => nb(f.lit).includes(c));
@@ -3450,7 +3466,7 @@ function endLevel(){
   else if (phase === 'passed') consecutiveFailures = 0;
   G.groups.forEach(g => revealed.add(g.w.id));
   if (t0) elapsed = Math.min(999, roundSnapshot()?.elapsed_seconds || 0);
-  if (phase === 'passed') { completedLevels.add(lv); LEVELS[lv].add.forEach(id => record.add(id)); store.set('passedLevels.v2', [...completedLevels]); }
+  if (phase === 'passed') { completedLevels.add(lv); LEVELS[lv].add.forEach(id => record.add(id)); store.set('passedLevels.v2', [...completedLevels]); store.set('encounteredMines.v1', [...record]); }
   finishRound(phase);
   renderRecord();
   renderLearn();
@@ -3463,7 +3479,8 @@ function showEndDialog(){
     dlg(text('winTitle'), '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}]);
   } else {
     const guide = consecutiveFailures >= 2 ? `<section class="failure-guide"><p>${copyHTML('failureTutorialGuide')}</p>${record.size ? `<p>${copyHTML('failureRecordGuide')}</p>` : ''}<div class="failure-guide-actions"><button type="button" class="btn" data-failure-help="tutorial">${copyHTML('tutorialMenu')}</button>${record.size ? `<button type="button" class="btn" data-failure-help="record">${copyHTML('recordMenu')}</button>` : ''}</div></section>` : '';
-    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}) + guide, [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}], 'failure-dialog');
+    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}) + (guide ? `<div class="failure-retry"><button type="button" class="btn pri" data-failure-retry>${copyHTML('retry')}</button></div>` + guide : ''), guide ? [{l:text('commentEntry'),a:()=>{location.hash='comment';}}] : [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}], 'failure-dialog');
+    if (guide) $('dlgB').querySelector('[data-failure-retry]')?.focus();
   }
 }
 
@@ -3490,7 +3507,8 @@ function renderStatus(){
   $('status').hidden = !h && !evt;
   $('stMain').hidden = !h;
   $('stMain').innerHTML = h;
-  $('stEvt').innerHTML = markdownInline(eventText());
+  $('stEvt').hidden = phase === 'failed';
+  $('stEvt').innerHTML = phase === 'failed' ? '' : markdownInline(eventText());
 }
 function render(){
   const board = $('board'), hadFocus = board.contains(document.activeElement), ended = phase !== 'playing';
@@ -3607,6 +3625,7 @@ $('recordClose').addEventListener('click', () => { closeRecord(); $('bRecord').f
 $('mineRecord').addEventListener('cancel', ev => { ev.preventDefault(); closeRecord(); $('bRecord').focus(); });
 $('mineRecord').addEventListener('close', () => { if (!$('mineRecord').open) resumeAfterRecord(); });
 $('dlgB').addEventListener('click', ev => {
+  if (ev.target.closest('[data-failure-retry]') && phase === 'failed') { reset(); return; }
   const target = ev.target.closest('[data-failure-help]');
   if (!target || phase !== 'failed' || consecutiveFailures < 2) return;
   if (target.dataset.failureHelp === 'tutorial') location.assign(tutorialURL());
