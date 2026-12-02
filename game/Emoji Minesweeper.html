@@ -90,6 +90,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 @media(prefers-reduced-motion:no-preference){.c.lit .e{animation:fl .7s ease-in-out infinite alternate}@keyframes fl{to{transform:scale(1.1)}}}
 @media(prefers-reduced-motion:no-preference){.win.explosion-shake{animation:mine-blast .48s ease-out}@keyframes mine-blast{0%,100%{transform:translate(0,0)}12%{transform:translate(-9px,4px)}25%{transform:translate(8px,-5px)}40%{transform:translate(-7px,-3px)}55%{transform:translate(6px,4px)}70%{transform:translate(-4px,2px)}85%{transform:translate(2px,-1px)}}}
+.misjudgment-count{display:inline-block;padding:2px 7px;margin-bottom:4px;background:#fff0c2;color:#872300;border:1px solid #cf7d24;font-weight:700;border-radius:3px}
+.c.flag-rejected{background:#fff0c2}.c.flag-rejected .fl{opacity:0}
+@media(prefers-reduced-motion:no-preference){.c.flag-rejected .fl{animation:flag-rebound .7s ease-out both}@keyframes flag-rebound{0%{opacity:1;transform:translateY(5px)}30%{opacity:1;transform:translateY(-3px) rotate(-12deg)}100%{opacity:0;transform:translateY(-24px) rotate(15deg)}}}
 /* 状态栏 */
 .status,.tools{width:100%;min-width:0}
 .status{padding:5px 8px;min-height:44px;font-size:13px;line-height:1.5;background:var(--face)}
@@ -212,6 +215,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 @media(max-width:600px){.comment-page{padding:0 12px 24px;margin:24px auto}.comment-content{padding:20px 16px}.comment-content h2{font-size:19px}.comment-actions>.btn{padding:8px 10px}.tools{gap:8px}.tools>.nav{gap:6px}.record-dialog .mine-record-body{padding:12px}.dfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:10px}.dfoot .btn{width:100%}}
 @media(max-width:360px){.comment-actions{grid-template-columns:1fr}.tools>.btn{padding:6px 3px;font-size:12px}.head{gap:4px;padding:5px 4px}.face{width:34px;height:34px}.led{height:34px}}
 .admin-locale{border:2px solid light-dark(#3d6791,#8fbce9);background:light-dark(#eef5ff,#18283b)}.admin-locale h2{margin:0 0 12px;font-size:21px}.locale-buttons{display:flex;flex-wrap:wrap;gap:10px}.locale-buttons .btn{min-width:120px;padding:10px 18px;font-size:16px;font-weight:700}.locale-buttons [aria-pressed="true"]{background:light-dark(#285987,#9bc8f2);color:light-dark(#fff,#10263c);border-color:light-dark(#183b61,#c7e2ff)}#adminLocaleStatus{font-weight:700;margin-bottom:6px}#adminLocaleNote{margin:0;line-height:1.7}.admin-locale [disabled]{opacity:.6}
+
 /* 玩家语言切换只保留在游戏主页面。 */
 .game-language{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 12px 0}
 .game-language .btn{min-width:0;min-height:32px;padding:4px 12px;font-weight:700}
@@ -267,6 +271,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 
 .admin .admin-actions{position:static;margin-bottom:20px}.visual-more-actions{margin-top:12px}.visual-more-actions summary{cursor:pointer;font-size:13px;font-weight:700}.visual-more-actions .admin-action-buttons{margin-top:12px}
 .admin:has(#adminLogout:not([hidden])) .copy-group:has(>#adminLoginForm){display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 16px;margin-bottom:16px}.admin:has(#adminLogout:not([hidden])) #adminAuthTitle,.admin:has(#adminLogout:not([hidden])) #adminLoginForm,.admin:has(#adminLogout:not([hidden])) #adminAuthMessage{display:none}.admin:has(#adminLogout:not([hidden])) #adminAuthStatus{margin:0}.admin .admin-locale{padding:16px;margin-bottom:18px}.admin-locale h2{font-size:18px;margin:0 0 10px}.admin-locale p{margin:8px 0 0}.admin-locale #adminLocaleNote{display:none}.admin-note{margin-bottom:18px}.admin-tabs{margin-bottom:18px}
+@media(min-width:1000px) and (max-height:850px){.page{padding-top:20px;gap:10px}.win{gap:7px}.game-language{position:absolute;right:20px;top:14px;padding:0}html:lang(ja) .sub{max-width:980px}}
 </style>
 </head>
 <body>
@@ -365,7 +370,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     <section class="visual-workspace copy-group" aria-labelledby="visualTitle">
       <h2 id="visualTitle">直接在游戏页面上改文字</h2><p class="visual-help">先选择要修改的页面，再点击预览里的文字。虚线框表示可以编辑；这里的操作不会影响玩家或游戏进度。</p>
       <div class="visual-toolbar">
-        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
+        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgment">误判标旗提示</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
         <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
@@ -395,7 +400,16 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
   <div class="visual-edit-body"><p id="visualEditLocation"></p><label for="visualEditText">编辑文字（Markdown）</label><div class="md-toolbar"><button type="button" class="btn" data-visual-format="bold">B 加粗</button><button type="button" class="btn" data-visual-format="heading">大标题</button><button type="button" class="btn" data-visual-format="number">编号列表</button></div><textarea id="visualEditText" maxlength="10000" spellcheck="false"></textarea><p id="visualEditHint"></p><strong>显示效果</strong><div id="visualEditPreview" class="md-preview md-content"></div><div class="visual-edit-actions"><button type="button" class="btn pri" id="visualEditDone">完成修改</button></div></div>
 </dialog>
 
-<script type="application/json" id="siteCopy">{"version":1,"revision":"original","copy":{},"connection":{"supabaseUrl":"https://zufuwfvapexiidqurliz.supabase.co","publishableKey":"sb_publishable_MxDJHruoym0vB5_DwxomgA_G2fL8Nbx"}}</script>
+<script type="application/json" id="siteCopy">{
+  "version": 1,
+  "revision": "original",
+  "copy": {},
+  "connection": {
+    "supabaseUrl": "https://zufuwfvapexiidqurliz.supabase.co",
+    "publishableKey": "sb_publishable_MxDJHruoym0vB5_DwxomgA_G2fL8Nbx"
+  },
+  "rules": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n会点燃这个地雷，启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到与它组成地雷组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开与已点燃的地雷为同一地雷组的另一个。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中地雷组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，会缩短剩余的爆炸倒计时。\n\n**安全格误判：**在未翻开的安全格上插旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。在已点燃地雷的周围误插旗，还会使最近到期的引线倒计时缩短 **3 秒**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同一地雷组正确的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。"
+}</script>
 <script>
 {
 /* ───── 数据 ───── */
@@ -651,7 +665,7 @@ const COPY_FIELDS = [
       {
         "key": "rules",
         "label": "规则内容（Markdown）",
-        "value": "每个 Emoji 都有一个固定的日语读音。相邻两个 Emoji 按读向连读，跨格读出限制词，这两格就是一组雷。\n读向：横向左→右，纵向上→下，两条斜线都从上往下；不反读。例：🐄🐈（うし｜ねこ → う【しね】こ）是雷，🐈🐄（ねこうし）安全。\n翻开普通格：Emoji 消失，数字表示周围 9 格里有几个雷格。翻到 0 会自动展开。\n翻到雷格不会马上爆炸，而是点燃引线，倒计时 10 秒。在它周围标出另一半（右键、长按或标旗模式），就能解除。\n如果同一地雷组的一格已经标旗，再翻开同一地雷组的另一格，会立即引发爆炸，导致本关失败。倒计时烧完，或者直接翻开另一半，会爆炸并导致本关失败。引线燃烧时在周围标错另一格，不会取消这次错误标旗，爆炸倒计时会缩短 3 秒；扣减后归零仍会爆炸。\n一根引线还在烧时又点燃一根，正在烧的每根减 3 秒（最少留 2 秒）。\n同样的 Emoji 也可能摆在安全的位置。要读音，不要只认图。\n每关新增两个词，学过的词保留。引线提示逐关减少：第 1–2 关给出完整的词，第 3 关只把屏蔽词变成星号，例如：「う**こ」，第 4–5 关只显示“燃烧中”。\n标出所有雷格即可过关，不必翻开所有安全格。点燃引线后，标对另一半即可解除这一组，也算完成。通关后点击“下一关”继续，底部会显示本关组合的连写读音，突出标记屏蔽词读音。",
+        "value": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n会点燃这个地雷，启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到与它组成地雷组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开与已点燃的地雷为同一地雷组的另一个。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中地雷组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，会缩短剩余的爆炸倒计时。\n\n**安全格误判：**在未翻开的安全格上插旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。在已点燃地雷的周围误插旗，还会使最近到期的引线倒计时缩短 **3 秒**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同一地雷组正确的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。",
         "multiline": true
       },
       {
@@ -1844,6 +1858,13 @@ const FAILURE_GUIDE_COPY_KEYS = new Set(['failureTutorialGuide','failureRecordGu
 COPY_FIELDS.push({label:'失败后的新手引导',fields:ZH_EXTRA_FIELDS.filter(field=>FAILURE_GUIDE_COPY_KEYS.has(field.key))});
 COPY_FIELDS.push({label:'按钮、计数器与屏幕朗读',fields:ZH_EXTRA_FIELDS.filter(field=>!FAILURE_GUIDE_COPY_KEYS.has(field.key))});
 COPY_SCHEMA.push(...ZH_EXTRA_FIELDS);
+const MISJUDGMENT_FIELDS = [
+ {key:'misjudgmentCount',label:'本关误判次数（{count} / {limit}）',value:'误判 {count}/{limit}',ja:'誤判定 {count}/{limit}'},
+ {key:'misjudgmentHint',label:'安全格插旗立即弹回提示',value:'这是安全格，旗已弹回。误判 {count}/{limit} 次。',ja:'安全なマスです。旗は戻されました。誤判定 {count}/{limit} 回。'},
+ {key:'misjudgmentFailure',label:'误判达到三次的失败说明',value:'误判已达 {limit} 次，本关失败。安全格上的旗会立即弹回，请重新判断地雷组。',ja:'誤判定が {limit} 回に達したため、ステージ失敗です。安全なマスの旗は戻されます。地雷ペアを見直して、もう一度挑戦しましょう。'}
+];
+COPY_FIELDS.push({label:'安全格标旗 · 误判提示与失败',fields:MISJUDGMENT_FIELDS});
+COPY_SCHEMA.push(...MISJUDGMENT_FIELDS);
 const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
 const COPY_STORAGE = 'emojims.web.copy.v1';
 function validateCopy(value){
@@ -2111,7 +2132,7 @@ const JA_DEFAULTS = {
   "title": "絵文字マインスイーパー",
   "subtitle": "すべての地雷ペアに旗を立てるか、導火線を解除するとクリア。\n数字は、そのマスを中心とする 3×3 の範囲にある地雷マスの数です。",
   "rulesTitle": "ゲームルール",
-  "rules": "隠れた読み方を見つけ、すべての地雷ペアを処理しましょう。\n\n## 1. 地雷はどこにある？\n各絵文字には決まった日本語の読み方があります。隣り合う 2 マスをつなげて読むと、その境目をまたいで禁止語が現れることがあります。この 2 マスが「地雷ペア」です。\n\n例：👕「ふく」＋🛷「そり」→ ふ【くそ】り。「くそ」が隠れているため、👕🛷 は地雷ペアになります。同じ絵文字でも、配置によっては安全です。\n\n## 2. どの方向に読む？\n横は左から右、縦は上から下、斜めの 2 方向も上から下へ読みます。逆向きには読みません。\n\n## 3. 数字は何を表す？\n安全なマスを開くと、絵文字が消えて数字が表示されます。数字は、そのマスを中心とする **3×3 の範囲（最大 9 マス）にある地雷マスの数**です。0 のときは、つながった安全な範囲が自動で開きます。\n\n## 4. 地雷マスを開いてしまったら？\n通常、地雷ペアの片方を開くと **10 秒の導火線**に火がつきます。時間切れになる前に、同じペアのもう片方に旗を立てれば解除できます。\n\n## 5. どんなときに爆発する？\n- 同じ地雷ペアの片方にすでに旗を立てている状態で、もう片方を開くと、すぐに爆発して失敗します。\n- 導火線が燃えている間に、そのペアのもう片方を開くと爆発します。\n- 時間切れまでに解除できなかった場合も爆発します。\n\n導火線のあるマスの周囲で、相手ではないマスに旗を立てると、**その旗は残ったまま**、最も残り時間の短い導火線が **3 秒短くなります**。残り時間が 0 になると爆発します。誤った旗は自分で外せます。\n\n燃えている導火線がある状態で別の導火線にも火をつけると、すでに燃えている各導火線の残り時間が 3 秒短くなります（最低 2 秒は残ります）。\n\n## 6. どうすればクリア？\n地雷ペアは、次のいずれかの方法で処理できます。\n\n1. ペアの両方のマスに旗を立てる。\n2. 片方の導火線に火がついたら、時間切れになる前にもう片方へ旗を立てて解除する。\n\n**すべての地雷ペアを処理するとクリアです。安全なマスをすべて開く必要はありません。**\n\nクリア画面には、そのステージに登場したペアのつなげた読み方が表示されます。禁止語の部分は赤地に白文字で示され、対応する漢字も確認できます。\n\n## 7. ステージが進むと？\n全 5 ステージです。各ステージで 2 つの禁止語が加わり、以前の語も再び登場します。盤面も次第に大きくなります。\n\n導火線のヒントは徐々に減ります。ステージ 1〜2 は語全体、ステージ 3 は禁止語の部分を * で伏せた読み方（例：「う＊＊こ」）、ステージ 4〜5 は「燃焼中」だけが表示されます。\n\nクリアすると、そのステージで新しく登場した地雷ペアが「地雷記録」に追加されます。記録を開いている間は盤面とタイマーが一時停止します。",
+  "rules": "読み方に隠れた地雷を見つけ出し、すべての地雷に旗を立てるか解除すればクリアです。\n\n## 1. 地雷はどこにある？\n絵文字にはそれぞれ決まった日本語の読み方があります。左右・上下・斜めに接している2マスが「隣り合うマス」です。隣り合う2マスの絵文字を続けて読んだとき、NGワードが現れたら、その2マスはどちらも「地雷」となり、2つで1組の「地雷ペア」になります。\n\n例：👕「ふく」＋🛷「そり」→ ふ【くそ】り。「くそ」が隠れているため、👕🛷 は地雷ペアになります。同じ絵文字でも、配置によっては安全です。\n\n## 2. どの方向に読む？\n横は左から右、縦は上から下、斜めの 2 方向も上から下へ読みます。逆向きには読みません。\n\n## 3. 数字は何を表す？\n安全なマスを開くと、絵文字が消えて数字が表示されます。数字は、**周りの 8 マスにある地雷の数**です。地雷ペアの数ではありません。\n\n0 のマスを開くと、つながった安全なマスが自動で開きます。\n\n## 4. 地雷を開いてしまったら？\n地雷を開くと火がつき、**10秒の爆発カウントダウン**が始まります。\nカウントダウンが終わる前に、同じ地雷ペアのもう片方を見つけて旗を立てれば、その地雷ペアは解除できます。\n\n## 5. 爆発するのは？カウントダウンが短くなるのは？\n地雷に火がついている間に次のどちらかが起きると、**その場で爆発し、ステージ失敗**となります。\n\n- カウントダウンが終わっても、地雷ペアを解除できていない。\n- 火がついた地雷のもう片方を、旗を立てずに開いてしまった。\n\n次の操作をすると、**爆発カウントダウンが短くなります**。\n\n- **旗の立て間違い：**火がついた地雷の周りに旗を立てたものの、もう片方ではなかった場合、カウントダウンが**3秒**短くなります。\n- **別の地雷にも火をつけてしまう：**地雷に火がついている間に、別の地雷にも火をつけてしまうと、すでに火がついている地雷のカウントダウンが短くなります。\n\n**安全なマスへの誤判定：**まだ開いていない安全なマスに旗を立てると、旗はすぐに戻され、「誤判定」が1回記録されます。1ステージで **3回誤判定すると、そのステージは失敗**です。火がついた地雷の周りで旗を立て間違えると、終了が最も近い導火線の残り時間も **3秒**短くなります。安全な内容までNGとする、フィルターの誤判定になぞらえたルールです。\n\n## 6. どうすればクリア？\n地雷ペアは、次のいずれかの方法で解除できます。\n\n1. ペアの両方のマスに旗を立てる。\n2. 片方の地雷に火がついたら、時間切れになる前にもう片方に旗を立てて解除する。\n\n**同じ地雷ペアの片方に旗を立てたあとで、もう片方を開くと、その場で爆発してステージ失敗になります。**\n\n**すべての地雷に旗を立てるか解除すればクリア。安全なマスをすべて開く必要はありません。**\n\n## 7. ステージが進むと？\nステージは全部で5つ。ステージごとにNGワードが2つずつ追加され、それまでに出てきた言葉も引き続き登場します。ステージが進むにつれて、盤面のマス数も増えていきます。",
   "controls": "**マスを開く**：左クリック、またはスマートフォンでタップ。\n\n**旗を立てる／外す**：右クリック、またはスマートフォンで長押し。もう一度行うと旗を外せます。\n\n**旗モード**：オンにすると、クリックやタップで旗を立てたり外したりできます。オフにするとマスを開く操作に戻ります。\n\n**キーボード**：盤面にフォーカスを合わせ、矢印キーで移動、Enter で開く、F で旗を立てる／外す。\n\n**やり直す**：顔のボタン、または F2。盤面が再配置され、同じステージを最初から始めます。\n\n**次へ進む**：クリア後に「次のステージ」を選びます。下部の矢印でも、解放済みのステージへ移動できます。",
   "learnTitle": "このステージのペアの読み方",
   "aboutTitle": "絵文字マインスイーパーについて",
@@ -2194,7 +2215,7 @@ const JA_DEFAULTS = {
   "recordCollapse": "閉じる",
   "recordCloseLabel": "地雷記録を閉じる"
 };
-
+Object.assign(JA_DEFAULTS, Object.fromEntries(MISJUDGMENT_FIELDS.map(field => [field.key,field.ja])));
 Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => [field.key,field.ja])));
 const JA_SCHEMA = [...COPY_SCHEMA];
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
@@ -2860,11 +2881,11 @@ function visualFrameRuntime(config){
     mark('commentName','commentNamePlaceholder');mark('commentBody','commentPlaceholder');
     mark('ledL','remainingMinesLabel');mark('ledR',fuses.length?'fuseSecondsLabel':'elapsedSecondsLabel');
     mark('bNext','next');mark('bPrev','previousLevelLabel');mark('dlgX','close');mark('recordClose','recordCloseLabel');mark('rulesClose','rulesCloseLabel');mark('levelsClose','levelsCloseLabel');
-    if(['passed','allPassed','failed','failedHelp','failedHelpEmpty','about'].includes(config.scene))mark('dlgT',config.scene.startsWith('failed')?'explosionTitle':config.scene==='about'?'aboutTitle':'winTitle');
+    if(['passed','allPassed','failed','failedHelp','failedHelpEmpty','failedMisjudgment','about'].includes(config.scene))mark('dlgT',config.scene.startsWith('failed')?'explosionTitle':config.scene==='about'?'aboutTitle':'winTitle');
     const footer=$('dlgF').querySelectorAll('button');
     if(config.scene==='passed'&&footer[0])footer[0].dataset.visualCopy='next';
     if(config.scene==='allPassed'&&footer[0])footer[0].dataset.visualCopy='commentButton';
-    if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy=config.scene==='failed'?'retry':'commentEntry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
+    if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy=['failed','failedMisjudgment'].includes(config.scene)?'retry':'commentEntry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
     if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
     document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';const button=node.closest('button');if(button){if(!button.dataset.visualCopy)button.dataset.visualCopy=node.dataset.visualCopy;button.disabled=false;button.title='点击修改文字';}});
   }
@@ -2894,7 +2915,8 @@ function visualFrameRuntime(config){
       if(config.scene==='recordEmpty'){record.clear();completedLevels.clear();showRecord();}
       if(config.scene==='about')showAbout();
       if(config.scene==='passed'||config.scene==='allPassed'){phase='passed';G.groups.forEach(g=>g.cells.forEach(c=>flags.add(c)));render();showEndDialog();}
-      if(config.scene.startsWith('failed')){consecutiveFailures=config.scene==='failed'?1:2;record.clear();if(config.scene==='failedHelp')record.add(LEVELS[0].add[0]);phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
+      if(config.scene.startsWith('failed') && config.scene!=='failedMisjudgment'){consecutiveFailures=config.scene==='failed'?1:2;record.clear();if(config.scene==='failedHelp')record.add(LEVELS[0].add[0]);phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
+      if(config.scene==='misjudgment'||config.scene==='failedMisjudgment'){consecutiveFailures=0;const safe=G.grid.findIndex((_,i)=>!G.danger[i]);toggleFlag(safe);if(config.scene==='failedMisjudgment'){toggleFlag(safe);toggleFlag(safe);}}
       if(config.scene==='fuse'){const g=G.groups[0],c=g.cells[0];lit.add(c);opened.add(c);gstate[0]='burning';fuses=[{id:1,lit:c,gids:[0],pending:new Set([0]),end:Date.now()+6500}];render();}
       if(config.scene==='comment'||config.scene==='thanks'||config.scene==='commentExit'){enterComment();if(config.scene==='commentExit')skipComment();if(config.scene==='thanks'){$('commentIntro').hidden=true;$('commentForm').hidden=true;$('commentDone').hidden=false;$('commentChoices').hidden=false;}}
     }
@@ -3224,6 +3246,8 @@ const completedLevels = new Set((Array.isArray(savedPasses) ? savedPasses : Arra
 const savedMines = store.get('encounteredMines.v1');
 const record = new Set([...completedLevels].flatMap(i => LEVELS[i].add).concat(Array.isArray(savedMines) ? savedMines.filter(id => WORDS.some(w => w.id === id)) : []));
 
+const MISJUDGMENT_LIMIT = 3;
+let misjudgments = 0, rejectedFlag = null, failureKind = '';
 let G, phase, opened, flags, locked, lit, gstate, fuses, flagMode = false, fuseSeq = 0, t0 = 0, elapsed = 0, timer = null, pressing = false, focusI = 0, evt = '', lastExplosion = null, revealed = new Set(), consecutiveFailures = 0, recordFromFailure = false;
 
 /* 只记录当前标签页的游玩概要；提交留言时才随留言写入数据库。 */
@@ -3244,7 +3268,7 @@ function roundSnapshot(result = phase){
   if (!currentRound) return null;
   const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || recordOpenedAt || Date.now();
   const seconds = t0 ? Math.max(0, Math.floor((endpoint - t0) / 1000)) : 0;
-  return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
+  return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,misjudgments,failure_reason:failureKind||null,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
 }
 function gameRecordSnapshot(){
   trimPlayLog();
@@ -3295,19 +3319,37 @@ const MINE = '<svg class="mic" viewBox="0 0 10 10" aria-hidden="true"><path d="M
 function layout(){
   const left = Math.min(360, Math.max(280, innerWidth * .22));
   const right = Math.min(260, Math.max(200, innerWidth * .18));
-  const avail = innerWidth <= 600 ? innerWidth - 46 : innerWidth >= 1000 ? Math.min(innerWidth - 24 - left - right - 32, 750) - 30 : Math.min(innerWidth - (24 + 128 + 14), 620) - 30;
-  const preferred = innerWidth <= 600 ? 76 : innerWidth >= 1000 ? Math.min(76, Math.max(48, innerWidth * .052)) : 60;
-  const cs = Math.max(12, Math.min(Math.floor(preferred), Math.floor(avail / N)));
-  $('gameColumn').style.setProperty('--game-width', (cs * N + 30) + 'px');
-  $('gamePage').style.setProperty('--game-width', (cs * N + 30) + 'px');
+  const desktop = innerWidth >= 1000;
+  const avail = innerWidth <= 600 ? innerWidth - 46 : desktop ? Math.min(innerWidth - 24 - left - right - 32, 750) - 30 : Math.min(innerWidth - (24 + 128 + 14), 620) - 30;
+  const preferred = innerWidth <= 600 ? 76 : desktop ? Math.min(76, Math.max(48, innerWidth * .052)) : 60;
+  const widthSize = Math.max(12, Math.min(Math.floor(preferred), Math.floor(avail / N)));
   const w = $('win');
-  w.style.setProperty('--cs', cs + 'px'); w.style.setProperty('--n', N); w.style.setProperty('--bv', (cs >= 30 ? 3 : 2) + 'px');
+  const minFrame = desktop ? Math.min(440,widthSize*N+30) : 0;
+  function size(cs){
+    $('gameColumn').style.setProperty('--game-width', Math.max(minFrame,cs * N + 30) + 'px');
+    $('gamePage').style.setProperty('--game-width', Math.max(minFrame,cs * N + 30) + 'px');
+    w.style.setProperty('--cs', cs + 'px');w.style.setProperty('--n', N);w.style.setProperty('--bv', (cs >= 30 ? 3 : 2) + 'px');
+  }
+  size(widthSize);
+  // Measure real controls and status text after rendering, including wrapped Japanese text.
+  if (!desktop || $('gamePage').hidden || !w.getBoundingClientRect) return;
+  let cs = widthSize;
+  for(let pass=0;pass<5;pass++){
+    const frame=w.getBoundingClientRect(), board=$('board').getBoundingClientRect();
+    const pageTop=frame.top + (window.scrollY || 0);
+    const overhead=frame.height-board.height;
+    const availableHeight=innerHeight-pageTop-overhead-16;
+    const next=Math.max(12,Math.min(cs,Math.floor(availableHeight/N)));
+    if(next===cs)break;
+    cs=next;size(cs);
+  }
 }
+
 function reset(){
   finishRound('restarted');
   lastFuseBeat = ''; $('win').classList.remove('explosion-shake');
   clearCountdownPenalty();
-  lastExplosion = null;
+  lastExplosion = null;misjudgments = 0;rejectedFlag = null;failureKind = '';
   closeMenus(); closeDlg();
   opened = new Set(); flags = new Set(); locked = new Set(); lit = new Set();
   fuses = []; t0 = 0; elapsed = 0; pressing = false; evt = ''; focusI = 0; revealed = new Set();
@@ -3377,7 +3419,7 @@ function defuse(f, gid){
 }
 function explode(f, why){
   if (phase !== 'playing') return;
-  phase = 'failed';
+  phase = 'failed';failureKind = 'explosion';
   lastFuseBeat = ''; playExplosionEffect();
   lastExplosion = {emoji:[...f.pending].map(gid => G.groups[gid].e.join('')).join('、'), reasonKey:why,reason:text(why)};
   for (const gid of f.pending) {
@@ -3393,7 +3435,18 @@ function toggleFlag(c){
   if (phase !== 'playing' || opened.has(c) || locked.has(c) || lit.has(c)) return;
   startRoundClock();
   if (flags.has(c)) { flags.delete(c); render(); return; }
-  flags.add(c);
+  const mistaken = !G.danger[c];
+  if (mistaken) {
+    misjudgments++;
+    const rejected = rejectedFlag = {cell:c,until:Date.now()+700};
+    evt = {key:'misjudgmentHint',values:{count:misjudgments,limit:MISJUDGMENT_LIMIT}};
+    // A false positive is a failed judgement, not an exploding emoji pair.
+    if (misjudgments >= MISJUDGMENT_LIMIT) {
+      failureKind = 'misjudgment';phase = 'failed';lastExplosion = null;lastFuseBeat = '';
+      settle();return;
+    }
+    setTimeout(()=>{if(rejectedFlag===rejected){rejectedFlag=null;if(phase==='playing')render();}},720);
+  } else flags.add(c);
   const near = fuses.filter(f => nb(f.lit).includes(c));
   if (near.length) {
     const hits = near.flatMap(f => [...f.pending].filter(gid => other(gid, f.lit) === c).map(gid => [f, gid]));
@@ -3402,12 +3455,14 @@ function toggleFlag(c){
       const next = near.reduce((a, b) => a.end <= b.end ? a : b);
       next.end -= 3000;
       showCountdownPenalty();
-      evt = {key:'wrongFlagPenalty',reasonKey:'wrongHalf'};
+      if(mistaken)evt.penalty = true;
+      else evt = {key:'wrongFlagPenalty',reasonKey:'wrongHalf'};
       if (remaining(next) <= 0) explode(next, 'timeout');
     }
   }
   settle();
 }
+
 function settle(){
   if (phase === 'failed') { fuses = []; render(); endLevel(); return; }
   // 已解除的雷组包含点燃的那一格；其余雷组必须将两个 Emoji 都标出。
@@ -3429,7 +3484,7 @@ function tick(){
     if (due.length) { explode(due[0], 'timeout'); settle(); return; }
     updateFuseSound();
     fuses.forEach(f => document.querySelectorAll(`[data-fz="${f.id}"]`).forEach(el => el.style.width = remaining(f) / FUSE * 100 + '%'));
-    renderStatus();
+    renderStatus();layout();
   }
   renderLeds();
 }
@@ -3479,7 +3534,7 @@ function showEndDialog(){
     dlg(text('winTitle'), '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}]);
   } else {
     const guide = consecutiveFailures >= 2 ? `<section class="failure-guide"><p>${copyHTML('failureTutorialGuide')}</p>${record.size ? `<p>${copyHTML('failureRecordGuide')}</p>` : ''}<div class="failure-guide-actions"><button type="button" class="btn" data-failure-help="tutorial">${copyHTML('tutorialMenu')}</button>${record.size ? `<button type="button" class="btn" data-failure-help="record">${copyHTML('recordMenu')}</button>` : ''}</div></section>` : '';
-    dlg(text('explosionTitle'), copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion}) + (guide ? `<div class="failure-retry"><button type="button" class="btn pri" data-failure-retry>${copyHTML('retry')}</button></div>` + guide : ''), guide ? [{l:text('commentEntry'),a:()=>{location.hash='comment';}}] : [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}], 'failure-dialog');
+    dlg(text('explosionTitle'), (failureKind === 'misjudgment' ? '<p>'+copyHTML('misjudgmentFailure',{count:misjudgments,limit:MISJUDGMENT_LIMIT})+'</p>' : copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion})) + (guide ? `<div class="failure-retry"><button type="button" class="btn pri" data-failure-retry>${copyHTML('retry')}</button></div>` + guide : ''), guide ? [{l:text('commentEntry'),a:()=>{location.hash='comment';}}] : [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}], 'failure-dialog');
     if (guide) $('dlgB').querySelector('[data-failure-retry]')?.focus();
   }
 }
@@ -3499,11 +3554,12 @@ function renderLeds(){
   else led($('ledR'), elapsed, text('elapsedSecondsLabel'));
   renderFace();
 }
-function eventText(){ return typeof evt === 'string' ? evt : text(evt.key,{...evt.values,...(evt.reasonKey ? {reason:text(evt.reasonKey)} : {})}) + (evt.otherFuses ? text('otherFuses') : ''); }
+function eventText(){ return typeof evt === 'string' ? evt : text(evt.key,{...evt.values,...(evt.reasonKey ? {reason:text(evt.reasonKey)} : {})}) + (evt.otherFuses ? text('otherFuses') : '') + (evt.penalty ? ' '+text('wrongFlagPenalty',{reason:text('wrongHalf')}) : ''); }
 function renderStatus(){
   let h = '';
   if (fuses.length) h = fuses.map(f => `<b>${esc(G.grid[f.lit])}</b>　${hintFor(f)}`).join('<br>');
   else if (phase !== 'playing') h = phase === 'passed' ? copyHTML(lv === LEVELS.length - 1 ? 'allPassed' : 'passed', {level: lv + 1, seconds: elapsed}) : copyHTML('failed');
+  if(misjudgments)h = `<span class="misjudgment-count">${copyHTML('misjudgmentCount',{count:misjudgments,limit:MISJUDGMENT_LIMIT})}</span>` + (h?'<br>'+h:'');
   $('status').hidden = !h && !evt;
   $('stMain').hidden = !h;
   $('stMain').innerHTML = h;
@@ -3529,6 +3585,7 @@ function render(){
       else if (st.includes('defused') && (lit.has(i) || locked.has(i))) { cls += ' dfd'; aria += text('cellDefusedLabel'); }
       else if (phase === 'failed' && G.danger[i] && !flags.has(i)) cls += ' mine';
       else cls += ' u';
+      if(phase==='playing' && rejectedFlag?.cell===i && rejectedFlag.until>Date.now()){cls+=' flag-rejected';inner+=FLAG;}
       if (flags.has(i)) { cls += ' f'; inner += FLAG; aria += text('cellFlaggedLabel'); if (ended && !G.danger[i]) { cls += ' bad'; aria += text('cellWrongFlagLabel'); } }
       if (G.danger[i] && (ended || st.includes('defused'))) { inner += MINE; aria += text('cellMineLabel'); }
     }
@@ -3545,7 +3602,7 @@ function render(){
   $('bNext').hidden = false;
   $('bComment').hidden = phase !== 'passed' || lv !== LEVELS.length - 1;
   $('bNext').classList.toggle('pri', phase === 'passed' && lv < 4);
-  renderLearn(); renderRecord();
+  renderLearn(); renderRecord(); layout();
 }
 /* 通关组合放在过关弹窗内；失败后仍可在底部查看本关组合。 */
 let learnKey = '';
