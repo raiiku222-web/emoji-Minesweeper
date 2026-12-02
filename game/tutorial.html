@@ -1763,6 +1763,7 @@ const RETIRED_TUTORIAL_COPY_KEYS = new Set([
 COPY_FIELDS.push({label:'新手教学关卡',fields:TUTORIAL_COPY_FIELDS});
 COPY_SCHEMA.push(...TUTORIAL_COPY_FIELDS);
 const JA_EXTRA_FIELDS = [
+  {key:"tutorialMenu",label:"新手教程按钮",value:"チュートリアル"},
   {
     "key": "winTitle",
     "label": "通关弹窗标题",
@@ -1880,6 +1881,7 @@ const JA_EXTRA_FIELDS = [
   }
 ];
 const ZH_UI_DEFAULTS = {
+  tutorialMenu:"新手教程",
   "winTitle": "恭喜过关",
   "soundOn": "音效：开",
   "soundOff": "音效：关",
@@ -2696,7 +2698,7 @@ function applyCopy(){
   if (lastExplosion?.reasonKey) lastExplosion.reason = text(lastExplosion.reasonKey);
   renderSoundControl();
   document.title = text('title');
-  $('bTutorial').textContent = gameLocale === 'ja' ? 'チュートリアル' : '新手教程';
+  applyFormattedCopy('bTutorial','tutorialMenu');
   for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', bRules: 'rulesTitle', bLevels: 'levelSelectTitle', levelsT: 'levelSelectTitle', bRecord: 'recordMenu', bAbout: 'aboutMenu', lrT: 'learnTitle', bPrev: 'prev'})) applyFormattedCopy(id, key);
   $('bNext').setAttribute('aria-label', text('next'));
   $('bNext').title = text('next');
@@ -2917,6 +2919,7 @@ function visualFrameRuntime(config){
   const style=document.createElement('style');style.textContent='[data-visual-copy]{cursor:text!important;outline:1px dashed #3184d4;outline-offset:3px}[data-visual-copy]:hover,[data-visual-copy]:focus{outline:2px solid #0878ec;background-color:#1687ec24}button:has([data-visual-copy]),input[data-visual-copy],textarea[data-visual-copy]{cursor:text!important}#admin,#adminEntry{display:none!important}';document.head.appendChild(style);
   function mark(id,key){const node=$(id);if(node&&allowed.has(key)){node.dataset.visualCopy=key;node.title='点击修改文字';node.setAttribute('tabindex','0');if(node.disabled)node.disabled=false;}}
   function mapText(){
+    mark('bTutorial','tutorialMenu');
     mark('bSound',config.scene==='tutorial'?(soundEnabled?'tutorialSoundOn':'tutorialSoundOff'):(soundEnabled?'soundOn':'soundOff'));
     mark('face',config.scene==='tutorial'?'tutorialRestartLabel':'restartLabel');
     mark('commentName','commentNamePlaceholder');mark('commentBody','commentPlaceholder');
@@ -2928,7 +2931,7 @@ function visualFrameRuntime(config){
     if(config.scene==='allPassed'&&footer[0])footer[0].dataset.visualCopy='commentButton';
     if(config.scene==='failed'){if(footer[0])footer[0].dataset.visualCopy='retry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
     if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
-    document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';if(node.tagName==='BUTTON')node.disabled=false;});
+    document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';const button=node.closest('button');if(button){if(!button.dataset.visualCopy)button.dataset.visualCopy=node.dataset.visualCopy;button.disabled=false;button.title='点击修改文字';}});
   }
   function applyValues(values){copy={...copy,...values};jaPlayer={...jaPlayer,copy:{...jaPlayer.copy,...values}};gameLocale=config.locale;}
   function show(){
