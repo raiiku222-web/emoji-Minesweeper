@@ -491,7 +491,14 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
     "otherFuses": "其他地雷的爆炸倒计时各缩短 3 秒。",
     "tutorialFeedbackModeTarget": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
     "commentSubmitEnd": "提交并结束",
-    "commentSkipEnd": "不留言直接结束"
+    "commentSkipEnd": "不留言直接结束",
+    "tutorialPassFirstBody": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
+    "tutorialPassSecondBody": "给地雷组的两个地雷标旗，或点燃一个后给另一半标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "tutorialFeedbackNotPair": "这格是安全的，可以根据读音找相邻的地雷组。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "tutorialFeedbackSolo": "单独的 🍂 没有组成敏感词，是安全格。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "misjudgmentIntroTitle": "误判",
+    "misjudgmentIntroBody": "给安全格标旗会记一次「误判」，本关累计 3 次就会失败。",
+    "misjudgmentIntroContinue": "知道了"
   },
   "connection": {
     "supabaseUrl": "https://zufuwfvapexiidqurliz.supabase.co",
@@ -1395,8 +1402,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPassFirstBody",
     "label": "第一关通关说明",
-    "value": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两格组成雷组。",
-    "ja": "斜めは上から下へ。🍂「おちば」＋☂️「かさ」に禁止語「ばか」が隠れているので、この 2 マスが地雷ペアです。",
+    "value": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
+    "ja": "斜めに上から下へ続けて読むと、🍂「おちば」＋☂️「かさ」で「おち【ばか】さ」。NGワード「ばか」が隠れているので、この 2 つは地雷ペアです。\n\n逆向きには読みません。",
     "section": "两关通关说明与按钮",
     "block": true,
     "hint": ""
@@ -1404,8 +1411,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPassSecondBody",
     "label": "第二关通关说明",
-    "value": "给两格插旗，或点燃一格后给另一半插旗，都能拆除雷组。接下来，词会越来越多，读音提示会越来越少。",
-    "ja": "両方に旗を立てるか、導火線を点けて相手に旗を立てれば解除できます。この先は言葉が増え、読み方のヒントが減っていきます。",
+    "value": "给地雷组的两个地雷标旗，或点燃一个后给另一半标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "ja": "地雷ペアは、2 つとも旗を立てても、片方に火をつけてからもう片方に旗を立てても解除できます。この先、地雷ペアはどんどん増えていきますよ！\n\n本番では読み方が表示されません。爆発や解除で出てきた言葉は地雷記録で確認できます。",
     "section": "两关通关说明与按钮",
     "block": true,
     "hint": ""
@@ -1557,8 +1564,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackSolo",
     "label": "给独立诱饵插旗",
-    "value": "单独的 🍂 没有组成敏感词，是安全格。",
-    "ja": "この 🍂 は禁止語になる相手がいないので安全。",
+    "value": "单独的 🍂 没有组成敏感词，是安全格。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "ja": "この 🍂 は他の絵文字と「地雷ペア」を組んでいないので、NGワードになりません。安全なマスです。本番ではこれが「誤判定」になり、3回でステージ失敗です。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1566,8 +1573,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackNotPair",
     "label": "给安全格插旗",
-    "value": "这格是安全格，找相邻的雷组。",
-    "ja": "ここは安全。隣り合うペアを探そう。",
+    "value": "这格是安全的，可以根据读音找相邻的地雷组。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "ja": "ここは安全なマスです。読み方をヒントに、隣り合った地雷ペアを探そう。本番ではこれが「誤判定」になり、3回でステージ失敗です。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -2024,6 +2031,24 @@ const MISJUDGMENT_FIELDS = [
     "label": "误判达到三次的失败说明",
     "value": "误判已达 {limit} 次，本关失败。请重新判断地雷组。",
     "ja": "誤判定が{limit}回に達したため、ステージ失敗です。地雷ペアを見直して、もう一度挑戦しましょう。"
+  },
+  {
+    "key": "misjudgmentIntroTitle",
+    "label": "首次误判 · 弹窗标题",
+    "value": "误判",
+    "ja": "誤判定"
+  },
+  {
+    "key": "misjudgmentIntroBody",
+    "label": "首次误判 · 简短说明",
+    "value": "给安全格标旗会记一次「误判」，本关累计 3 次就会失败。",
+    "ja": "安全なマスに旗を立てると「誤判定」になります。1 ステージで 3 回になると失敗です。"
+  },
+  {
+    "key": "misjudgmentIntroContinue",
+    "label": "首次误判 · 继续按钮",
+    "value": "知道了",
+    "ja": "わかった"
   }
 ];
 COPY_FIELDS.push({label:'安全格标旗 · 误判提示与失败',fields:MISJUDGMENT_FIELDS});

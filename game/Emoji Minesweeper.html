@@ -390,7 +390,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     <section class="visual-workspace copy-group" aria-labelledby="visualTitle">
       <h2 id="visualTitle">直接在游戏页面上改文字</h2><p class="visual-help">先选择要修改的页面，再点击预览里的文字。虚线框表示可以编辑；这里的操作不会影响玩家或游戏进度。</p>
       <div class="visual-toolbar">
-        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="commentEnd">留言页面 · 结束模式</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
+        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgmentIntro">首次误判 · 说明弹窗</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="commentEnd">留言页面 · 结束模式</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
         <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
@@ -437,7 +437,14 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     "otherFuses": "其他地雷的爆炸倒计时各缩短 3 秒。",
     "tutorialFeedbackModeTarget": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
     "commentSubmitEnd": "提交并结束",
-    "commentSkipEnd": "不留言直接结束"
+    "commentSkipEnd": "不留言直接结束",
+    "tutorialPassFirstBody": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
+    "tutorialPassSecondBody": "给地雷组的两个地雷标旗，或点燃一个后给另一半标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "tutorialFeedbackNotPair": "这格是安全的，可以根据读音找相邻的地雷组。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "tutorialFeedbackSolo": "单独的 🍂 没有组成敏感词，是安全格。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "misjudgmentIntroTitle": "误判",
+    "misjudgmentIntroBody": "给安全格标旗会记一次「误判」，本关累计 3 次就会失败。",
+    "misjudgmentIntroContinue": "知道了"
   },
   "connection": {
     "supabaseUrl": "https://zufuwfvapexiidqurliz.supabase.co",
@@ -1332,8 +1339,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPassFirstBody",
     "label": "第一关通关说明",
-    "value": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两格组成雷组。",
-    "ja": "斜めは上から下へ。🍂「おちば」＋☂️「かさ」に禁止語「ばか」が隠れているので、この 2 マスが地雷ペアです。",
+    "value": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
+    "ja": "斜めに上から下へ続けて読むと、🍂「おちば」＋☂️「かさ」で「おち【ばか】さ」。NGワード「ばか」が隠れているので、この 2 つは地雷ペアです。\n\n逆向きには読みません。",
     "section": "两关通关说明与按钮",
     "block": true,
     "hint": ""
@@ -1341,8 +1348,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPassSecondBody",
     "label": "第二关通关说明",
-    "value": "给两格插旗，或点燃一格后给另一半插旗，都能拆除雷组。接下来，词会越来越多，读音提示会越来越少。",
-    "ja": "両方に旗を立てるか、導火線を点けて相手に旗を立てれば解除できます。この先は言葉が増え、読み方のヒントが減っていきます。",
+    "value": "给地雷组的两个地雷标旗，或点燃一个后给另一半标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "ja": "地雷ペアは、2 つとも旗を立てても、片方に火をつけてからもう片方に旗を立てても解除できます。この先、地雷ペアはどんどん増えていきますよ！\n\n本番では読み方が表示されません。爆発や解除で出てきた言葉は地雷記録で確認できます。",
     "section": "两关通关说明与按钮",
     "block": true,
     "hint": ""
@@ -1494,8 +1501,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackSolo",
     "label": "给独立诱饵插旗",
-    "value": "单独的 🍂 没有组成敏感词，是安全格。",
-    "ja": "この 🍂 は禁止語になる相手がいないので安全。",
+    "value": "单独的 🍂 没有组成敏感词，是安全格。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "ja": "この 🍂 は他の絵文字と「地雷ペア」を組んでいないので、NGワードになりません。安全なマスです。本番ではこれが「誤判定」になり、3回でステージ失敗です。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1503,8 +1510,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackNotPair",
     "label": "给安全格插旗",
-    "value": "这格是安全格，找相邻的雷组。",
-    "ja": "ここは安全。隣り合うペアを探そう。",
+    "value": "这格是安全的，可以根据读音找相邻的地雷组。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "ja": "ここは安全なマスです。読み方をヒントに、隣り合った地雷ペアを探そう。本番ではこれが「誤判定」になり、3回でステージ失敗です。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1961,6 +1968,24 @@ const MISJUDGMENT_FIELDS = [
     "label": "误判达到三次的失败说明",
     "value": "误判已达 {limit} 次，本关失败。请重新判断地雷组。",
     "ja": "誤判定が{limit}回に達したため、ステージ失敗です。地雷ペアを見直して、もう一度挑戦しましょう。"
+  },
+  {
+    "key": "misjudgmentIntroTitle",
+    "label": "首次误判 · 弹窗标题",
+    "value": "误判",
+    "ja": "誤判定"
+  },
+  {
+    "key": "misjudgmentIntroBody",
+    "label": "首次误判 · 简短说明",
+    "value": "给安全格标旗会记一次「误判」，本关累计 3 次就会失败。",
+    "ja": "安全なマスに旗を立てると「誤判定」になります。1 ステージで 3 回になると失敗です。"
+  },
+  {
+    "key": "misjudgmentIntroContinue",
+    "label": "首次误判 · 继续按钮",
+    "value": "知道了",
+    "ja": "わかった"
   }
 ];
 COPY_FIELDS.push({label:'安全格标旗 · 误判提示与失败',fields:MISJUDGMENT_FIELDS});
@@ -3003,6 +3028,7 @@ function visualFrameRuntime(config){
     const footer=$('dlgF').querySelectorAll('button');
     if(config.scene==='passed'&&footer[0])footer[0].dataset.visualCopy='next';
     if(config.scene==='allPassed'&&footer[0])footer[0].dataset.visualCopy='commentButton';
+    if(config.scene==='misjudgmentIntro'){mark('dlgT','misjudgmentIntroTitle');if(footer[0])footer[0].dataset.visualCopy='misjudgmentIntroContinue';}
     if(config.scene==='endConfirm'){mark('dlgT','endConfirmTitle');['endWithoutComment','endWithComment'].forEach((key,i)=>{if(footer[i])footer[i].dataset.visualCopy=key;});}
     if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy=['failed','failedMisjudgment'].includes(config.scene)?'retry':'commentEntry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
     if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
@@ -3028,6 +3054,7 @@ function visualFrameRuntime(config){
       if(config.step===15||config.step===16){discovery.finished=true;discovery.skipped=config.step===16;syncStep();}
       discovery.key='';applyCopy();render();
     }else{
+      misjudgmentIntroSeen=config.scene!=='misjudgmentIntro';
       lv=config.scene==='allPassed'?LEVELS.length-1:config.level;maxLv=LEVELS.length-2;reset();flagMode=config.flag;applyCopy();
       if(config.scene==='rules'||config.scene==='levels')openSidePanel(config.scene);
       if(config.scene==='record'){WORDS.slice(0,4).forEach(w=>record.add(w.id));completedLevels.add(0);completedLevels.add(1);showRecord();}
@@ -3036,7 +3063,7 @@ function visualFrameRuntime(config){
       if(config.scene==='endConfirm')showEndConfirm();
       if(config.scene==='passed'||config.scene==='allPassed'){phase='passed';G.groups.forEach(g=>g.cells.forEach(c=>flags.add(c)));render();showEndDialog();}
       if(config.scene.startsWith('failed') && config.scene!=='failedMisjudgment'){consecutiveFailures=config.scene==='failed'?1:2;record.clear();if(config.scene==='failedHelp')record.add(LEVELS[0].add[0]);phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
-      if(['misjudgment','misjudgmentPenalty','failedMisjudgment'].includes(config.scene)){consecutiveFailures=0;if(config.scene==='misjudgmentPenalty')openCell(G.groups[0].cells[0]);const safe=config.scene==='misjudgmentPenalty'?nb(fuses[0].lit).find(i=>!G.danger[i]):G.grid.findIndex((_,i)=>!G.danger[i]);toggleFlag(safe);if(config.scene==='failedMisjudgment'){toggleFlag(safe);toggleFlag(safe);}}
+      if(['misjudgmentIntro','misjudgment','misjudgmentPenalty','failedMisjudgment'].includes(config.scene)){consecutiveFailures=0;if(config.scene==='misjudgmentPenalty')openCell(G.groups[0].cells[0]);const safe=config.scene==='misjudgmentPenalty'?nb(fuses[0].lit).find(i=>!G.danger[i]):G.grid.findIndex((_,i)=>!G.danger[i]);toggleFlag(safe);if(config.scene==='failedMisjudgment'){toggleFlag(safe);toggleFlag(safe);}}
       if(config.scene==='fuse'){const g=G.groups[0],c=g.cells[0];lit.add(c);opened.add(c);gstate[0]='burning';fuses=[{id:1,lit:c,gids:[0],pending:new Set([0]),end:Date.now()+6500}];render();}
       if(['comment','commentEnd','thanks','commentExit'].includes(config.scene)){if(typeof commentEndMode!=='undefined')commentEndMode=config.scene==='commentEnd';enterComment();if(config.scene==='commentExit')skipComment();if(config.scene==='thanks'){$('commentIntro').hidden=true;$('commentForm').hidden=true;$('commentDone').hidden=false;$('commentChoices').hidden=false;applyCommentCopy();}}
     }
@@ -3133,6 +3160,7 @@ addEventListener('beforeunload', event => { if (copyDirty || contentPublishing) 
 let commentMessageKey = '';
 function setCommentMessage(key){ commentMessageKey = key; $('commentMessage').textContent = text(key); }
 let commentEndMode = false, commentEndTimer = null, endConfirmOpenedAt = 0;
+let misjudgmentIntroSeen = !!store.get('misjudgmentIntroSeen.v1'), misjudgmentIntroOpenedAt = 0;
 let commentOpenedAt = 0, commentSubmitting = false, commentContext = null, commentDraft = store.get('commentDraft') || {};
 function applyCommentCopy(){
   if ($('commentMessage').textContent && commentMessageKey) $('commentMessage').textContent = text(commentMessageKey);
@@ -3238,6 +3266,7 @@ function endGame(){
   lv = 0; maxLv = 0; consecutiveFailures = 0; completedLevels.clear(); record.clear();
   store.set('lv', 0); store.set('maxLv', 0); store.set('passedLevels.v2', []); store.set('encounteredMines.v1', []);
   try { localStorage.removeItem('emojims.web.tutorial.v1'); } catch(e) {}
+  misjudgmentIntroSeen = false; store.set('misjudgmentIntroSeen.v1', false);
   currentRound = null;
   playLog = {version:1, session_started_at:null, attempts:[], omitted_attempts:0, omitted_seconds:0};
   flagMode = false; reset(); persistPlayLog(); location.hash = '';
@@ -3408,7 +3437,7 @@ function trimPlayLog(){
 }
 function roundSnapshot(result = phase){
   if (!currentRound) return null;
-  const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || recordOpenedAt || endConfirmOpenedAt || Date.now();
+  const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || recordOpenedAt || endConfirmOpenedAt || misjudgmentIntroOpenedAt || Date.now();
   const seconds = t0 ? Math.max(0, Math.floor((endpoint - t0) / 1000)) : 0;
   return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,misjudgments,failure_reason:failureKind||null,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
 }
@@ -3531,7 +3560,7 @@ function reset(){
   render();
 }
 const other = (gid, c) => G.groups[gid].cells.find(x => x !== c);
-const remaining = f => Math.max(0, f.end - (endConfirmOpenedAt || Date.now()));
+const remaining = f => Math.max(0, f.end - (endConfirmOpenedAt || misjudgmentIntroOpenedAt || Date.now()));
 const resolvedCell = x => G.gAt[x].some(id => gstate[id] === 'exploded' || gstate[id] === 'defused');
 const label = (g, masked) => { const b = breakdown(g.w.k, g.e[0], g.e[1]); return `${b.pre}【${masked ? '×'.repeat(b.mid.length) : b.mid}】${b.post}`; };
 function openSafe(s){
@@ -3539,7 +3568,7 @@ function openSafe(s){
   while (st.length) { const c = st.pop(); if (opened.has(c) || G.danger[c] || flags.has(c)) continue; opened.add(c); if (G.num[c] === 0) nb(c).forEach(x => st.push(x)); }
 }
 function act(fn){
-  if (phase !== 'playing' || recordOpenedAt || adminOpenedAt || commentOpenedAt || endConfirmOpenedAt) return;
+  if (phase !== 'playing' || recordOpenedAt || adminOpenedAt || commentOpenedAt || endConfirmOpenedAt || misjudgmentIntroOpenedAt) return;
   unlockGameAudio();
   fn(); persistPlayLog();
 }
@@ -3630,6 +3659,7 @@ function toggleFlag(c){
     }
   }
   settle();
+  if(mistaken && phase==='playing' && !misjudgmentIntroSeen) showMisjudgmentIntro();
 }
 
 function settle(){
@@ -3646,7 +3676,7 @@ function settle(){
   render();
 }
 function tick(){
-  if (phase !== 'playing' || adminOpenedAt || commentOpenedAt || recordOpenedAt || endConfirmOpenedAt) return;
+  if (phase !== 'playing' || adminOpenedAt || commentOpenedAt || recordOpenedAt || endConfirmOpenedAt || misjudgmentIntroOpenedAt) return;
   if (t0) { elapsed = Math.min(999, Math.floor((Date.now() - t0) / 1000)); if (Math.floor(Date.now()/1000) % 5 === 0) persistPlayLog(); }
   if (fuses.length) {
     const due = fuses.filter(f => remaining(f) <= 0);
@@ -3806,6 +3836,7 @@ function refreshGameDialog(){
  if (dialogKind === 'end') showEndDialog();
  else if (dialogKind === 'about') showAbout();
  else if (dialogKind === 'endConfirm') showEndConfirm();
+ else if (dialogKind === 'misjudgmentIntro') showMisjudgmentIntro();
  focus?.focus();
 }
 function showAbout(){ dlg(text('aboutTitle'),aboutHTML(),[]); dialogKind = 'about'; }
@@ -3819,10 +3850,25 @@ function dlg(title, body, btns, variant = ''){
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
   ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn') || $('dlgX')).focus();
 }
-function closeDlg(){ resumeEndConfirm();dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
+function showMisjudgmentIntro(){
+  if(!misjudgmentIntroOpenedAt)misjudgmentIntroOpenedAt=Date.now();
+  misjudgmentIntroSeen=true;store.set('misjudgmentIntroSeen.v1',true);
+  dlg(text('misjudgmentIntroTitle'),'<p>'+copyHTML('misjudgmentIntroBody')+'</p>',[
+    {l:text('misjudgmentIntroContinue'),pri:1}
+  ]);
+  dialogKind='misjudgmentIntro';
+}
+function resumeMisjudgmentIntro(){
+  if(!misjudgmentIntroOpenedAt)return;
+  const paused=Date.now()-misjudgmentIntroOpenedAt;
+  if(t0&&phase==='playing')t0+=paused;
+  fuses.forEach(f=>f.end+=paused);
+  misjudgmentIntroOpenedAt=0;lastFuseBeat='';renderLeds();
+}
+function closeDlg(){ resumeEndConfirm();resumeMisjudgmentIntro();dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
 $('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
 $('dlgX').addEventListener('click', closeDlg);
-$('dlg').addEventListener('cancel',ev=>{if(dialogKind==='endConfirm'){ev.preventDefault();closeDlg();}});
+$('dlg').addEventListener('cancel',ev=>{if(['endConfirm','misjudgmentIntro'].includes(dialogKind)){ev.preventDefault();closeDlg();}});
 
 function resumeAfterRecord(){
   if (!recordOpenedAt) return;
