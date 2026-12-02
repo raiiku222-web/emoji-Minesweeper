@@ -177,7 +177,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .md-content :is(h1,h2,h3,h4,h5,h6){line-height:1.5;margin:.8em 0 .4em;font-weight:700}
 .md-content h1{font-size:1.8em}.md-content h2{font-size:1.5em}.md-content h3{font-size:1.25em}.md-content h4{font-size:1.15em}.md-content :is(h5,h6){font-size:1.05em}.md-content>:first-child{margin-top:0}
 .record-dialog{width:min(760px,94vw);min-width:0;max-width:94vw;margin:auto}.record-dialog .tb h2{margin:0;font:inherit;font-weight:700}.record-dialog::backdrop{background:#292929ed;backdrop-filter:blur(10px)}.record-dialog .mine-record-body{max-height:72dvh;min-height:0;overflow:auto}
-@media(max-width:600px){.record-dialog{width:94vw}.record-table thead{display:none}.record-table,.record-table tbody{display:block}.record-table tr{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 0;border-bottom:1px solid #888}.record-table td{display:flex;align-items:baseline;gap:12px;padding:2px 0;border:0;white-space:normal;overflow-wrap:anywhere}.record-table td::before{content:attr(data-label);flex:0 0 72px;font-size:12px;font-weight:700}.record-table .em{font-size:26px}.record-table .rdx{white-space:normal}.comment-actions{display:flex;flex-wrap:wrap;gap:10px}}
+@media(max-width:600px){.record-dialog{width:94vw}.record-table thead{display:none}.record-table,.record-table tbody{display:block}.record-table tr{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 0;border-bottom:1px solid #888}.record-table td{display:flex;align-items:baseline;gap:12px;padding:2px 0;border:0;white-space:normal;overflow-wrap:anywhere}.record-table td::before{content:attr(data-label);flex:0 0 72px;font-size:12px;font-weight:700}html:lang(ja) .record-table td::before{flex-basis:96px}.record-table .em{font-size:26px}.record-table .rdx{white-space:normal}.comment-actions{display:flex;flex-wrap:wrap;gap:10px}}
 .comment-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}.comment-actions>.btn{width:100%;min-height:40px;margin:0}.comment-choices{margin-top:20px}.comment-choices>h2{margin-bottom:16px}.comment-message:empty{display:none}
 .rules-body .rules-controls{margin-top:12px;padding-top:10px;border-top:1px solid var(--sh)}.rules-body p{padding-top:0;border:0}
 .admin-actions{position:sticky;bottom:0;padding:16px;background:var(--face);color:#000;border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi);box-shadow:0 -4px 18px #0001}
@@ -485,20 +485,38 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
     "exploded": "由于{reason}，「{emoji}」爆炸了。",
     "openedHalf": "点开了同一地雷组的另一个地雷",
     "failureTutorialGuide": "也可以回到新手教程练习。",
-    "rules": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n会点燃这个地雷，启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到与它组成地雷组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开与已点燃的地雷为同一地雷组的另一个。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中地雷组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，会缩短剩余的爆炸倒计时。\n\n**安全格误判：**在尚未点开的安全格上标旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同一地雷组正确的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。",
+    "rules": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n点开地雷组中的一个地雷，会点燃它并启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到同组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开同组的另一个地雷。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中同组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。若同时影响多个已点燃地雷，只扣其中最先到期的倒计时。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，其他已点燃地雷的爆炸倒计时最多缩短 **3 秒**；剩余不少于 **2 秒**时，缩短后不会少于 **2 秒**；不足 **2 秒**时不再扣减。\n\n**安全格误判：**在尚未点开的安全格上标旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同组的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。",
     "commentExitTitle": "接下来想做什么？",
     "failureRecordGuide": "查看地雷记录，可以回顾已遇到的地雷组。",
-    "otherFuses": "其他地雷的爆炸倒计时各缩短 3 秒。",
+    "otherFuses": "其他已点燃地雷的爆炸倒计时最多缩短 3 秒。",
     "tutorialFeedbackModeTarget": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
     "commentSubmitEnd": "提交并结束",
     "commentSkipEnd": "不留言直接结束",
     "tutorialPassFirstBody": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
-    "tutorialPassSecondBody": "给地雷组的两个地雷标旗，或点燃一个后给另一半标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "tutorialPassSecondBody": "给地雷组的两个地雷标旗，或点燃一个后给同组的另一个地雷标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
     "tutorialFeedbackNotPair": "这格是安全的，可以根据读音找相邻的地雷组。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
     "tutorialFeedbackSolo": "单独的 🍂 没有组成敏感词，是安全格。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
     "misjudgmentIntroTitle": "误判",
     "misjudgmentIntroBody": "给安全格标旗会记一次「误判」，本关累计 3 次就会失败。",
-    "misjudgmentIntroContinue": "知道了"
+    "misjudgmentIntroContinue": "知道了",
+    "ignite": "点燃了地雷{emoji}！10 秒内给同组的另一个地雷标旗。",
+    "controls": "**点开格子**：鼠标左键点击，或在手机上轻点。\n**标旗／取消标旗**：鼠标右键点击标旗，再次点击取消标旗；手机长按格子标旗，再次长按取消标旗。\n**标旗模式**：开启后，点击格子即可标旗或取消标旗；关闭后恢复点开操作。\n**重新开始本关**：点击笑脸按钮，会打乱当前棋盘，并重新开局。\n**继续挑战**：通关后点击「下一关」。",
+    "allPassed": "全部通关 · 最后一关用时 {seconds} 秒",
+    "commentRequired": "",
+    "recordLevelColumn": "首次登场关卡",
+    "tutorialBoardLabel": "教学棋盘",
+    "tutorialDefuseTitle": "快找到同组的另一个地雷并标旗！",
+    "tutorialRetryOpened": "给同组的另一个地雷标旗，直接点开会导致本关失败。",
+    "recordCollectedEmpty": "解除或爆炸时遇到的地雷组，以及通关时新增的地雷组，会加入记录表。",
+    "tutorialModeOffTitle": "先关闭标旗模式",
+    "tutorialRetryTimeout": "时间到，地雷爆炸了。下次在爆炸倒计时结束前给同组的另一个地雷标旗。",
+    "tutorialFuseSecondsLabel": "爆炸倒计时剩余秒数",
+    "tutorialIgniteModeOnBody": "点开地雷组中的一个地雷，会点燃它并启动爆炸倒计时。",
+    "tutorialFeedbackOpenedMine": "已点开的格子不能标旗，请找出同组的另一个地雷并标旗。",
+    "tutorialElapsedSecondsLabel": "本关用时秒数",
+    "tutorialFeedbackNumberFirst": "先看完数字说明，再点击“知道了”继续。",
+    "tutorialRemainingMinesLabel": "剩余地雷格数",
+    "countdownCutPartialLabel": "−{seconds} 秒"
   },
   "connection": {
     "supabaseUrl": "https://zufuwfvapexiidqurliz.supabase.co",
@@ -770,13 +788,13 @@ const COPY_FIELDS = [
       {
         "key": "rules",
         "label": "规则内容（Markdown）",
-        "value": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n会点燃这个地雷，启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到与它组成地雷组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开与已点燃的地雷为同一地雷组的另一个。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中地雷组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，会缩短剩余的爆炸倒计时。\n\n**安全格误判：**在尚未点开的安全格上标旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同一地雷组正确的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。",
+        "value": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n点开地雷组中的一个地雷，会点燃它并启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到同组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开同组的另一个地雷。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中同组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。若同时影响多个已点燃地雷，只扣其中最先到期的倒计时。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，其他已点燃地雷的爆炸倒计时最多缩短 **3 秒**；剩余不少于 **2 秒**时，缩短后不会少于 **2 秒**；不足 **2 秒**时不再扣减。\n\n**安全格误判：**在尚未点开的安全格上标旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同组的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。",
         "multiline": true
       },
       {
         "key": "controls",
         "label": "操作说明",
-        "value": "操作：左键翻开 · 右键或长按标旗 · F2 重新开始 · 键盘：方向键移动，Enter 翻开，F 标旗。",
+        "value": "**点开格子**：鼠标左键点击，或在手机上轻点。\n**标旗／取消标旗**：鼠标右键点击标旗，再次点击取消标旗；手机长按格子标旗，再次长按取消标旗。\n**标旗模式**：开启后，点击格子即可标旗或取消标旗；关闭后恢复点开操作。\n**重新开始本关**：点击笑脸按钮，会打乱当前棋盘，并重新开局。\n**继续挑战**：通关后点击「下一关」。",
         "multiline": true
       },
       {
@@ -911,7 +929,7 @@ const COPY_FIELDS = [
       {
         "key": "allPassed",
         "label": "全部通关提示",
-        "value": "全部通关 · 用时 {seconds} 秒",
+        "value": "全部通关 · 最后一关用时 {seconds} 秒",
         "hint": "保留这些占位文字，游戏会自动填入内容：{seconds}"
       },
       {
@@ -922,13 +940,13 @@ const COPY_FIELDS = [
       {
         "key": "ignite",
         "label": "点燃引线提示",
-        "value": "点燃 {emoji}！10 秒内在它周围标出另一半。",
+        "value": "点燃了地雷{emoji}！10 秒内给同组的另一个地雷标旗。",
         "hint": "保留这些占位文字，游戏会自动填入内容：{emoji}"
       },
       {
         "key": "otherFuses",
         "label": "同时点燃多根引线提示",
-        "value": "其他地雷的爆炸倒计时各缩短 3 秒。"
+        "value": "其他已点燃地雷的爆炸倒计时最多缩短 3 秒。"
       },
       {
         "key": "defused",
@@ -1111,7 +1129,7 @@ const COPY_FIELDS = [
       {
         "key": "commentRequired",
         "label": "留言为空时的提示",
-        "value": "请先写下你的感想。"
+        "value": ""
       },
       {
         "key": "commentTooLong",
@@ -1126,7 +1144,7 @@ const RETIRED_COPY = new Set(['readings', 'readingsIntro', 'recordEmpty', 'menuG
 COPY_FIELDS[1].fields.push({key:'levelSelectTitle',label:'关卡选择按钮与标题',value:'关卡选择'});
 COPY_FIELDS[0].fields.push({key:'rulesExpand',label:'展开规则按钮',value:'展开规则'}, {key:'rulesCollapse',label:'收起规则按钮',value:'收起规则'}, {key:'operationsTitle',label:'操作方法栏标题',value:'操作方法'});
 COPY_FIELDS.find(group => group.label === '读音表与地雷记录').label = '地雷记录';
-const RECORD_EMPTY_FIELD = {key:'recordCollectedEmpty',label:'尚未收集地雷时的提示',value:'通关时新增的地雷组，以及爆炸时遇到的地雷组，会加入记录表。'};
+const RECORD_EMPTY_FIELD = {"key": "recordCollectedEmpty", "label": "尚未收集地雷时的提示", "value": "解除或爆炸时遇到的地雷组，以及通关时新增的地雷组，会加入记录表。"};
 COPY_FIELDS.find(group => group.label === '地雷记录').fields.push(RECORD_EMPTY_FIELD);
 COPY_SCHEMA.push(...COPY_FIELDS[0].fields.slice(-3), RECORD_EMPTY_FIELD, COPY_FIELDS[1].fields.at(-1));
 const COMMENT_ACTION_FIELDS = [
@@ -1169,7 +1187,7 @@ const COMMENT_ACTION_FIELDS = [
 COPY_FIELDS.find(group => group.label === '留言页面').fields.push(...COMMENT_ACTION_FIELDS);
 COPY_SCHEMA.push(...COMMENT_ACTION_FIELDS);
 const RECORD_DIALOG_FIELDS = [
-  {key:'recordLevelColumn',label:'表头 · 关卡',value:'关卡'},
+  {key:'recordLevelColumn',label:'表头 · 首次登场关卡',value:'首次登场关卡'},
   {key:'recordGroupColumn',label:'表头 · 地雷组',value:'地雷组'},
   {key:'recordWordsColumn',label:'表头 · 对应词语',value:'对应词语'},
   {key:'recordReadingColumn',label:'表头 · 连写读音',value:'连写读音'},
@@ -1196,7 +1214,7 @@ const TUTORIAL_COPY_FIELDS = [
     "key": "tutorialZeroTitle",
     "label": "步骤 1 · 标题",
     "value": "先展开安全区",
-    "ja": "安全な範囲を開こう",
+    "ja": "まずは光っているマスをクリックしよう",
     "section": "第一关 · 安全区与两种插旗",
     "block": false,
     "hint": ""
@@ -1250,7 +1268,7 @@ const TUTORIAL_COPY_FIELDS = [
     "key": "tutorialModeBody",
     "label": "步骤 3 · 开启模式前",
     "value": "先点“标旗模式”开启，再点 🍂。",
-    "ja": "旗モードをオンにして、🍂 をタップ。",
+    "ja": "「旗モード」をオンにして、クリックで地雷に旗を立てよう。",
     "section": "第一关 · 安全区与两种插旗",
     "block": true,
     "hint": ""
@@ -1258,8 +1276,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialModeOffTitle",
     "label": "步骤 4 · 标题",
-    "value": "插旗方法二：先关闭模式",
-    "ja": "旗の立て方 ② モードをオフ",
+    "value": "先关闭标旗模式",
+    "ja": "まずは旗モードをオフにしよう",
     "section": "第一关 · 安全区与两种插旗",
     "block": false,
     "hint": ""
@@ -1268,7 +1286,7 @@ const TUTORIAL_COPY_FIELDS = [
     "key": "tutorialModeOffBody",
     "label": "步骤 4 · 关闭模式说明",
     "value": "点击上方“标旗模式”关闭，再试另一种插旗方式。",
-    "ja": "上の旗モードをオフにして、別の立て方を試そう。",
+    "ja": "上の「旗モード」をクリックして、オフに戻そう。次は別の方法で旗を立てよう。",
     "section": "第一关 · 安全区与两种插旗",
     "block": true,
     "hint": ""
@@ -1330,7 +1348,7 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialIgniteModeOnBody",
     "label": "点燃引线 · 模式开启时",
-    "value": "关闭标旗模式，点开 👕。",
+    "value": "点开地雷组中的一个地雷，会点燃它并启动爆炸倒计时。",
     "ja": "旗モードをオフにして 👕 を開こう。",
     "section": "第二关 · 复习与解除引线",
     "block": true,
@@ -1349,7 +1367,7 @@ const TUTORIAL_COPY_FIELDS = [
     "key": "tutorialDirectionHorizontal",
     "label": "横排读向",
     "value": "横着从左往右读。",
-    "ja": "横並びは左から右へ。",
+    "ja": "横に並んでいたら、左から右へ読もう。",
     "section": "第二关 · 复习与解除引线",
     "block": false,
     "hint": ""
@@ -1358,7 +1376,7 @@ const TUTORIAL_COPY_FIELDS = [
     "key": "tutorialDirectionDiagonal",
     "label": "斜排读向",
     "value": "斜着从上往下读。",
-    "ja": "斜めは上から下へ。",
+    "ja": "斜めに並んでいたら、上から下へ読もう。",
     "section": "第二关 · 复习与解除引线",
     "block": false,
     "hint": ""
@@ -1366,7 +1384,7 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialDefuseTitle",
     "label": "解除引线 · 标题",
-    "value": "给另一半插旗！",
+    "value": "快找到同组的另一个地雷并标旗！",
     "ja": "相手に旗を！",
     "section": "第二关 · 复习与解除引线",
     "block": false,
@@ -1411,7 +1429,7 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPassSecondBody",
     "label": "第二关通关说明",
-    "value": "给地雷组的两个地雷标旗，或点燃一个后给另一半标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "value": "给地雷组的两个地雷标旗，或点燃一个后给同组的另一个地雷标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
     "ja": "地雷ペアは、2 つとも旗を立てても、片方に火をつけてからもう片方に旗を立てても解除できます。この先、地雷ペアはどんどん増えていきますよ！\n\n本番では読み方が表示されません。爆発や解除で出てきた言葉は地雷記録で確認できます。",
     "section": "两关通关说明与按钮",
     "block": true,
@@ -1465,7 +1483,7 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialRetryTimeout",
     "label": "超时后说明",
-    "value": "时间到。下次给另一半插旗。",
+    "value": "时间到，地雷爆炸了。下次在爆炸倒计时结束前给同组的另一个地雷标旗。",
     "ja": "時間切れ。次は相手に旗を。",
     "section": "第二关 · 爆炸后重试",
     "block": true,
@@ -1474,7 +1492,7 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialRetryOpened",
     "label": "翻开另一半后说明",
-    "value": "另一半要插旗，不能翻开。",
+    "value": "给同组的另一个地雷标旗，直接点开会导致本关失败。",
     "ja": "相手は開かず、旗を立てよう。",
     "section": "第二关 · 爆炸后重试",
     "block": true,
@@ -1492,7 +1510,7 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackOpenedMine",
     "label": "翻开雷格后误插旗",
-    "value": "已翻开的格子不能插旗，标另一半。",
+    "value": "已点开的格子不能标旗，请找出同组的另一个地雷并标旗。",
     "ja": "開いたマスには旗を立てられません。相手に旗を。",
     "section": "操作错误反馈",
     "block": true,
@@ -1528,8 +1546,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackNumberFirst",
     "label": "还未查看数字",
-    "value": "先阅读数字提示，再点“知道了”。",
-    "ja": "数字のヒントを読んで「わかった」をタップ。",
+    "value": "先看完数字说明，再点击“知道了”继续。",
+    "ja": "数字の説明を確認してから、「わかった」を押して進もう。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1798,8 +1816,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialRemainingMinesLabel",
     "label": "地雷格数量说明",
-    "value": "剩余雷格",
-    "ja": "残り地雷マス",
+    "value": "剩余地雷格数",
+    "ja": "残りの地雷マス数",
     "section": "教学界面按钮与无障碍说明",
     "block": false,
     "hint": ""
@@ -1807,8 +1825,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFuseSecondsLabel",
     "label": "引线计时器说明",
-    "value": "引线剩余秒数",
-    "ja": "導火線の残り秒数",
+    "value": "爆炸倒计时剩余秒数",
+    "ja": "爆発までの残り秒数",
     "section": "教学界面按钮与无障碍说明",
     "block": false,
     "hint": ""
@@ -1816,8 +1834,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialElapsedSecondsLabel",
     "label": "游玩计时器说明",
-    "value": "用时秒数",
-    "ja": "経過秒数",
+    "value": "本关用时秒数",
+    "ja": "このステージの経過秒数",
     "section": "教学界面按钮与无障碍说明",
     "block": false,
     "hint": ""
@@ -1826,7 +1844,7 @@ const TUTORIAL_COPY_FIELDS = [
     "key": "tutorialBoardLabel",
     "label": "教程棋盘说明",
     "value": "教学棋盘",
-    "ja": "練習用ボード",
+    "ja": "練習用の盤面",
     "section": "教学界面按钮与无障碍说明",
     "block": false,
     "hint": ""
@@ -2051,6 +2069,7 @@ const MISJUDGMENT_FIELDS = [
     "ja": "わかった"
   }
 ];
+MISJUDGMENT_FIELDS.push({"key": "countdownCutPartialLabel", "label": "不足 3 秒的扣时动画（秒数自动填写）", "value": "−{seconds} 秒", "ja": "−{seconds} 秒"});
 COPY_FIELDS.push({label:'安全格标旗 · 误判提示与失败',fields:MISJUDGMENT_FIELDS});
 COPY_SCHEMA.push(...MISJUDGMENT_FIELDS);
 const END_CONFIRM_FIELDS = [
@@ -2329,8 +2348,8 @@ const JA_DEFAULTS = {
   "title": "絵文字マインスイーパー",
   "subtitle": "すべての地雷ペアに旗を立てるか、導火線を解除するとクリア。\n数字は、周囲 8 マスにある地雷マスの数（数字のマス自身は含みません）です。",
   "rulesTitle": "ゲームルール",
-  "rules": "読み方に隠れた地雷を見つけ出し、すべての地雷に旗を立てるか解除すればクリアです。\n\n## 1. 地雷はどこにある？\n絵文字にはそれぞれ決まった日本語の読み方があります。左右・上下・斜めに接している2マスが「隣り合うマス」です。隣り合う2マスの絵文字を続けて読んだとき、NGワードが現れたら、その2マスはどちらも「地雷」となり、2つで1組の「地雷ペア」になります。\n\n例：👕「ふく」＋🛷「そり」→ ふ【くそ】り。「くそ」が隠れているため、👕🛷 は地雷ペアになります。同じ絵文字でも、配置によっては安全です。\n\n## 2. どの方向に読む？\n横は左から右、縦は上から下、斜めの 2 方向も上から下へ読みます。逆向きには読みません。\n\n## 3. 数字は何を表す？\n安全なマスを開くと、絵文字が消えて数字が表示されます。数字は、**周りの 8 マスにある地雷の数**です。地雷ペアの数ではありません。\n\n0 のマスを開くと、つながった安全なマスが自動で開きます。\n\n## 4. 地雷を開いてしまったら？\n地雷を開くと火がつき、**10秒の爆発カウントダウン**が始まります。\nカウントダウンが終わる前に、同じ地雷ペアのもう片方を見つけて旗を立てれば、その地雷ペアは解除できます。\n\n## 5. 爆発するのは？カウントダウンが短くなるのは？\n地雷に火がついている間に次のどちらかが起きると、**その場で爆発し、ステージ失敗**となります。\n\n- カウントダウンが終わっても、地雷ペアを解除できていない。\n- 火がついた地雷のもう片方を、旗を立てずに開いてしまった。\n\n次の操作をすると、**爆発カウントダウンが短くなります**。\n\n- **旗の立て間違い：**火がついた地雷の周りに旗を立てたものの、もう片方ではなかった場合、カウントダウンが**3秒**短くなります。\n- **別の地雷にも火をつけてしまう：**地雷に火がついている間に、別の地雷にも火をつけてしまうと、すでに火がついている地雷のカウントダウンが短くなります。\n\n**安全なマスへの誤判定：**まだ開いていない安全なマスに旗を立てると、旗はすぐに戻され、「誤判定」が1回記録されます。1ステージで **3回誤判定すると、そのステージは失敗**です。安全な内容までNGとする、フィルターの誤判定になぞらえたルールです。\n\n## 6. どうすればクリア？\n地雷ペアは、次のいずれかの方法で解除できます。\n\n1. ペアの両方のマスに旗を立てる。\n2. 片方の地雷に火がついたら、時間切れになる前にもう片方に旗を立てて解除する。\n\n**同じ地雷ペアの片方に旗を立てたあとで、もう片方を開くと、その場で爆発してステージ失敗になります。**\n\n**すべての地雷に旗を立てるか解除すればクリア。安全なマスをすべて開く必要はありません。**\n\n## 7. ステージが進むと？\nステージは全部で5つ。ステージごとにNGワードが2つずつ追加され、それまでに出てきた言葉も引き続き登場します。ステージが進むにつれて、盤面のマス数も増えていきます。",
-  "controls": "**マスを開く**：左クリック、またはスマートフォンでタップ。\n\n**旗を立てる／外す**：右クリック、またはスマートフォンで長押し。もう一度行うと旗を外せます。\n\n**旗モード**：オンにすると、クリックやタップで旗を立てたり外したりできます。オフにするとマスを開く操作に戻ります。\n\n**キーボード**：盤面にフォーカスを合わせ、矢印キーで移動、Enter で開く、F で旗を立てる／外す。\n\n**やり直す**：顔のボタン、または F2。盤面が再配置され、同じステージを最初から始めます。\n\n**次へ進む**：クリア後に「次のステージ」を選びます。下部の矢印でも、解放済みのステージへ移動できます。",
+  "rules": "読み方に隠れた地雷を見つけ出し、すべての地雷に旗を立てるか解除すればクリアです。\n\n## 1. 地雷はどこにある？\n絵文字にはそれぞれ決まった日本語の読み方があります。左右・上下・斜めに接している2マスが「隣り合うマス」です。隣り合う2マスの絵文字を続けて読んだとき、NGワードが現れたら、その2マスはどちらも「地雷」となり、2つで1組の「地雷ペア」になります。\n\n例：👕「ふく」＋🛷「そり」→ ふ【くそ】り。「くそ」が隠れているため、👕🛷 は地雷ペアになります。同じ絵文字でも、配置によっては安全です。\n\n## 2. どの方向に読む？\n横は左から右、縦は上から下、斜めの 2 方向も上から下へ読みます。逆向きには読みません。\n\n## 3. 数字は何を表す？\n安全なマスを開くと、絵文字が消えて数字が表示されます。数字は、**周りの 8 マスにある地雷の数**です。地雷ペアの数ではありません。\n\n0 のマスを開くと、つながった安全なマスが自動で開きます。\n\n## 4. 地雷を開いてしまったら？\n地雷を開くと火がつき、**10秒の爆発カウントダウン**が始まります。\nカウントダウンが終わる前に、同じ地雷ペアのもう片方を見つけて旗を立てれば、その地雷ペアは解除できます。\n\n## 5. 爆発するのは？カウントダウンが短くなるのは？\n地雷に火がついている間に次のどちらかが起きると、**その場で爆発し、ステージ失敗**となります。\n\n- カウントダウンが終わっても、地雷ペアを解除できていない。\n- 火がついた地雷のもう片方を、旗を立てずに開いてしまった。\n\n次の操作をすると、**爆発カウントダウンが短くなります**。\n\n- **旗の立て間違い：**火がついた地雷の周りに旗を立てたものの、もう片方ではなかった場合、カウントダウンが**3秒**短くなります。複数の火がついた地雷に隣接する場合は、その中で残り時間が最も短いものだけが3秒短くなります。\n- **別の地雷にも火をつけてしまう：**地雷に火がついている間に、別の地雷にも火をつけてしまうと、すでに火がついている地雷のカウントダウンが最大**3秒**短くなります。残り時間が**2秒以上**なら、短縮後も**2秒未満にはなりません**。残りが**2秒未満**の場合は、それ以上短くなりません。\n\n**安全なマスへの誤判定：**まだ開いていない安全なマスに旗を立てると、旗はすぐに戻され、「誤判定」が1回記録されます。1ステージで **3回誤判定すると、そのステージは失敗**です。安全な内容までNGとする、フィルターの誤判定になぞらえたルールです。\n\n## 6. どうすればクリア？\n地雷ペアは、次のいずれかの方法で解除できます。\n\n1. ペアの両方のマスに旗を立てる。\n2. 片方の地雷に火がついたら、時間切れになる前にもう片方に旗を立てて解除する。\n\n**同じ地雷ペアの片方に旗を立てたあとで、もう片方を開くと、その場で爆発してステージ失敗になります。**\n\n**すべての地雷に旗を立てるか解除すればクリア。安全なマスをすべて開く必要はありません。**\n\n## 7. ステージが進むと？\nステージは全部で5つ。ステージごとにNGワードが2つずつ追加され、それまでに出てきた言葉も引き続き登場します。ステージが進むにつれて、盤面のマス数も増えていきます。",
+  "controls": "**マスを開く**：左クリック、またはスマホでタップ。\n\n**旗を立てる／外す**：右クリックで旗を立て、もう一度右クリックで外します。スマホではマスを長押しで旗を立て、もう一度長押しで外します。\n\n**旗モード**：オンにすると、クリック（タップ）で旗を立てたり外したりできます。オフにするとマスを開く操作に戻ります。\n\n**やり直す**：スマイルボタンをクリックすると、盤面がシャッフルされ、最初からやり直せます。\n\n**次へ進む**：クリア後に「次のステージ」を選びます。",
   "learnTitle": "このステージのペアの読み方",
   "aboutTitle": "絵文字マインスイーパーについて",
   "about": "この作品は、中国のインターネットにおける言語検閲や、特定の語を排除するフィルタリングを背景にしています。盤面の絵文字は、それぞれ日常的な日本語の単語を表しています。隣り合う絵文字の読みをつなげ、区切りを変えると、禁止語として設定された言葉が現れ、「地雷」になります。たとえば、🐄「うし」と 🐈「ねこ」をつなげると、その中に「死ね」が現れます。\n\nそれらを避けるためには、まず、その言葉を覚えなければなりません。ステージを進むうちに、プレイヤーは絵文字の間に危険な組み合わせが隠れていないか、自分から確かめるようになります。繰り返し学び、適応していくことで、フィルタリングのルールが言葉を読む習慣に入り込んでいく。その過程に目を向ける作品です。",
@@ -2354,10 +2373,10 @@ const JA_DEFAULTS = {
   "close": "閉じる",
   "confirm": "確認",
   "passed": "ステージ {level} クリア · {seconds} 秒",
-  "allPassed": "全ステージクリア · {seconds} 秒",
+  "allPassed": "全ステージクリア · 最終ステージのタイム：{seconds} 秒",
   "failed": "失敗 · 顔のボタンでやり直せます",
   "ignite": "{emoji} に火がつきました。10秒以内に、周りにあるもう片方に旗を立ててください。",
-  "otherFuses": "ほかの地雷の爆発カウントダウンが、それぞれ3秒短くなりました。",
+  "otherFuses": "ほかの火がついている地雷のカウントダウンが、最大3秒短くなります。",
   "defused": "解除：{reading}",
   "preflagged": "同じ地雷ペアの片方に旗がある状態で、もう片方を開いたため",
   "exploded": "{reason}、「{emoji}」が爆発しました。",
@@ -2395,14 +2414,14 @@ const JA_DEFAULTS = {
   "rulesExpand": "ルールを開く",
   "rulesCollapse": "ルールを閉じる",
   "operationsTitle": "操作方法",
-  "recordCollectedEmpty": "ステージをクリアすると、新しく登場した地雷ペアがここに追加されます。",
+  "recordCollectedEmpty": "解除した地雷ペアと爆発した地雷ペア、クリア時に新しく登場した地雷ペアがここに追加されます。",
   "levelSelectTitle": "ステージ選択",
   "commentSkip": "感想を書かずに進む",
   "commentContinue": "ゲームの続きに戻る",
   "commentEnd": "ゲームを終了する",
   "commentChoiceTitle": "このあと、どうしますか？",
   "commentExitTitle": "次はどうしますか？",
-  "recordLevelColumn": "ステージ",
+  "recordLevelColumn": "初登場ステージ",
   "recordGroupColumn": "地雷ペア",
   "recordWordsColumn": "元の言葉",
   "recordReadingColumn": "つなげた読み方",
@@ -2874,7 +2893,7 @@ function applyCopy(){
 }
 function editorMessage(message){ $('adminMessage').textContent = message; }
 // Removed bilingual editor rows retain their values for compatible imports and saves.
-const REMOVED_BILINGUAL_EDITOR_KEYS = new Set(["commentRequired", "tutorialPracticeLabel", "tutorialPracticeFrameTitle", "tutorialPracticeRegionLabel", "tutorialRemainingMinesLabel", "tutorialFuseSecondsLabel", "tutorialElapsedSecondsLabel", "tutorialBoardLabel"]);
+const REMOVED_BILINGUAL_EDITOR_KEYS = new Set(["commentRequired", "tutorialPracticeLabel", "tutorialPracticeFrameTitle", "tutorialPracticeRegionLabel"]);
 let hiddenEditorValues = new Map();
 function fillCopyEditor(value){
   value={...(editorLocale==='ja'?JA_ALL_DEFAULTS:COPY_DEFAULTS),...value};
@@ -3270,7 +3289,7 @@ async function submitComment(event){
   event.preventDefault();
   if (commentSubmitting) return;
   const body = $('commentBody').value.trim(), nickname = $('commentName').value.trim();
-  if (!body) { setCommentMessage('commentRequired'); $('commentBody').focus(); return; }
+  if (!body) { $('commentMessage').textContent=''; $('commentBody').value=''; $('commentBody').focus(); $('commentBody').reportValidity(); return; }
   if (body.length > 2000 || nickname.length > 60) { setCommentMessage('commentTooLong'); return; }
   saveCommentDraft();
   if (!connection.supabaseUrl || !connection.publishableKey) { setCommentMessage('commentError'); return; }
@@ -3337,8 +3356,9 @@ function clearCountdownPenalty(){
   clearTimeout(countdownPenaltyTimer); countdownPenaltyTimer = null;
   $('countdownFrame').classList.remove('penalty-active');
 }
-function showCountdownPenalty(){
+function showCountdownPenalty(milliseconds=3000){
   clearCountdownPenalty();
+  document.querySelector('.countdown-cut').textContent=milliseconds>=3000?text('countdownCutLabel'):text('countdownCutPartialLabel',{seconds:Number((milliseconds/1000).toFixed(3))});
   const frame = $('countdownFrame');
   void frame.offsetWidth;
   frame.classList.add('penalty-active');
@@ -3628,13 +3648,13 @@ function openCell(c){
 }
 function ignite(c, gids){
   const now = Date.now();
-  const shortened = fuses.some(f => f.end - now > 2000);
-  fuses.forEach(f => { const rem = f.end - now; f.end = now + Math.max(rem - 3000, Math.min(rem, 2000)); });
-  if (shortened) showCountdownPenalty();
+  const cuts = fuses.map(f => { const rem = f.end - now, cut = Math.min(3000, Math.max(0, rem - 2000)); f.end -= cut; return cut; });
+  const shortened = cuts.some(cut => cut > 0);
+  if (shortened) showCountdownPenalty(Math.max(...cuts));
   const f = {id: ++fuseSeq, lit: c, gids, pending: new Set(gids), end: now + FUSE};
   gids.forEach(id => gstate[id] = 'burning');
   fuses.push(f);
-  evt = {key:'ignite',values:{emoji:G.grid[c]},otherFuses:fuses.length > 1};
+  evt = {key:'ignite',values:{emoji:G.grid[c]},otherFuses:shortened};
   for (const id of gids) { const p = other(id, c); if (resolvedCell(p)) defuse(f, id); }
 }
 function defuse(f, gid){
@@ -3691,6 +3711,9 @@ function toggleFlag(c){
 }
 
 function settle(){
+  const previousRecordSize=record.size;
+  G.groups.forEach((g,id)=>{if(gstate[id]==='defused'||g.cells.every(c=>flags.has(c)))record.add(g.w.id);});
+  if(record.size!==previousRecordSize)store.set('encounteredMines.v1',[...record]);
   if (phase === 'failed') { fuses = []; render(); endLevel(); return; }
   // 已解除的雷组包含点燃的那一格；其余雷组必须将两个 Emoji 都标出。
   if (!fuses.length && G.groups.every((g, id) => gstate[id] === 'defused' || g.cells.every(i => flags.has(i)))) {
@@ -3816,7 +3839,7 @@ function render(){
       if (flags.has(i)) { cls += ' f'; inner += FLAG; aria += text('cellFlaggedLabel'); if (ended && !G.danger[i]) { cls += ' bad'; aria += text('cellWrongFlagLabel'); } }
       if (G.danger[i] && (ended || st.includes('defused'))) { inner += MINE; aria += text('cellMineLabel'); }
     }
-    h += `<button class="${cls}" data-i="${i}" tabindex="${i === focusI ? 0 : -1}" aria-label="${esc(aria)}">${inner}</button>`;
+    h += `<button class="${cls}" data-i="${i}" tabindex="-1" aria-label="${esc(aria)}">${inner}</button>`;
   }
   board.innerHTML = h;
   board.classList.toggle('live', phase === 'playing');
@@ -3977,15 +4000,7 @@ board.addEventListener('touchmove', cancelLP, {passive: true});
 board.addEventListener('pointerdown', ev => { if (phase === 'playing' && ev.target.closest('.c')) unlockGameAudio(); if (ev.button === 0 && phase === 'playing' && ev.target.closest('.c.u')) { pressing = true; renderFace(); } });
 document.addEventListener('pointerup', () => { if (pressing) { pressing = false; renderFace(); } });
 board.addEventListener('keydown', ev => {
-  const b = ev.target.closest('.c'); if (!b) return;
-  const i = +b.dataset.i, r = Math.floor(i / N), c = i % N;
-  const mv = {ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]}[ev.key];
-  if (mv) {
-    ev.preventDefault();
-    focusI = Math.min(N - 1, Math.max(0, r + mv[0])) * N + Math.min(N - 1, Math.max(0, c + mv[1]));
-    board.querySelectorAll('.c').forEach(x => x.tabIndex = -1);
-    const t = board.querySelector(`[data-i="${focusI}"]`); t.tabIndex = 0; t.focus();
-  } else if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); focusI = i; act(() => toggleFlag(i)); }
+  if(ev.target.closest('.c') && ['Enter',' ','Spacebar'].includes(ev.key))ev.preventDefault();
 });
 $('face').addEventListener('click', () => discoveryStart(discovery.level));
 $('bFlag').addEventListener('click', () => discoveryToggleMode());
@@ -3993,10 +4008,7 @@ $('bPrev').addEventListener('click', () => { if (lv > 0) { lv--; reset(); } });
 $('bNext').addEventListener('click', () => { if (lv < 4 && lv + 1 <= maxLv) { lv++; reset(); } });
 document.addEventListener('keydown', ev => {
   if (adminOpenedAt || commentOpenedAt || recordOpenedAt || $('dlg').open) return;
-  if (ev.key === 'F2') { ev.preventDefault(); reset(); }
   if (ev.key === 'Escape' && sidePanel) { const button = SIDE_PANELS[sidePanel][1]; closeMenus(); $(button).focus(); }
-  if (ev.altKey && (ev.key === 'g' || ev.key === 'G')) { ev.preventDefault(); openSidePanel('levels'); }
-  if (ev.altKey && (ev.key === 'h' || ev.key === 'H')) { ev.preventDefault(); openSidePanel('rules'); }
 });
 // Tutorial completion is separate from all saved game progress and editor drafts.
 const TUTORIAL_VISIT_KEY = 'emojims.web.tutorial.v1';
@@ -4284,7 +4296,19 @@ function discoveryPaint(){
   applyFormattedCopy('bFlag',flagMode?'tutorialFlagOn':'tutorialFlagOff');
   renderSoundControl();
   if(discovery.retry){faceNow='dead';$('faceSvg').innerHTML='<circle cx="10" cy="10" r="8.3" fill="#ff0" stroke="#000" stroke-width="1"/>'+FACES.dead;}
-  for(const [id,key] of Object.entries({face:'tutorialRestartLabel',board:'tutorialBoardLabel',ledL:'tutorialRemainingMinesLabel',ledR:fuses.length?'tutorialFuseSecondsLabel':'tutorialElapsedSecondsLabel',discoveryPractice:'tutorialPracticeRegionLabel',discoveryPracticeFrame:'tutorialPracticeFrameTitle'}))$(id).setAttribute(id==='discoveryPracticeFrame'?'title':'aria-label',tc(key));
+  for(const [id,key] of Object.entries({face:'tutorialRestartLabel',board:'tutorialBoardLabel',ledL:'tutorialRemainingMinesLabel',ledR:fuses.length?'tutorialFuseSecondsLabel':'tutorialElapsedSecondsLabel',discoveryPractice:'tutorialPracticeRegionLabel',discoveryPracticeFrame:'tutorialPracticeFrameTitle'})){
+    const node=$(id), description=tc(key);
+    node.setAttribute(id==='discoveryPracticeFrame'?'title':'aria-label',description);
+    if(['board','ledL','ledR'].includes(id)){
+      node.setAttribute('title',description);
+      if(id!=='board'){
+        node.setAttribute('aria-label',description+' '+Number(node.dataset.v));
+        let tooltip=node.querySelector('title');
+        if(!tooltip){tooltip=document.createElementNS('http://www.w3.org/2000/svg','title');node.prepend(tooltip);}
+        tooltip.textContent=description;
+      }
+    }
+  }
   const clue=discoveryClueCell();
   document.querySelectorAll('#board .c').forEach(b=>{
     const i=+b.dataset.i,chosen=focus.kind==='cell'&&focus.cell===i;
