@@ -370,7 +370,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     <section class="visual-workspace copy-group" aria-labelledby="visualTitle">
       <h2 id="visualTitle">直接在游戏页面上改文字</h2><p class="visual-help">先选择要修改的页面，再点击预览里的文字。虚线框表示可以编辑；这里的操作不会影响玩家或游戏进度。</p>
       <div class="visual-toolbar">
-        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
+        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="commentEnd">留言页面 · 结束模式</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
         <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
@@ -415,7 +415,9 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     "commentExitTitle": "接下来想做什么？",
     "failureRecordGuide": "查看地雷记录，可以回顾已遇到的地雷组。",
     "otherFuses": "其他地雷的爆炸倒计时各缩短 3 秒。",
-    "tutorialFeedbackModeTarget": "刚才的操作没有标旗。请直接点击发光的 🍂。"
+    "tutorialFeedbackModeTarget": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
+    "commentSubmitEnd": "提交并结束",
+    "commentSkipEnd": "不留言直接结束"
   },
   "connection": {
     "supabaseUrl": "https://zufuwfvapexiidqurliz.supabase.co",
@@ -1037,7 +1039,43 @@ COPY_FIELDS.find(group => group.label === '读音表与地雷记录').label = '�
 const RECORD_EMPTY_FIELD = {key:'recordCollectedEmpty',label:'尚未收集地雷时的提示',value:'通关时新增的地雷组，以及爆炸时遇到的地雷组，会加入记录表。'};
 COPY_FIELDS.find(group => group.label === '地雷记录').fields.push(RECORD_EMPTY_FIELD);
 COPY_SCHEMA.push(...COPY_FIELDS[0].fields.slice(-3), RECORD_EMPTY_FIELD, COPY_FIELDS[1].fields.at(-1));
-const COMMENT_ACTION_FIELDS = [{key:'commentSkip',label:'跳过留言按钮',value:'不留言'},{key:'commentContinue',label:'继续当前进度按钮',value:'返回继续游戏'},{key:'commentEnd',label:'结束并重置进度按钮',value:'结束游戏'},{key:'commentChoiceTitle',label:'留言后的选择标题',value:'接下来想做什么？'},{key:'commentExitTitle',label:'跳过留言后的页面标题',value:'接下来想做什么？'}];
+const COMMENT_ACTION_FIELDS = [
+  {
+    "key": "commentSkip",
+    "label": "跳过留言按钮",
+    "value": "不留言"
+  },
+  {
+    "key": "commentContinue",
+    "label": "继续当前进度按钮",
+    "value": "返回继续游戏"
+  },
+  {
+    "key": "commentEnd",
+    "label": "结束并重置进度按钮",
+    "value": "结束游戏"
+  },
+  {
+    "key": "commentChoiceTitle",
+    "label": "留言后的选择标题",
+    "value": "接下来想做什么？"
+  },
+  {
+    "key": "commentExitTitle",
+    "label": "跳过留言后的页面标题",
+    "value": "接下来想做什么？"
+  },
+  {
+    "key": "commentSubmitEnd",
+    "label": "结束模式 · 提交并结束按钮",
+    "value": "提交并结束"
+  },
+  {
+    "key": "commentSkipEnd",
+    "label": "结束模式 · 不留言结束按钮",
+    "value": "不留言直接结束"
+  }
+];
 COPY_FIELDS.find(group => group.label === '留言页面').fields.push(...COMMENT_ACTION_FIELDS);
 COPY_SCHEMA.push(...COMMENT_ACTION_FIELDS);
 const RECORD_DIALOG_FIELDS = [
@@ -1418,8 +1456,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackModeTarget",
     "label": "标旗模式已开启 · 点错目标或操作方式",
-    "value": "刚才的操作没有标旗。请直接点击发光的 🍂。",
-    "ja": "今の操作では旗は立ちません。光っている 🍂 をクリック／タップしてください。",
+    "value": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
+    "ja": "今の操作では旗は立たないよ。光っている 🍂 をクリックしよう。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -2269,7 +2307,9 @@ const JA_DEFAULTS = {
   "misjudgmentPenalty": "爆発カウントダウンが3秒短くなりました。",
   "misjudgmentFailure": "誤判定が{limit}回に達したため、ステージ失敗です。地雷ペアを見直して、もう一度挑戦しましょう。",
   "wrongFlagPenalty": "{reason}、爆発カウントダウンが3秒短くなりました。",
-  "tutorialFeedbackModeTarget": "今の操作では旗は立ちません。光っている 🍂 をクリック／タップしてください。"
+  "tutorialFeedbackModeTarget": "今の操作では旗は立たないよ。光っている 🍂 をクリックしよう。",
+  "commentSubmitEnd": "送信して終了",
+  "commentSkipEnd": "書かずに終了"
 };
 Object.assign(JA_DEFAULTS, Object.fromEntries(END_CONFIRM_FIELDS.map(field=>[field.key,field.ja])));
 JA_DEFAULTS.commentButton='コメントを書く';
@@ -2978,7 +3018,7 @@ function visualFrameRuntime(config){
       if(config.scene.startsWith('failed') && config.scene!=='failedMisjudgment'){consecutiveFailures=config.scene==='failed'?1:2;record.clear();if(config.scene==='failedHelp')record.add(LEVELS[0].add[0]);phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
       if(['misjudgment','misjudgmentPenalty','failedMisjudgment'].includes(config.scene)){consecutiveFailures=0;if(config.scene==='misjudgmentPenalty')openCell(G.groups[0].cells[0]);const safe=config.scene==='misjudgmentPenalty'?nb(fuses[0].lit).find(i=>!G.danger[i]):G.grid.findIndex((_,i)=>!G.danger[i]);toggleFlag(safe);if(config.scene==='failedMisjudgment'){toggleFlag(safe);toggleFlag(safe);}}
       if(config.scene==='fuse'){const g=G.groups[0],c=g.cells[0];lit.add(c);opened.add(c);gstate[0]='burning';fuses=[{id:1,lit:c,gids:[0],pending:new Set([0]),end:Date.now()+6500}];render();}
-      if(config.scene==='comment'||config.scene==='thanks'||config.scene==='commentExit'){enterComment();if(config.scene==='commentExit')skipComment();if(config.scene==='thanks'){$('commentIntro').hidden=true;$('commentForm').hidden=true;$('commentDone').hidden=false;$('commentChoices').hidden=false;}}
+      if(['comment','commentEnd','thanks','commentExit'].includes(config.scene)){if(typeof commentEndMode!=='undefined')commentEndMode=config.scene==='commentEnd';enterComment();if(config.scene==='commentExit')skipComment();if(config.scene==='thanks'){$('commentIntro').hidden=true;$('commentForm').hidden=true;$('commentDone').hidden=false;$('commentChoices').hidden=false;applyCommentCopy();}}
     }
     mapText();
   }
@@ -3078,9 +3118,12 @@ function applyCommentCopy(){
   if ($('commentMessage').textContent && commentMessageKey) $('commentMessage').textContent = text(commentMessageKey);
   for (const [id, key] of Object.entries({bComment:'commentButton',commentEntry:'commentEntry',commentTitle:'commentTitle',commentIntro:'commentIntro',commentNameLabel:'commentName',commentBodyLabel:'commentBody',commentPrivacy:'commentPrivacy',commentBack:'commentContinue',commentSkip:'commentSkip',commentEnd:'commentEnd',commentChoiceTitle:'commentChoiceTitle',commentThanks:'commentThanks',commentSuccess:'commentSuccess'})) applyFormattedCopy(id, key);
   applyFormattedCopy('commentTitle', !$('commentChoices').hidden && $('commentDone').hidden ? 'commentExitTitle' : 'commentTitle');
+  $('commentChoiceTitle').hidden = !$('commentChoices').hidden && $('commentDone').hidden;
+  const ending = typeof commentEndMode !== 'undefined' && commentEndMode;
+  applyFormattedCopy('commentSkip', ending ? 'commentSkipEnd' : 'commentSkip');
   $('commentName').placeholder = text('commentNamePlaceholder');
   $('commentBody').placeholder = text('commentPlaceholder');
-  applyFormattedCopy('commentSubmit', commentSubmitting ? 'commentSubmitting' : 'commentSubmit');
+  applyFormattedCopy('commentSubmit', commentSubmitting ? 'commentSubmitting' : ending ? 'commentSubmitEnd' : 'commentSubmit');
   for (const id of ['commentSkip','commentBack','commentEnd']) $(id).disabled = commentSubmitting;
 }
 function saveCommentDraft(){
