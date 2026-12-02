@@ -33,7 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .side-panel{position:absolute;left:0;top:calc(100% + 12px);width:100%;box-shadow:2px 3px 0 #0004}
 .side-panel .tb h2{overflow-wrap:normal;word-break:normal}.side-panel .rules-body,.side-panel .mine-record-body,.level-options{max-height:min(48vh,480px);overflow:auto}
 @media(min-width:1000px){.play-layout{font-size:clamp(14px,1.15vw,16px)}.play-layout .rules-body{font-size:inherit;line-height:1.8}.play-layout .rules-body h2{font-size:1.2em}.play-layout .status,.play-layout .tools>.btn,.play-layout .lvl{font-size:inherit}}
-.operations-end{padding:0 14px 14px}.operations-end .btn{width:100%}
+.operations-end{padding:0 14px 14px}.operations-end .btn{width:100%}#commentEntry,#commentEntry strong{font-weight:400}
 .panel-actions{display:flex;gap:6px;align-items:center}.panel-actions .x{flex:none}
 .level-options{padding:6px}.level-option{display:block;width:100%;margin-bottom:6px;text-align:left;min-width:0}.level-option:last-child{margin-bottom:0}
 @media(max-width:999px){.play-layout{grid-template-columns:128px minmax(0,1fr);gap:14px;width:min(780px,100%)}.game-column{max-width:100%;justify-self:center}.operations{grid-column:2;width:min(var(--game-width,100%),100%);justify-self:center}.side-panel{width:320px;max-width:calc(100vw - 24px)}.side-buttons .btn{padding:8px 10px}}
@@ -312,7 +312,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
       <svg class="ov" id="ov" aria-hidden="true"></svg>
     </div>
     <div class="status sunken" id="status" hidden><div id="stMain"></div><div class="evt" id="stEvt" aria-live="polite"></div></div>
-    <div class="tools"><button class="btn" id="bFlag" aria-pressed="false">标旗模式：关</button><button class="btn" id="bSound" aria-pressed="true">音效：开</button><span class="nav"><button class="btn arr" id="bPrev" aria-label="上一关">◀</button><span class="lvl" id="lvl"></span><button class="btn arr" id="bNext" aria-label="下一关">▶</button><button class="btn pri" id="bComment" hidden>留下感想</button></span></div>
+    <div class="tools"><button class="btn" id="bFlag" aria-pressed="false">标旗模式：关</button><button class="btn" id="bSound" aria-pressed="true">音效：开</button><span class="nav"><button class="btn arr" id="bPrev" aria-label="上一关">◀</button><span class="lvl" id="lvl"></span><button class="btn arr" id="bNext" aria-label="下一关">▶</button><button class="btn" id="bComment">留下感想</button></span></div>
   </div>
   <section class="learn" id="learn" aria-labelledby="lrT" aria-live="polite" hidden>
     <div class="tb"><h2 id="lrT">本关组合读音</h2></div>
@@ -370,7 +370,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     <section class="visual-workspace copy-group" aria-labelledby="visualTitle">
       <h2 id="visualTitle">直接在游戏页面上改文字</h2><p class="visual-help">先选择要修改的页面，再点击预览里的文字。虚线框表示可以编辑；这里的操作不会影响玩家或游戏进度。</p>
       <div class="visual-toolbar">
-        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgment">误判标旗提示</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
+        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgment">误判标旗提示</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
         <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
@@ -1865,6 +1865,15 @@ const MISJUDGMENT_FIELDS = [
 ];
 COPY_FIELDS.push({label:'安全格标旗 · 误判提示与失败',fields:MISJUDGMENT_FIELDS});
 COPY_SCHEMA.push(...MISJUDGMENT_FIELDS);
+const END_CONFIRM_FIELDS = [
+ {key:'endConfirmTitle',label:'结束确认标题',value:'要结束游戏吗？',ja:'ゲームを終了しますか？'},
+ {key:'endConfirmBody',label:'结束确认正文',value:'结束后，目前的进度会被清空。',ja:'終了すると、ここまでの進行状況はリセットされます。'},
+ {key:'endWithComment',label:'先留言再结束按钮',value:'先留下感想再结束',ja:'コメントを書いてから終了'},
+ {key:'endWithoutComment',label:'直接结束按钮',value:'直接结束',ja:'そのまま終了'},
+ {key:'endCancel',label:'取消结束并返回按钮',value:'返回',ja:'戻る'}
+];
+COPY_FIELDS.push({label:'结束游戏 · 确认',fields:END_CONFIRM_FIELDS});
+COPY_SCHEMA.push(...END_CONFIRM_FIELDS);
 const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
 const COPY_STORAGE = 'emojims.web.copy.v1';
 function validateCopy(value){
@@ -2215,6 +2224,8 @@ const JA_DEFAULTS = {
   "recordCollapse": "閉じる",
   "recordCloseLabel": "地雷記録を閉じる"
 };
+Object.assign(JA_DEFAULTS, Object.fromEntries(END_CONFIRM_FIELDS.map(field=>[field.key,field.ja])));
+JA_DEFAULTS.commentButton='コメントを書く';
 Object.assign(JA_DEFAULTS, Object.fromEntries(MISJUDGMENT_FIELDS.map(field => [field.key,field.ja])));
 Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => [field.key,field.ja])));
 const JA_SCHEMA = [...COPY_SCHEMA];
@@ -2886,6 +2897,7 @@ function visualFrameRuntime(config){
     const footer=$('dlgF').querySelectorAll('button');
     if(config.scene==='passed'&&footer[0])footer[0].dataset.visualCopy='next';
     if(config.scene==='allPassed'&&footer[0])footer[0].dataset.visualCopy='commentButton';
+    if(config.scene==='endConfirm'){mark('dlgT','endConfirmTitle');['endWithComment','endWithoutComment','endCancel'].forEach((key,i)=>{if(footer[i])footer[i].dataset.visualCopy=key;});}
     if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy=['failed','failedMisjudgment'].includes(config.scene)?'retry':'commentEntry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
     if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
     document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';const button=node.closest('button');if(button){if(!button.dataset.visualCopy)button.dataset.visualCopy=node.dataset.visualCopy;button.disabled=false;button.title='点击修改文字';}});
@@ -2915,6 +2927,7 @@ function visualFrameRuntime(config){
       if(config.scene==='record'){WORDS.slice(0,4).forEach(w=>record.add(w.id));completedLevels.add(0);completedLevels.add(1);showRecord();}
       if(config.scene==='recordEmpty'){record.clear();completedLevels.clear();showRecord();}
       if(config.scene==='about')showAbout();
+      if(config.scene==='endConfirm')showEndConfirm();
       if(config.scene==='passed'||config.scene==='allPassed'){phase='passed';G.groups.forEach(g=>g.cells.forEach(c=>flags.add(c)));render();showEndDialog();}
       if(config.scene.startsWith('failed') && config.scene!=='failedMisjudgment'){consecutiveFailures=config.scene==='failed'?1:2;record.clear();if(config.scene==='failedHelp')record.add(LEVELS[0].add[0]);phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
       if(config.scene==='misjudgment'||config.scene==='failedMisjudgment'){consecutiveFailures=0;const safe=G.grid.findIndex((_,i)=>!G.danger[i]);toggleFlag(safe);if(config.scene==='failedMisjudgment'){toggleFlag(safe);toggleFlag(safe);}}
@@ -3013,6 +3026,7 @@ addEventListener('beforeunload', event => { if (copyDirty || contentPublishing) 
 /* 最后进入留言页；提交失败保留草稿，同一次提交使用同一个编号避免重复记录。 */
 let commentMessageKey = '';
 function setCommentMessage(key){ commentMessageKey = key; $('commentMessage').textContent = text(key); }
+let commentEndMode = false, commentEndTimer = null, endConfirmOpenedAt = 0;
 let commentOpenedAt = 0, commentSubmitting = false, commentContext = null, commentDraft = store.get('commentDraft') || {};
 function applyCommentCopy(){
   if ($('commentMessage').textContent && commentMessageKey) $('commentMessage').textContent = text(commentMessageKey);
@@ -3045,6 +3059,7 @@ function enterComment(){
 }
 function leaveComment(){
   if (!commentOpenedAt) return;
+  clearTimeout(commentEndTimer);commentEndTimer = null;commentEndMode = false;
   const paused = Date.now() - commentOpenedAt;
   if (t0 && phase === 'playing') t0 += paused;
   fuses.forEach(fuse => fuse.end += paused);
@@ -3083,7 +3098,8 @@ async function submitComment(event){
     }
     commentDraft = {}; store.set('commentDraft', commentDraft);
     $('commentName').value = ''; $('commentBody').value = ''; $('commentCount').textContent = '0 / 2000';
-    $('commentIntro').hidden = true; $('commentForm').hidden = true; $('commentDone').hidden = false; $('commentChoices').hidden = false;
+    $('commentIntro').hidden = true; $('commentForm').hidden = true; $('commentDone').hidden = false; $('commentChoices').hidden = commentEndMode;
+    if(commentEndMode)commentEndTimer=setTimeout(()=>{if(commentOpenedAt&&commentEndMode)endGame();},2000);
     $('commentMessage').textContent = '';
   } catch(e) {
     setCommentMessage('commentError');
@@ -3098,6 +3114,7 @@ $('commentForm').addEventListener('input', saveCommentDraft);
 function skipComment(){
   if (commentSubmitting) return;
   saveCommentDraft();
+  if(commentEndMode){endGame();return;}
   $('commentIntro').hidden = true; $('commentForm').hidden = true; $('commentDone').hidden = true;
   $('commentChoices').hidden = false; $('commentMessage').textContent = '';
   applyCommentCopy(); $('commentBack').focus();
@@ -3120,8 +3137,24 @@ function endGame(){
 $('commentSkip').addEventListener('click', skipComment);
 $('commentBack').addEventListener('click', continueGame);
 $('commentEnd').addEventListener('click', endGame);
-$('commentEntry').addEventListener('click', () => { location.hash = 'comment'; });
-$('bComment').addEventListener('click', () => { location.hash = 'comment'; });
+function showEndConfirm(){
+  if(!endConfirmOpenedAt)endConfirmOpenedAt=Date.now();
+  dialogKind='endConfirm';
+  dlg(text('endConfirmTitle'),'<p>'+copyHTML('endConfirmBody')+'</p>',[
+    {l:text('endWithComment'),pri:1,a:()=>{commentEndMode=true;location.hash='comment';}},
+    {l:text('endWithoutComment'),a:endGame},
+    {l:text('endCancel'),a:()=>{}}
+  ]);
+}
+function resumeEndConfirm(){
+  if(!endConfirmOpenedAt)return;
+  const paused=Date.now()-endConfirmOpenedAt;
+  if(t0&&phase==='playing')t0+=paused;
+  fuses.forEach(f=>f.end+=paused);
+  endConfirmOpenedAt=0;
+}
+$('commentEntry').addEventListener('click', showEndConfirm);
+$('bComment').addEventListener('click', () => { commentEndMode=false;location.hash = 'comment'; });
 
 const FUSE = 10000;
 let countdownPenaltyTimer = null;
@@ -3267,7 +3300,7 @@ function trimPlayLog(){
 }
 function roundSnapshot(result = phase){
   if (!currentRound) return null;
-  const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || recordOpenedAt || Date.now();
+  const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || recordOpenedAt || endConfirmOpenedAt || Date.now();
   const seconds = t0 ? Math.max(0, Math.floor((endpoint - t0) / 1000)) : 0;
   return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,misjudgments,failure_reason:failureKind||null,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
 }
@@ -3325,7 +3358,7 @@ function layout(){
   const preferred = innerWidth <= 600 ? 76 : desktop ? Math.min(76, Math.max(48, innerWidth * .052)) : 60;
   const widthSize = Math.max(12, Math.min(Math.floor(preferred), Math.floor(avail / N)));
   const w = $('win');
-  const minFrame = desktop ? Math.min(440,widthSize*N+30) : 0;
+  const minFrame = desktop ? Math.min(440,widthSize*N+30) : innerWidth <= 600 ? widthSize*N+30 : 0;
   function size(cs){
     $('gameColumn').style.setProperty('--game-width', Math.max(minFrame,cs * N + 30) + 'px');
     $('gamePage').style.setProperty('--game-width', Math.max(minFrame,cs * N + 30) + 'px');
@@ -3333,7 +3366,7 @@ function layout(){
   }
   size(widthSize);
   // Measure real controls and status text after rendering, including wrapped Japanese text.
-  if (!desktop || $('gamePage').hidden || !w.getBoundingClientRect) return;
+  if ((!desktop && innerWidth > 600) || $('gamePage').hidden || !w.getBoundingClientRect) return;
   let cs = widthSize;
   for(let pass=0;pass<5;pass++){
     const frame=w.getBoundingClientRect(), board=$('board').getBoundingClientRect();
@@ -3363,7 +3396,7 @@ function reset(){
   render();
 }
 const other = (gid, c) => G.groups[gid].cells.find(x => x !== c);
-const remaining = f => Math.max(0, f.end - Date.now());
+const remaining = f => Math.max(0, f.end - (endConfirmOpenedAt || Date.now()));
 const resolvedCell = x => G.gAt[x].some(id => gstate[id] === 'exploded' || gstate[id] === 'defused');
 const label = (g, masked) => { const b = breakdown(g.w.k, g.e[0], g.e[1]); return `${b.pre}【${masked ? '×'.repeat(b.mid.length) : b.mid}】${b.post}`; };
 function openSafe(s){
@@ -3371,7 +3404,7 @@ function openSafe(s){
   while (st.length) { const c = st.pop(); if (opened.has(c) || G.danger[c] || flags.has(c)) continue; opened.add(c); if (G.num[c] === 0) nb(c).forEach(x => st.push(x)); }
 }
 function act(fn){
-  if (phase !== 'playing' || recordOpenedAt || adminOpenedAt || commentOpenedAt) return;
+  if (phase !== 'playing' || recordOpenedAt || adminOpenedAt || commentOpenedAt || endConfirmOpenedAt) return;
   unlockGameAudio();
   fn(); persistPlayLog();
 }
@@ -3478,7 +3511,7 @@ function settle(){
   render();
 }
 function tick(){
-  if (phase !== 'playing' || adminOpenedAt || commentOpenedAt || recordOpenedAt) return;
+  if (phase !== 'playing' || adminOpenedAt || commentOpenedAt || recordOpenedAt || endConfirmOpenedAt) return;
   if (t0) { elapsed = Math.min(999, Math.floor((Date.now() - t0) / 1000)); if (Math.floor(Date.now()/1000) % 5 === 0) persistPlayLog(); }
   if (fuses.length) {
     const due = fuses.filter(f => remaining(f) <= 0);
@@ -3535,8 +3568,8 @@ function showEndDialog(){
     dlg(text('winTitle'), '<p>' + copyHTML(next ? 'passed' : 'allPassed', {level:lv + 1, seconds:elapsed}) + '</p><section class="pass-combinations"><h2>' + copyHTML('learnTitle') + '</h2><div class="wgrid">' + G.groups.map(g => `<div class="wc">${groupDetails(g.w, g.e)}</div>`).join('') + '</div></section>', [{l:text(next ? 'next' : 'commentButton'), a:next ? () => { lv++; reset(); } : () => { location.hash = 'comment'; }, pri:1}]);
   } else {
     const guide = consecutiveFailures >= 2 ? `<section class="failure-guide"><p>${copyHTML('failureTutorialGuide')}</p>${record.size ? `<p>${copyHTML('failureRecordGuide')}</p>` : ''}<div class="failure-guide-actions"><button type="button" class="btn" data-failure-help="tutorial">${copyHTML('tutorialMenu')}</button>${record.size ? `<button type="button" class="btn" data-failure-help="record">${copyHTML('recordMenu')}</button>` : ''}</div></section>` : '';
-    dlg(text('explosionTitle'), (failureKind === 'misjudgment' ? '<p>'+copyHTML('misjudgmentFailure',{count:misjudgments,limit:MISJUDGMENT_LIMIT})+'</p>' : copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion})) + (guide ? `<div class="failure-retry"><button type="button" class="btn pri" data-failure-retry>${copyHTML('retry')}</button></div>` + guide : ''), guide ? [{l:text('commentEntry'),a:()=>{location.hash='comment';}}] : [{l: text('retry'), a: reset, pri: 1}, {l: text('commentEntry'), a: () => { location.hash = 'comment'; }}], 'failure-dialog');
-    if (guide) $('dlgB').querySelector('[data-failure-retry]')?.focus();
+    dlg(text('explosionTitle'), (failureKind === 'misjudgment' ? '<p>'+copyHTML('misjudgmentFailure',{count:misjudgments,limit:MISJUDGMENT_LIMIT})+'</p>' : copyHTML('failureBody', {event: eventText(), groups: G.groups.length, ...lastExplosion})) + `<div class="failure-retry"><button type="button" class="btn pri" data-failure-retry>${copyHTML('retry')}</button></div>` + guide, [], 'failure-dialog');
+    $('dlgB').querySelector('[data-failure-retry]')?.focus();
   }
 }
 
@@ -3601,7 +3634,8 @@ function render(){
   $('bPrev').disabled = lv === 0;
   $('bNext').disabled = !(lv < 4 && lv + 1 <= maxLv);
   $('bNext').hidden = false;
-  $('bComment').hidden = phase !== 'passed' || lv !== LEVELS.length - 1;
+  $('bComment').hidden = false;
+  $('bComment').classList.toggle('pri',phase === 'passed' && lv === LEVELS.length - 1);
   $('bNext').classList.toggle('pri', phase === 'passed' && lv < 4);
   renderLearn(); renderRecord(); layout();
 }
@@ -3636,6 +3670,7 @@ function refreshGameDialog(){
  const focus = document.activeElement;
  if (dialogKind === 'end') showEndDialog();
  else if (dialogKind === 'about') showAbout();
+ else if (dialogKind === 'endConfirm') showEndConfirm();
  focus?.focus();
 }
 function showAbout(){ dlg(text('aboutTitle'),aboutHTML(),[]); dialogKind = 'about'; }
@@ -3649,9 +3684,10 @@ function dlg(title, body, btns, variant = ''){
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
   ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn') || $('dlgX')).focus();
 }
-function closeDlg(){ dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
+function closeDlg(){ resumeEndConfirm();dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
 $('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
 $('dlgX').addEventListener('click', closeDlg);
+$('dlg').addEventListener('cancel',ev=>{if(dialogKind==='endConfirm'){ev.preventDefault();closeDlg();}});
 
 function resumeAfterRecord(){
   if (!recordOpenedAt) return;
