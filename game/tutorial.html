@@ -554,7 +554,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
   }
  }
  function capture(reason='progress',immediate=false){if(!snapshot(reason))return;if(immediate){clearTimeout(timer);timer=null;flush();}else if(!timer)timer=setTimeout(()=>{timer=null;flush();},700);}
- window.emojiPlayData={configure(fn){provider=fn;},capture,mark(values){init();state.data={...state.data,...values};capture('comment',true);},end(){if(!snapshot('ended'))return;state.data.ended=true;state.ended=true;save();flush(true);state=null;wasActive=false;disabled=true;try{sessionStorage.removeItem(key);}catch{}}};
+ window.emojiPlayData={configure(fn){provider=fn;if(state)setTimeout(()=>capture('resumed',true),0);},capture,mark(values){init();state.data={...state.data,...values};capture('comment',true);},end(){if(!snapshot('ended'))return;state.data.ended=true;state.ended=true;save();flush(true);state=null;wasActive=false;disabled=true;try{sessionStorage.removeItem(key);}catch{}}};
  setInterval(()=>{if(state)capture('heartbeat',true);},15000);
  addEventListener('online',()=>{if(state)capture('reconnected',true);});
  addEventListener('pagehide',()=>{clearTimeout(timer);if(snapshot('left_page'))flush(true);wasActive=false;});
