@@ -4114,6 +4114,8 @@ openCell=function(c){
       message('numberFirst');return;
     }
   }
+  // The ignition lesson must begin with ふく; そり is reserved for the flagging step.
+  if(discovery.step==='ignite'&&c!==G.groups[1].cells[0]){message('tryFuse');return;}
   if(flags.has(c)||locked.has(c)||lit.has(c)||opened.has(c))return;
   if(!G.danger[c]){discoveryCore.openCell(c);discoveryAfter();return;}
   if(discovery.level===0){message(discovery.step==='modeFlag'?(flagMode?'modeTarget':'modeFirst'):'shortcutFirst');return;}
@@ -4126,6 +4128,7 @@ openCell=function(c){
 toggleFlag=function(c,source='shortcut'){
   if(phase!=='playing'||discovery.finished)return;
   observe('flag_attempt',{cell:c});discovery.feedback='';
+  if(discovery.level===1&&discovery.step==='ignite'){message('tryFuse');return;}
   if(discovery.retry){message('retryFirst');return;}
   if(opened.has(c)||locked.has(c)||lit.has(c)){if(discovery.level===1&&G.danger[c]&&lit.has(c))message('openedMine');return;}
   if(discovery.level===0){
