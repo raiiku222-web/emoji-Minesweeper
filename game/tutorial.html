@@ -524,6 +524,43 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
   },
   "rules": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n会点燃这个地雷，启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到与它组成地雷组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开与已点燃的地雷为同一地雷组的另一个。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中地雷组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，会缩短剩余的爆炸倒计时。\n\n**安全格误判：**在未翻开的安全格上插旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。在已点燃地雷的周围误插旗，还会使最近到期的引线倒计时缩短 **3 秒**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同一地雷组正确的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。"
 }</script>
+<script data-play-data>
+/* Anonymous play summaries: only the administrator can read the stored records. */
+(()=>{
+ const enabled=location.protocol==='https:'&&location.hostname==='raiiku222-web.github.io'&&/^\/emoji-Minesweeper\/game\/(?:Emoji%20Minesweeper|tutorial)\.html$/i.test(location.pathname)&&window.top===window;
+ if(!enabled)return;
+ const key='emojims.telemetry.v1',url='https://zufuwfvapexiidqurliz.supabase.co/rest/v1/rpc/save_emoji_play_session',api='sb_publishable_MxDJHruoym0vB5_DwxomgA_G2fL8Nbx';
+ let state=null,provider=null,running=false,pending=false,timer=null,last=performance.now(),wasActive=false,disabled=false;
+ try{state=JSON.parse(sessionStorage.getItem(key));}catch{}
+ if(!state||!state.id||!state.token||state.ended)state=null;
+ const save=()=>{try{sessionStorage.setItem(key,JSON.stringify(state));}catch{}};
+ function init(){if(state)return;const bytes=crypto.getRandomValues(new Uint8Array(32));state={id:crypto.randomUUID(),token:[...bytes].map(b=>b.toString(16).padStart(2,'0')).join(''),seq:0,seconds:0,data:{},started_at:new Date().toISOString()};}
+ function snapshot(reason){
+  if(disabled||!provider||location.hash.startsWith('#admin')){wasActive=false;last=performance.now();return false;}
+  let value;try{value=provider();}catch{return false;}
+  if(!value)return false;
+  init();const now=performance.now();if(wasActive)state.seconds+=Math.min(30000,Math.max(0,now-last))/1000;
+  last=now;wasActive=!!value.active&&document.visibilityState!=='hidden';
+  const {active,...data}=value;state.data={...state.data,...data,locale:document.documentElement.lang.startsWith('ja')?'ja':'zh',device:matchMedia('(pointer:coarse)').matches?'touch':'desktop',play_seconds:Math.min(31536000,Math.floor(state.seconds)),reason};
+  state.seq=Math.max(state.seq+1,Date.now());save();return true;
+ }
+ function payload(){return JSON.stringify({p_id:state.id,p_token:state.token,p_seq:state.seq,p_data:state.data});}
+ async function flush(keepalive=false){
+  if(!state||disabled)return;
+  if(running&&!keepalive){pending=true;return;}
+  const record=state,seq=record.seq,body=payload();if(!keepalive)running=true;
+  try{await globalThis.fetch(url,{method:'POST',headers:{apikey:api,'Content-Type':'application/json'},body,keepalive:true,credentials:'omit',signal:keepalive?undefined:AbortSignal.timeout(10000)});}catch{}finally{
+   if(!keepalive){running=false;if(pending&&state===record&&state.seq>seq){pending=false;flush();}else pending=false;}
+  }
+ }
+ function capture(reason='progress',immediate=false){if(!snapshot(reason))return;if(immediate){clearTimeout(timer);timer=null;flush();}else if(!timer)timer=setTimeout(()=>{timer=null;flush();},700);}
+ window.emojiPlayData={configure(fn){provider=fn;},capture,mark(values){init();state.data={...state.data,...values};capture('comment',true);},end(){if(!snapshot('ended'))return;state.data.ended=true;state.ended=true;save();flush(true);state=null;wasActive=false;disabled=true;try{sessionStorage.removeItem(key);}catch{}}};
+ setInterval(()=>{if(state)capture('heartbeat',true);},15000);
+ addEventListener('online',()=>{if(state)capture('reconnected',true);});
+ addEventListener('pagehide',()=>{clearTimeout(timer);if(snapshot('left_page'))flush(true);wasActive=false;});
+ document.addEventListener('visibilitychange',()=>{if(state)capture(document.visibilityState==='hidden'?'background':'returned',true);});
+})();
+</script>
 <script>
 {
 const memoryStore=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};};
@@ -4095,7 +4132,7 @@ renderOverlay=function(){$('ov').innerHTML='';$('ov').hidden=true;};
 const observation={version:1,started_at:new Date().toISOString(),started:Date.now(),hiddenSince:null,hiddenMs:0,events:[],first_flag_ms:null,first_clear_ms:null,second_clear_ms:null};
 let discovery={level:0,step:'zeroOpen',found:false,feedback:'',feedbackAt:0,numberSeen:false,key:'',lastProgress:0,retry:null,finished:false};
 function activeTime(){return Math.max(0,Date.now()-observation.started-observation.hiddenMs-(observation.hiddenSince===null?0:Date.now()-observation.hiddenSince));}
-function observe(type,values={}){observation.events.push({type,at_ms:activeTime(),level:discovery.level+1,step:discovery.step,...values});}
+function observe(type,values={}){observation.events.push({type,at_ms:activeTime(),level:discovery.level+1,step:discovery.step,...values});window.emojiPlayData?.capture('tutorial_'+type,['tutorial_complete','lesson_skipped','retry'].includes(type));}
 function discoveryBoard(){
   const n=discovery.level===0?4:5;N=n;
   const placements=discovery.level===0?[['baka',[5,10]]]:[['baka',[6,7]],['kuso',[18,24]]];
@@ -4405,7 +4442,7 @@ startContentSync=function(){
 
 /* Production navigation: tutorial exercises remain isolated from real progress. */
 function discoveryReturnToGame(outcome){
-  fuses=[];discovery.finished=true;
+  fuses=[];discovery.finished=true;discovery.skipped=outcome==='skipped';
   try{
     globalThis.localStorage.setItem('emojims.web.tutorial.v1',outcome);
     globalThis.localStorage.setItem('emojims.web.copy.v1.game-locale.v1',gameLocale);
@@ -4413,6 +4450,7 @@ function discoveryReturnToGame(outcome){
   const destination=new URL('Emoji Minesweeper.html',location.href);
   destination.searchParams.set('lang',gameLocale);
   destination.searchParams.set('tutorial','done');
+  window.emojiPlayData?.capture('tutorial_'+outcome,true);
   location.assign(destination.href);
 }
 discoveryFinish=function(){
@@ -4435,6 +4473,7 @@ if(!new URLSearchParams(location.search).has('lang')){
  try{if(globalThis.localStorage.getItem('emojims.web.copy.v1.game-locale.v1')==='ja')gameLocale='ja';}catch(e){}
 }
 
+window.emojiPlayData?.configure(()=>{const report=discoveryReport();return {active:!discovery.finished,stage:'tutorial',tutorial:{...report,events:report.events.slice(-100),step:discovery.step,level:discovery.level+1}};});
 applyCopy();
 discoveryStart(0);
 }

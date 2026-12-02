@@ -383,8 +383,10 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
   </section>
   <div class="admin-note" id="adminGuide" hidden>直接点击预览中的文字修改。中文、日语分别保存；更新线上后约 5 秒同步。</div>
-  <nav class="admin-tabs" id="adminTabs" aria-label="后台页面" hidden><button class="btn" type="button" id="adminCopyTab">文字编辑</button><button class="btn" type="button" id="adminInboxTab">收到的感谢</button></nav>
+  <nav class="admin-tabs" id="adminTabs" aria-label="后台页面" hidden><button class="btn" type="button" id="adminCopyTab">文字编辑</button><button class="btn" type="button" id="adminInboxTab">收到的感谢</button><button class="btn" type="button" id="adminPlayDataTab">游玩数据</button></nav>
   <section id="adminInbox" aria-labelledby="inboxTitle" hidden><h2 id="inboxTitle">收到的感谢</h2><p class="inbox-note">查看玩家留言、输入开始时间、提交时间、累计游玩时长及每局记录。时间按当前电脑时区显示。旧留言未采集的信息显示为“未记录”。</p><div class="inbox-pager"><button class="btn" type="button" id="inboxRefresh">刷新留言</button><button class="btn" type="button" id="inboxPrev" disabled>上一页</button><span id="inboxPage">第 1 页</span><button class="btn" type="button" id="inboxNext" disabled>下一页</button></div><p id="inboxStatus" role="status" aria-live="polite"></p><div id="inboxItems"></div></section>
+
+  <section id="adminPlayData" aria-labelledby="playDataTitle" hidden><h2 id="playDataTitle">游玩数据</h2><p class="inbox-note">独立记录匿名游玩，不需要提交留言。包括教学进度、累计游玩时长和每局关卡结果。游玩中约每 15 秒同步，通关、失败、重开及离开页面时保存；网络异常时会保留当前游玩记录，在该标签页恢复连接后重试。关闭页面时的最后一次同步可能受浏览器或网络影响。每次结束游戏后，下一次游玩单独记录；同一标签页刷新和教学／正式关卡切换沿用同一条记录。这是游玩次数，不是独立人数。仅记录启用后的新数据。</p><p id="playDataSummary" class="inbox-card" role="status"></p><div class="inbox-pager"><button class="btn" type="button" id="playDataRefresh">刷新数据</button><button class="btn" type="button" id="playDataPrev" disabled>上一页</button><span id="playDataPage">第 1 页</span><button class="btn" type="button" id="playDataNext" disabled>下一页</button></div><p id="playDataStatus" role="status" aria-live="polite"></p><div id="playDataItems"></div></section>
   <form id="copyForm" hidden>
     <section class="copy-group admin-locale" aria-labelledby="adminLocaleTitle"><h2 id="adminLocaleTitle">文案语言 / 言語</h2><div class="locale-buttons" role="group" aria-label="切换文案语言"><button class="btn" type="button" id="adminLocaleZh" aria-pressed="true">中文</button><button class="btn" type="button" id="adminLocaleJa" aria-pressed="false" lang="ja">日本語</button></div><p id="adminLocaleStatus" role="status">正在编辑：中文 · 玩家可选择此版本</p><p id="adminLocaleNote">中文与日语分别保存。玩家可在游戏页面选择中文或日本語。</p></section>
     <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button></div><details class="visual-more-actions"><summary>备份、导入与其他操作</summary><div class="admin-action-buttons"><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div></details><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
@@ -471,6 +473,43 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
   },
   "rules": "**找出藏在读音里的地雷，标旗或解除所有地雷组即可过关。**\n\n## 1. 地雷藏在哪里？\n每个 Emoji 都有固定的日语读音。左右、上下或斜角紧挨着的两个格子，就是相邻格子。\n\n将相邻两个格子的 Emoji 连读，如果跨越两个格子的读音中出现了敏感词，这两个格子就都是「地雷」，共同组成一个「地雷组」。\n\n例如：👕「ふく」＋🛷「そり」→ ふ【くそ】り，其中藏着「くそ」。因此，这两个Emoji组成一个地雷组。\n\n## 2. 按什么方向读？\n横向从左往右读，纵向从上往下读，斜向也从上往下读，不能反着读。\n\n## 3. 数字代表什么？\n点开安全格后，Emoji 会消失，显示数字。数字表示**以该数字为中心周围8个格子的区域有多少个地雷**，不是地雷组的数量。\n\n数字为 0 时，会自动展开相连的安全区域。\n\n## 4. 点开地雷组中的一个地雷怎么办？\n会点燃这个地雷，启动 **10 秒爆炸倒计时**。\n\n在爆炸倒计时结束前，找到与它组成地雷组的另一个地雷并标旗，即可解除这一组地雷。\n\n## 5. 什么情况会爆炸，或缩短爆炸倒计时？\n地雷点燃时，以下任一情况都会**立即引发爆炸，导致本关失败**：\n\n- 爆炸倒计时结束，仍未解除地雷组。\n- 直接点开与已点燃的地雷为同一地雷组的另一个。\n\n以下操作会**缩短爆炸倒计时**：\n\n- **标错格子：**在已点燃的地雷周围标旗，却未标中地雷组的另一个地雷，会使爆炸倒计时缩短 **3 秒**。\n- **点燃其他地雷：**点燃的地雷尚未解除时，再点燃其他地雷，会缩短剩余的爆炸倒计时。\n\n**安全格误判：**在未翻开的安全格上插旗，旗会立即弹回，并记一次「误判」。每关累计 **3 次误判，本关失败**。在已点燃地雷的周围误插旗，还会使最近到期的引线倒计时缩短 **3 秒**。这也像过滤系统把安全内容误判为敏感内容。\n\n## 6. 怎样过关？\n每个地雷组都可以通过以下任一方式解除：\n\n- **直接标旗：**给组成地雷组的两个地雷都标旗。\n- **解除地雷组：**点开其中一个地雷后，在爆炸倒计时结束前，给同一地雷组正确的另一个地雷标旗。\n\n**如果同一地雷组的一个已经标旗，再点开同一地雷组的另一个，会立即引发爆炸，导致本关失败。**\n\n**标旗或解除所有地雷组即可过关，不必点开全部安全格。**\n\n## 7. 后面的关卡有什么变化？\n游戏共 5 关，每关新增两个敏感词，之前出现过的词会再次出现。随着关卡推进，棋盘上的格子数量也会增加。"
 }</script>
+<script data-play-data>
+/* Anonymous play summaries: only the administrator can read the stored records. */
+(()=>{
+ const enabled=location.protocol==='https:'&&location.hostname==='raiiku222-web.github.io'&&/^\/emoji-Minesweeper\/game\/(?:Emoji%20Minesweeper|tutorial)\.html$/i.test(location.pathname)&&window.top===window;
+ if(!enabled)return;
+ const key='emojims.telemetry.v1',url='https://zufuwfvapexiidqurliz.supabase.co/rest/v1/rpc/save_emoji_play_session',api='sb_publishable_MxDJHruoym0vB5_DwxomgA_G2fL8Nbx';
+ let state=null,provider=null,running=false,pending=false,timer=null,last=performance.now(),wasActive=false,disabled=false;
+ try{state=JSON.parse(sessionStorage.getItem(key));}catch{}
+ if(!state||!state.id||!state.token||state.ended)state=null;
+ const save=()=>{try{sessionStorage.setItem(key,JSON.stringify(state));}catch{}};
+ function init(){if(state)return;const bytes=crypto.getRandomValues(new Uint8Array(32));state={id:crypto.randomUUID(),token:[...bytes].map(b=>b.toString(16).padStart(2,'0')).join(''),seq:0,seconds:0,data:{},started_at:new Date().toISOString()};}
+ function snapshot(reason){
+  if(disabled||!provider||location.hash.startsWith('#admin')){wasActive=false;last=performance.now();return false;}
+  let value;try{value=provider();}catch{return false;}
+  if(!value)return false;
+  init();const now=performance.now();if(wasActive)state.seconds+=Math.min(30000,Math.max(0,now-last))/1000;
+  last=now;wasActive=!!value.active&&document.visibilityState!=='hidden';
+  const {active,...data}=value;state.data={...state.data,...data,locale:document.documentElement.lang.startsWith('ja')?'ja':'zh',device:matchMedia('(pointer:coarse)').matches?'touch':'desktop',play_seconds:Math.min(31536000,Math.floor(state.seconds)),reason};
+  state.seq=Math.max(state.seq+1,Date.now());save();return true;
+ }
+ function payload(){return JSON.stringify({p_id:state.id,p_token:state.token,p_seq:state.seq,p_data:state.data});}
+ async function flush(keepalive=false){
+  if(!state||disabled)return;
+  if(running&&!keepalive){pending=true;return;}
+  const record=state,seq=record.seq,body=payload();if(!keepalive)running=true;
+  try{await globalThis.fetch(url,{method:'POST',headers:{apikey:api,'Content-Type':'application/json'},body,keepalive:true,credentials:'omit',signal:keepalive?undefined:AbortSignal.timeout(10000)});}catch{}finally{
+   if(!keepalive){running=false;if(pending&&state===record&&state.seq>seq){pending=false;flush();}else pending=false;}
+  }
+ }
+ function capture(reason='progress',immediate=false){if(!snapshot(reason))return;if(immediate){clearTimeout(timer);timer=null;flush();}else if(!timer)timer=setTimeout(()=>{timer=null;flush();},700);}
+ window.emojiPlayData={configure(fn){provider=fn;},capture,mark(values){init();state.data={...state.data,...values};capture('comment',true);},end(){if(!snapshot('ended'))return;state.data.ended=true;state.ended=true;save();flush(true);state=null;wasActive=false;disabled=true;try{sessionStorage.removeItem(key);}catch{}}};
+ setInterval(()=>{if(state)capture('heartbeat',true);},15000);
+ addEventListener('online',()=>{if(state)capture('reconnected',true);});
+ addEventListener('pagehide',()=>{clearTimeout(timer);if(snapshot('left_page'))flush(true);wasActive=false;});
+ document.addEventListener('visibilitychange',()=>{if(state)capture(document.visibilityState==='hidden'?'background':'returned',true);});
+})();
+</script>
 <script>
 {
 /* ───── 数据 ───── */
@@ -2080,12 +2119,14 @@ let adminSession = null, authBusy = false, authInitialized = false;
 function authMessage(value){ $('adminAuthMessage').textContent = value; }
 function updateAdminAuthUI(){
   const allowed = !!adminSession?.allowed;
-  const inbox = location.hash === '#admin/inbox';
-  $('copyForm').hidden = !allowed || inbox;
-  $('adminGuide').hidden = !allowed || inbox;
+  const inbox = location.hash === '#admin/inbox', analytics = location.hash === '#admin/play-data';
+  $('copyForm').hidden = !allowed || inbox || analytics;
+  $('adminGuide').hidden = !allowed || inbox || analytics;
   $('adminTabs').hidden = !allowed;
   $('adminInbox').hidden = !allowed || !inbox;
-  $('adminCopyTab').setAttribute('aria-current', inbox ? 'false' : 'page');
+  $('adminPlayData').hidden = !allowed || !analytics;
+  $('adminPlayDataTab').setAttribute('aria-current', analytics ? 'page' : 'false');
+  $('adminCopyTab').setAttribute('aria-current', inbox || analytics ? 'false' : 'page');
   $('adminInboxTab').setAttribute('aria-current', inbox ? 'page' : 'false');
   $('adminLoginFields').hidden = allowed;
   $('adminLogout').hidden = !allowed;
@@ -2098,6 +2139,7 @@ function clearAdminSession(){
   clearCopyMerge();
   adminSession = null;
   inboxGeneration++; inboxLoading = false; inboxLoaded = false;
+  clearPlayData();
   $('inboxItems').innerHTML = ''; $('inboxStatus').textContent = '';
   try { sessionStorage.removeItem(AUTH_STORAGE); } catch(e) {}
   updateAdminAuthUI();
@@ -2117,6 +2159,7 @@ async function validateAdminSession(tokens){
   rememberAdminSession(); updateAdminAuthUI();
   authMessage('登录成功。保存草稿后即可更新到线上。');
   if (location.hash === '#admin/inbox') loadInbox(true);
+  if (location.hash === '#admin/play-data') loadPlayData(true);
   return adminSession;
 }
 async function ensureAdminSession(){
@@ -2181,7 +2224,7 @@ $('adminLogout').addEventListener('click', async () => {
 /* 留言读取只携带已验证的管理员会话；不在本地缓存私人留言。 */
 let inboxGeneration = 0, inboxLoading = false, inboxLoaded = false, inboxPage = 0, inboxHasNext = false;
 const INBOX_PAGE_SIZE = 20;
-const resultLabel = result => ({playing:'进行中',passed:'通关',failed:'失败',restarted:'重新开始',interrupted:'离开页面'})[result] || '未记录';
+const resultLabel = result => ({playing:'进行中',passed:'通关',failed:'失败',restarted:'重新开始',interrupted:'离开页面',ended:'结束游戏'})[result] || '未记录';
 const formatDuration = seconds => Number.isFinite(seconds) && seconds >= 0 ? `${Math.floor(seconds / 60)} 分 ${Math.floor(seconds % 60)} 秒` : '未记录';
 function formatTime(value){
   const date = value && new Date(value);
@@ -2191,9 +2234,9 @@ function gameHistoryHTML(value){
   if (!value || value.version !== 1 || !Array.isArray(value.attempts)) return '<p>旧留言未记录游戏过程。</p>';
   const rows = value.attempts.slice(0, 100).concat(value.current ? [value.current] : []).filter(row => row && typeof row === 'object');
   if (!rows.length) return '<p>尚未开始游玩。</p>';
-  return '<div class="table-scroll"><table class="record-table"><thead><tr><th>局次</th><th>关卡</th><th>结果</th><th>用时</th><th>翻开 / 标旗</th><th>解除组数</th></tr></thead><tbody>' + rows.map((row, i) => {
+  return '<div class="table-scroll"><table class="record-table"><thead><tr><th>局次</th><th>关卡</th><th>结果</th><th>用时</th><th>翻开 / 标旗</th><th>解除组数</th><th>误判</th><th>失败原因</th><th>开始时间</th></tr></thead><tbody>' + rows.map((row, i) => {
     const number = n => Number.isSafeInteger(n) && n >= 0 ? n : '—';
-    return `<tr><td>${i + 1}</td><td>${number(row.level)}</td><td>${esc(resultLabel(row.result))}</td><td>${esc(formatDuration(row.elapsed_seconds))}</td><td>${number(row.opened_cells)} / ${number(row.flagged_cells)}</td><td>${number(row.defused_groups)}</td></tr>`;
+    return `<tr><td>${i + 1}</td><td>${number(row.level)}</td><td>${esc(resultLabel(row.result))}</td><td>${esc(formatDuration(row.elapsed_seconds))}</td><td>${number(row.opened_cells)} / ${number(row.flagged_cells)}</td><td>${number(row.defused_groups)}</td><td>${number(row.misjudgments)}</td><td>${esc(({explosion:'地雷爆炸',misjudgment:'累计 3 次误判',timeout:'倒计时结束',openedHalf:'点开同组另一格',preflagged:'点开已标旗的同组另一格'})[row.failure_reason]||row.failure_reason||'—')}</td><td>${esc(formatTime(row.started_at))}</td></tr>`;
   }).join('') + '</tbody></table></div>' + (value.omitted_attempts > 0 ? `<p>另有 ${Math.floor(value.omitted_attempts)} 局较早记录未展开，累计时长仍包含这些局。</p>` : '');
 }
 function renderInbox(rows){
@@ -2236,6 +2279,38 @@ $('adminInboxTab').addEventListener('click', () => { location.hash = 'admin/inbo
 $('inboxRefresh').addEventListener('click', () => loadInbox(true));
 $('inboxPrev').addEventListener('click', () => { if (!inboxLoading && inboxPage > 0) { inboxPage--; loadInbox(); } });
 $('inboxNext').addEventListener('click', () => { if (!inboxLoading && inboxHasNext) { inboxPage++; loadInbox(); } });
+
+/* Play data is independent of comments and is readable only by the verified administrator. */
+let playDataPage=0,playDataNext=false,playDataLoading=false,playDataLoaded=false,playDataGeneration=0;
+function clearPlayData(){playDataGeneration++;playDataLoading=false;playDataLoaded=false;$('playDataItems').innerHTML='';$('playDataSummary').textContent='';$('playDataStatus').textContent='';}
+function playDataControls(){ $('playDataRefresh').disabled=playDataLoading;$('playDataPrev').disabled=playDataLoading||playDataPage===0;$('playDataNext').disabled=playDataLoading||!playDataNext;$('playDataPage').textContent=`第 ${playDataPage+1} 页`; }
+function renderPlayData(rows){
+ $('playDataItems').innerHTML=rows.map(row=>{const d=row.data||{},g=d.game_record,t=d.tutorial;
+  return `<article class="inbox-card"><h3>匿名游玩 · ${esc(row.id.slice(0,8))}</h3><div class="inbox-meta"><span>首次记录：${esc(formatTime(row.created_at))}</span><span>最后记录：${esc(formatTime(row.updated_at))}</span><span>累计游玩：${esc(formatDuration(d.play_seconds))}</span><span>语言：${d.locale==='ja'?'日语':'中文'}</span><span>设备：${d.device==='touch'?'触屏':'电脑'}</span><span>状态：${d.ended?'已结束游戏':d.reason==='left_page'?'已离开页面':'最近有游玩记录'}</span><span>留言：${d.comment_submitted?'已提交':'未提交'}</span><span>最近进度：${d.stage==='tutorial'?'教学第 '+(Number(t?.level)||1)+' 关':'正式第 '+(Number(d.level)||1)+' 关 · '+esc(resultLabel(d.result))}</span></div>${t?`<p>教学：${t.completed?'已完成':t.skipped?'已跳过':'练习中'} · 用时 ${esc(formatDuration((Number(t.active_ms)||0)/1000))} · 误标 ${Number(t.wrong_flags)||0} 次 · 重试 ${Number(t.retries)||0} 次</p>`:''}${g?`<details><summary>正式关卡记录</summary>${gameHistoryHTML(g)}</details>`:'<p>尚未开始正式关卡。</p>'}</article>`;
+ }).join('');
+}
+async function loadPlayData(reset=false){
+ if(!adminSession?.allowed||playDataLoading)return false;
+ if(reset)playDataPage=0;
+ const generation=++playDataGeneration;playDataLoading=true;playDataControls();$('playDataStatus').textContent='正在读取游玩数据…';
+ try{
+  const session=await ensureAdminSession(),headers={...contentHeaders(),Authorization:'Bearer '+session.access_token};
+  const query=`?select=id,created_at,updated_at,data&order=updated_at.desc,id.desc&limit=21&offset=${playDataPage*20}`;
+  const [response,statsResponse]=await Promise.all([fetch(CMS_CONNECTION.supabaseUrl+'/rest/v1/emoji_play_sessions'+query,{headers,cache:'no-store',signal:AbortSignal.timeout(15000)}),fetch(CMS_CONNECTION.supabaseUrl+'/rest/v1/rpc/emoji_play_stats',{method:'POST',headers,body:'{}',signal:AbortSignal.timeout(15000)})]);
+  if(generation!==playDataGeneration||!adminSession?.allowed)return false;
+  if(!response.ok||!statsResponse.ok)throw Error(response.status===401||response.status===403?'游玩数据读取未获授权，请重新登录。':'暂时无法读取游玩数据，请稍后刷新。');
+  const rows=await response.json(),stats=await statsResponse.json();if(!Array.isArray(rows))throw Error('游玩数据格式无法读取。');
+  if(generation!==playDataGeneration||!adminSession?.allowed)return false;
+  playDataNext=rows.length>20;playDataLoaded=true;renderPlayData(rows.slice(0,20));
+  $('playDataSummary').textContent=`游玩记录 ${stats.sessions} 次 · 已留言 ${stats.commented} 次 · 累计游玩 ${formatDuration(stats.play_seconds)} · 正式关卡通关 ${stats.passed} 局 · 失败 ${stats.failed} 局`;
+  $('playDataStatus').textContent=rows.length?`本页 ${Math.min(20,rows.length)} 条，按最后记录时间倒序显示。`:'还没有游玩数据。启用后产生的新记录将显示在这里。';return true;
+ }catch(e){if(generation===playDataGeneration){$('playDataItems').innerHTML='';$('playDataStatus').textContent=e.name==='TimeoutError'?'读取超时，请刷新重试。':e.message;}return false;}
+ finally{if(generation===playDataGeneration){playDataLoading=false;playDataControls();}}
+}
+$('adminPlayDataTab').addEventListener('click',()=>{location.hash='admin/play-data';});
+$('playDataRefresh').addEventListener('click',()=>loadPlayData(true));
+$('playDataPrev').addEventListener('click',()=>{if(!playDataLoading&&playDataPage>0){playDataPage--;loadPlayData();}});
+$('playDataNext').addEventListener('click',()=>{if(!playDataLoading&&playDataNext){playDataPage++;loadPlayData();}});
 
 function parsePublished(value){
   if (!value || !Number.isSafeInteger(value.revision) || value.revision < 0 || typeof value.updated_at !== 'string') throw new Error('线上文字格式无法读取。');
@@ -2884,7 +2959,7 @@ function enterAdmin(){
   $('gameLanguage').hidden = true; document.documentElement.lang = 'zh-CN';
   if (adminOpenedAt) return;
   closeMenus(); closeDlg();
-  adminOpenedAt = Date.now();
+  adminOpenedAt = Date.now(); window.emojiPlayData?.capture('admin_open');
   fillCopyEditor(editorLocale === 'ja' ? (jaContent.draft?.copy || jaContent.copy) : (savedDraft ? savedDraft.copy : copy)); editorBaseRevision = savedDraft ? savedDraft.baseRevision : publishedRevision; editorBaseCopy = savedDraft ? (savedDraft.baseCopy ? {...savedDraft.baseCopy} : null) : {...copy}; $('supabaseUrl').value = connection.supabaseUrl; $('supabaseKey').value = connection.publishableKey; copyDirty = false;
   $('gamePage').hidden = true; $('admin').hidden = false;
   updateAdminAuthUI();
@@ -2903,7 +2978,7 @@ function leaveAdmin(){
   render(); $('adminEntry').focus({preventScroll: true}); window.scrollTo(0, 0);
 }
 function routeAdmin(){
-  const target = location.hash, adminTarget = target === '#admin' || target === '#admin/inbox';
+  const target = location.hash, adminTarget = target === '#admin' || target === '#admin/inbox' || target === '#admin/play-data';
   if (contentPublishing && !adminTarget) { location.hash = 'admin'; return; }
   if (adminOpenedAt && !adminTarget) {
     if (localeSwitching || jaLoading) { location.hash = 'admin'; return; }
@@ -2911,7 +2986,7 @@ function routeAdmin(){
     leaveAdmin();
   }
   if (commentOpenedAt && target !== '#comment') leaveComment();
-  if (adminTarget) { enterAdmin(); updateAdminAuthUI(); if (target === '#admin/inbox' && adminSession?.allowed && !inboxLoaded) loadInbox(true); }
+  if (adminTarget) { enterAdmin(); updateAdminAuthUI(); if (target === '#admin/inbox' && adminSession?.allowed && !inboxLoaded) loadInbox(true); if (target === '#admin/play-data' && adminSession?.allowed && !playDataLoaded) loadPlayData(true); }
   else if (target === '#comment') enterComment();
   startContentSync();
 }
@@ -3202,7 +3277,7 @@ function saveCommentDraft(){
 }
 function enterComment(){
   if (commentOpenedAt) return;
-  closeMenus(); closeDlg(); commentOpenedAt = Date.now();
+  closeMenus(); closeDlg(); commentOpenedAt = Date.now(); window.emojiPlayData?.capture('comment_open');
   const gameRecord = gameRecordSnapshot();
   commentContext = {level: lv + 1, result: phase, elapsed_seconds: Math.min(999, roundSnapshot()?.elapsed_seconds ?? elapsed), play_seconds:gameRecord.total_play_seconds, game_record:gameRecord};
   $('gamePage').hidden = true; $('admin').hidden = true; $('commentPage').hidden = false;
@@ -3253,6 +3328,7 @@ async function submitComment(event){
       let error = {}; try { error = await response.json(); } catch(e) {}
       if (!(response.status === 409 && error.code === '23505')) throw new Error('comment-submit-failed');
     }
+    window.emojiPlayData?.mark({comment_submitted:true});
     commentDraft = {}; store.set('commentDraft', commentDraft);
     $('commentName').value = ''; $('commentBody').value = ''; $('commentCount').textContent = '0 / 2000';
     $('commentIntro').hidden = true; $('commentForm').hidden = true; $('commentDone').hidden = false; $('commentChoices').hidden = commentEndMode;
@@ -3282,6 +3358,8 @@ function continueGame(){
 }
 function endGame(){
   if (commentSubmitting) return;
+  if(currentRound?.started_at&&!currentRound.finished)finishRound('ended');
+  window.emojiPlayData?.end();
   leaveComment();
   lv = 0; maxLv = 0; consecutiveFailures = 0; completedLevels.clear(); record.clear();
   store.set('lv', 0); store.set('maxLv', 0); store.set('passedLevels.v2', []); store.set('encounteredMines.v1', []);
@@ -3442,7 +3520,7 @@ const MISJUDGMENT_LIMIT = 3;
 let misjudgments = 0, rejectedFlag = null, failureKind = '';
 let G, phase, opened, flags, locked, lit, gstate, fuses, flagMode = false, fuseSeq = 0, t0 = 0, elapsed = 0, timer = null, pressing = false, focusI = 0, evt = '', lastExplosion = null, revealed = new Set(), consecutiveFailures = 0, recordFromFailure = false;
 
-/* 只记录当前标签页的游玩概要；提交留言时才随留言写入数据库。 */
+/* 当前标签页的游玩概要同时独立同步至管理员游玩数据，不依赖留言。 */
 const GAME_LOG_STORAGE = 'emojims.play-session.v1';
 let playLog = {version:1, session_started_at:null, attempts:[], omitted_attempts:0, omitted_seconds:0};
 try {
@@ -3460,7 +3538,7 @@ function roundSnapshot(result = phase){
   if (!currentRound) return null;
   const endpoint = currentRound.ended_at_ms || adminOpenedAt || commentOpenedAt || recordOpenedAt || endConfirmOpenedAt || misjudgmentIntroOpenedAt || Date.now();
   const seconds = t0 ? Math.max(0, Math.floor((endpoint - t0) / 1000)) : 0;
-  return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,misjudgments,failure_reason:failureKind||null,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
+  return {level:currentRound.level,result,started_at:currentRound.started_at,ended_at:currentRound.ended_at_ms ? new Date(currentRound.ended_at_ms).toISOString() : null,elapsed_seconds:Math.min(31536000,seconds),opened_cells:opened?.size || 0,flagged_cells:flags?.size || 0,misjudgments,failure_reason:failureKind==='explosion'?(lastExplosion?.reasonKey||'explosion'):failureKind||null,defused_groups:gstate?.filter(state => state === 'defused').length || 0};
 }
 function gameRecordSnapshot(){
   trimPlayLog();
@@ -3470,12 +3548,13 @@ function gameRecordSnapshot(){
 }
 function persistPlayLog(){
   try { sessionStorage.setItem(GAME_LOG_STORAGE, JSON.stringify(gameRecordSnapshot())); } catch(e) {}
+  window.emojiPlayData?.capture('progress');
 }
 function finishRound(result){
   if (!currentRound || currentRound.finished || (!currentRound.started_at && result === 'restarted')) return;
   currentRound.ended_at_ms = Date.now();
   playLog.attempts.push(roundSnapshot(result)); currentRound.finished = true;
-  persistPlayLog();
+  persistPlayLog(); window.emojiPlayData?.capture(result,true);
 }
 addEventListener('beforeunload', persistPlayLog);
 
@@ -4025,6 +4104,7 @@ function enterFirstVisitTutorial(){
 enterFirstVisitTutorial();
 let rz = null;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (G) layout(); }, 120); });
+window.emojiPlayData?.configure(()=>({active:phase==='playing'&&!!t0&&!adminOpenedAt&&!commentOpenedAt&&!recordOpenedAt&&!endConfirmOpenedAt&&!misjudgmentIntroOpenedAt,stage:'game',level:lv+1,result:phase,game_record:gameRecordSnapshot()}));
 applyCopy();
 reset();
 routeAdmin();
