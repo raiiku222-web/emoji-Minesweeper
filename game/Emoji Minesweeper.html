@@ -2876,6 +2876,7 @@ function visualFrameRuntime(config){
   function mark(id,key){const node=$(id);if(node&&allowed.has(key)){node.dataset.visualCopy=key;node.title='点击修改文字';node.setAttribute('tabindex','0');if(node.disabled)node.disabled=false;}}
   function mapText(){
     mark('bTutorial','tutorialMenu');
+    if(config.scene==='misjudgment')mark('stEvt','misjudgmentHint');
     mark('bSound',config.scene==='tutorial'?(soundEnabled?'tutorialSoundOn':'tutorialSoundOff'):(soundEnabled?'soundOn':'soundOff'));
     mark('face',config.scene==='tutorial'?'tutorialRestartLabel':'restartLabel');
     mark('commentName','commentNamePlaceholder');mark('commentBody','commentPlaceholder');
