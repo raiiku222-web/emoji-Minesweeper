@@ -3500,12 +3500,30 @@ const FLAG = '<svg class="fl" viewBox="0 0 10 10" aria-hidden="true"><path d="M5
 const MINE = '<svg class="mic" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .6v8.8M.6 5h8.8M1.9 1.9l6.2 6.2M8.1 1.9l-6.2 6.2" stroke="#000" stroke-width=".9"/><circle cx="5" cy="5" r="2.9"/><rect x="3.4" y="3.4" width="1.3" height="1.3" fill="#fff"/></svg>';
 
 /* ── 一局 ── */
+// Pinching and Safari's browser bars must not redefine the mobile board's layout.
+const mobileLayoutViewport = {width:0,height:0};
+function gameViewport(){
+  const width = document.documentElement.clientWidth || innerWidth;
+  if(!matchMedia('(max-width:600px)').matches)return {width:innerWidth,height:innerHeight};
+  const zoomed = window.visualViewport && Math.abs(window.visualViewport.scale - 1) > .01;
+  if(!mobileLayoutViewport.width || (!zoomed && width !== mobileLayoutViewport.width)){
+    const probe = document.createElement('div');
+    probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;width:0;height:100svh;top:0;left:0';
+    document.body.append(probe);
+    const smallHeight = probe.getBoundingClientRect().height;
+    probe.remove();
+    mobileLayoutViewport.width = width;
+    mobileLayoutViewport.height = smallHeight || innerHeight;
+  }
+  return mobileLayoutViewport;
+}
 function layout(){
-  const left = Math.min(360, Math.max(280, innerWidth * .22));
-  const right = Math.min(260, Math.max(200, innerWidth * .18));
-  const desktop = innerWidth >= 1000;
-  const avail = innerWidth <= 600 ? innerWidth - 46 : desktop ? Math.min(innerWidth - 24 - left - right - 32, 750) - 30 : Math.min(innerWidth - (24 + 128 + 14), 620) - 30;
-  const preferred = innerWidth <= 600 ? 76 : desktop ? Math.min(76, Math.max(48, innerWidth * .052)) : 60;
+  const viewport = gameViewport();
+  const left = Math.min(360, Math.max(280, viewport.width * .22));
+  const right = Math.min(260, Math.max(200, viewport.width * .18));
+  const desktop = viewport.width >= 1000;
+  const avail = viewport.width <= 600 ? viewport.width - 46 : desktop ? Math.min(viewport.width - 24 - left - right - 32, 750) - 30 : Math.min(viewport.width - (24 + 128 + 14), 620) - 30;
+  const preferred = viewport.width <= 600 ? 76 : desktop ? Math.min(76, Math.max(48, viewport.width * .052)) : 60;
   const widthSize = Math.max(12, Math.min(Math.floor(preferred), Math.floor(avail / N)));
   const w = $('win');
   const minFrame = desktop ? Math.min(440,widthSize*N+30) : 0;
@@ -3522,7 +3540,7 @@ function layout(){
     const frame=w.getBoundingClientRect(), board=$('board').getBoundingClientRect();
     const pageTop=frame.top + (window.scrollY || 0);
     const overhead=frame.height-board.height;
-    const availableHeight=innerHeight-pageTop-overhead-16;
+    const availableHeight=viewport.height-pageTop-overhead-16;
     const next=Math.max(12,Math.min(cs,Math.floor(availableHeight/N)));
     if(next===cs)break;
     cs=next;size(cs);
@@ -4052,7 +4070,7 @@ function discoveryBoard(){
   return {n,grid,gAt,danger,groups,num};
 }
 makeBoard=discoveryBoard;
-layout=function(){const cs=Math.max(24,Math.min(58,Math.floor(Math.min(innerWidth-64,440)/N)));$('win').style.setProperty('--cs',cs+'px');$('win').style.setProperty('--n',N);$('win').style.setProperty('--bv',cs>=30?'3px':'2px');discoveryPosition();};
+layout=function(){const cs=Math.max(24,Math.min(58,Math.floor(Math.min(gameViewport().width-64,440)/N)));$('win').style.setProperty('--cs',cs+'px');$('win').style.setProperty('--n',N);$('win').style.setProperty('--bv',cs>=30?'3px':'2px');discoveryPosition();};
 routeAdmin=()=>{};initializeAdminAuth=()=>{};enterAdmin=()=>{};
 function progress(){discovery.lastProgress=activeTime();discovery.key='';}
 function discoveryStep(){
