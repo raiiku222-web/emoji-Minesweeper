@@ -487,11 +487,11 @@ const WORDS = [
 const NEUTRAL = [['🍎','りんご'],['🚗','くるま'],['🌸','さくら'],['🐟','さかな'],['🏠','いえ'],['🌙','つき'],['⭐','ほし'],['🍙','おにぎり'],['🎈','ふうせん'],['🐸','かえる'],['🦊','きつね'],['🍵','おちゃ'],['🐧','ぺんぎん'],['🍓','いちご'],['🎹','ぴあの'],['🌻','ひまわり'],['🐢','かめ'],['🍞','ぱん'],['🔑','かぎ'],['📚','ほん'],['✏️','えんぴつ'],['🧦','くつした'],['🎸','ぎたー'],['🍉','すいか'],['🐝','はち'],['🦉','ふくろう'],['🌈','にじ'],['🐼','ぱんだ'],['🍋','れもん'],['🧲','じしゃく'],['🐙','たこ'],['🍄','きのこ'],['🥕','にんじん'],['🎨','えのぐ'],['🧸','くま']];
 /* 每关的词是固定的（第一版方案）：每关新增两个，保留全部旧词；一关里每个词只出现一组 */
 const LEVELS = [
- {n:5, add:['kuso','baka'],       hint:'full', hintLabel:'完整敏感词', touch:[0,0]},
- {n:6, add:['shine','korosu'],    hint:'full', hintLabel:'完整敏感词', touch:[0,0]},
+ {n:5, add:['kuso','baka'],       hint:'masked', hintLabel:'屏蔽词读音用星号遮盖', touch:[0,0]},
+ {n:6, add:['shine','korosu'],    hint:'masked', hintLabel:'屏蔽词读音用星号遮盖', touch:[0,0]},
  {n:7, add:['goukan','taima'],    hint:'masked', hintLabel:'屏蔽词读音用星号遮盖',   touch:[1,2]},
- {n:8, add:['seifu','keisatsu'],  hint:'none', hintLabel:'只显示在燃烧',     touch:[1,2]},
- {n:9, add:['tennou','hanran'],   hint:'none', hintLabel:'只显示在燃烧',     touch:[2,3]}
+ {n:8, add:['seifu','keisatsu'],  hint:'masked', hintLabel:'屏蔽词读音用星号遮盖',     touch:[1,2]},
+ {n:9, add:['tennou','hanran'],   hint:'masked', hintLabel:'屏蔽词读音用星号遮盖',     touch:[2,3]}
 ];
 const TABLE_GROUPS = [2,3,5,6,8];
 /* 不允许意外读音：雷组只用词库里的常规写法。
@@ -928,7 +928,7 @@ const COPY_FIELDS = [
       },
       {
         "key": "halfHint",
-        "label": "第 3 关星号遮罩提示",
+        "label": "所有关卡的星号遮罩提示",
         "value": "提示：「{reading}」",
         "hint": "保留这些占位文字，游戏会自动填入内容：{reading}"
       },
@@ -3533,15 +3533,10 @@ function showEndDialog(){
 
 /* ── 渲染 ── */
 function hintFor(f){
-  const L = LEVELS[lv];
   return [...f.pending].map(gid => {
     const g = G.groups[gid];
-    if (L.hint === 'full') return copyHTML('fullHint', {word: g.w.w, reading: g.w.k});
-    if (L.hint === 'masked') {
-      const b = breakdown(g.w.k, g.e[0], g.e[1]);
-      return copyHTML('halfHint', {reading: b.pre + '*'.repeat(b.mid.length) + b.post, position: ''});
-    }
-    return copyHTML('burning');
+    const b = breakdown(g.w.k, g.e[0], g.e[1]);
+    return copyHTML('halfHint', {reading: b.pre + '*'.repeat(b.mid.length) + b.post, position: ''});
   }).join('；');
 }
 function renderLeds(){
@@ -3554,7 +3549,7 @@ function renderLeds(){
 function eventText(){ return typeof evt === 'string' ? evt : text(evt.key,{...evt.values,...(evt.reasonKey ? {reason:text(evt.reasonKey)} : {})}) + (evt.otherFuses ? text('otherFuses') : ''); }
 function renderStatus(){
   let h = '';
-  if (fuses.length) h = fuses.map(f => `<b>${copyHTML('countdown', {emoji: G.grid[f.lit], seconds: (remaining(f) / 1000).toFixed(1)})}</b>　${hintFor(f)}`).join('<br>');
+  if (fuses.length) h = fuses.map(f => `<b>${esc(G.grid[f.lit])}</b>　${hintFor(f)}`).join('<br>');
   else if (phase !== 'playing') h = phase === 'passed' ? copyHTML(lv === LEVELS.length - 1 ? 'allPassed' : 'passed', {level: lv + 1, seconds: elapsed}) : copyHTML('failed');
   $('status').hidden = !h && !evt;
   $('stMain').hidden = !h;
