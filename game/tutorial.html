@@ -251,6 +251,10 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 .dlg.failure-dialog .dfoot .btn{width:100%}
 .tutorial-copy-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.tutorial-copy-nav a{padding:8px 12px;border:1px solid #a5bbdb;border-radius:5px;background:#eff5ff;color:#234e82;font-size:13px;font-weight:700;text-decoration:none;line-height:1.5;overflow-wrap:anywhere}.tutorial-copy-nav a:focus-visible{outline:2px solid #345a9b;outline-offset:2px}
 .tutorial-copy-heading{scroll-margin-top:20px;grid-column:1/-1;margin:16px 0 0;padding:12px 14px;border-left:5px solid #345a9b;background:#e6edf8;color:#193b6b;font-size:19px;line-height:1.5;font-weight:800}
+.admin .visual-workspace{padding:20px 12px}.visual-workspace h2{margin:0 0 8px;font-size:24px;color:var(--admin-blue)}.visual-help{font-size:14px;line-height:1.7;margin:0 0 16px}.visual-toolbar{display:flex;flex-wrap:wrap;gap:12px;padding:14px;background:var(--edit-bg);border:1px solid var(--admin-border);border-radius:8px}.visual-toolbar label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:13px}.visual-toolbar select{font:inherit;max-width:100%;min-height:38px;padding:6px 9px;background:light-dark(#fff,#1b2432);color:var(--ink);border:1px solid var(--admin-border);border-radius:5px}.visual-toolbar .btn{align-self:end;min-height:38px}.visual-stage{overflow:auto;background:light-dark(#dce4ee,#131c28);border:1px solid var(--admin-border);border-radius:8px;padding:12px}.visual-stage iframe{display:block;width:100%;height:850px;min-width:0;border:0;margin:0 auto;background:var(--bg)}.visual-stage.mobile iframe{width:390px;max-width:100%;height:844px}.visual-search-label{display:block;font-weight:700;padding:10px 0 20px}.visual-search-label input{display:block;width:100%;padding:12px;font:inherit;margin-top:8px}.copy-all{border:1px solid var(--admin-border);border-radius:8px;padding:18px;margin-bottom:24px}.copy-all>summary{font-size:17px;font-weight:800;cursor:pointer;color:var(--admin-blue)}.visual-edit-dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;color:var(--ink);background:light-dark(#fff,#202732);border:2px solid var(--admin-blue);border-radius:12px}.visual-edit-dialog::backdrop{background:#10223ab3}.visual-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:var(--edit-bg)}.visual-edit-heading h2{margin:0;font-size:21px}.visual-edit-body{padding:20px}.visual-edit-body label{font-weight:800}.visual-edit-body textarea{display:block;margin:10px 0;width:100%;box-sizing:border-box;min-height:140px;max-height:40vh;padding:12px;font:16px/1.65 system-ui;border:2px solid var(--admin-blue);border-radius:6px;background:light-dark(#f3f8ff,#182b43);color:var(--ink)}.visual-edit-body .md-preview{padding:14px;background:var(--preview-bg);border-radius:6px;overflow-wrap:anywhere}.visual-edit-body p{font-size:13px;line-height:1.6}.visual-edit-actions{display:flex;justify-content:flex-end;margin-top:18px}.visual-edit-dialog .btn{min-height:40px}#visualStatus{font-size:13px;font-weight:700;margin:12px 2px}.visual-edit-dialog .md-toolbar{margin:10px 0}.copy-all [hidden]{display:none!important}@media(max-width:600px){.visual-stage{padding:0}.visual-toolbar{gap:8px}.visual-toolbar label{flex:1 1 130px}.visual-workspace h2{font-size:21px}.visual-edit-body{padding:14px}.admin-actions{position:sticky;bottom:0;z-index:3}.admin-action-buttons{gap:6px}.admin-action-buttons .btn{font-size:12px;padding:8px}.visual-stage iframe{height:780px}}
+
+.admin .admin-actions{position:static;margin-bottom:20px}.visual-more-actions{margin-top:12px}.visual-more-actions summary{cursor:pointer;font-size:13px;font-weight:700}.visual-more-actions .admin-action-buttons{margin-top:12px}
+.admin:has(#adminLogout:not([hidden])) .copy-group:has(>#adminLoginForm){display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 16px;margin-bottom:16px}.admin:has(#adminLogout:not([hidden])) #adminAuthTitle,.admin:has(#adminLogout:not([hidden])) #adminLoginForm,.admin:has(#adminLogout:not([hidden])) #adminAuthMessage{display:none}.admin:has(#adminLogout:not([hidden])) #adminAuthStatus{margin:0}.admin .admin-locale{padding:16px;margin-bottom:18px}.admin-locale h2{font-size:18px;margin:0 0 10px}.admin-locale p{margin:8px 0 0}.admin-locale #adminLocaleNote{display:none}.admin-note{margin-bottom:18px}.admin-tabs{margin-bottom:18px}
 .discovery-preview{position:relative;color-scheme:light;background:#f4f4ee;color:#222;font-size:15px}
 .discovery-preview .page{padding:18px 14px 30px;gap:12px}
 .discovery-preview .ttl{font-size:24px;line-height:1.4}
@@ -406,7 +410,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
   </div>
 </section>
 <section class="admin" id="admin" aria-labelledby="adminT" hidden>
-  <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p id="adminWorkflow">选择文案语言，修改后先保存草稿，再更新对应版本。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
+  <header class="admin-head"><div><p class="admin-kicker">EMOJI MINESWEEPER</p><h1 id="adminT">页面文字后台</h1><p id="adminWorkflow">选择页面，直接点击游戏中的文字修改。修改后先保存草稿，再更新对应版本。</p></div><button class="btn" id="adminBack" type="button">返回游戏</button></header>
   <section class="copy-group" aria-labelledby="adminAuthTitle">
     <h2 id="adminAuthTitle">管理员登录</h2><p id="adminAuthStatus">请输入管理密码。</p>
     <form id="adminLoginForm"><div id="adminLoginFields" class="copy-grid">
@@ -414,24 +418,45 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
     </div></form>
     <button class="btn" id="adminLogout" type="button" hidden>退出登录</button><p id="adminAuthMessage" role="status" aria-live="polite"></p>
   </section>
-  <div class="admin-note" id="adminGuide" hidden>文字支持 Markdown：用“## 标题”设置大标题，用“### 标题”设置小标题，用 **文字** 加粗，用“1. 内容”编写编号列表，用“- 内容”编写项目列表，空行分段。输入框下方可查看预览；标题和按钮支持加粗。<br>中文与日语分别编辑和保存。“保存草稿”只保留当前语言的编辑；中文“更新到线上”会在约 5 秒内同步给玩家，关卡进度不会重置；“更新日语版本”会在约 5 秒内同步给选择日语的玩家。</div>
+  <div class="admin-note" id="adminGuide" hidden>直接点击预览中的文字修改。中文、日语分别保存；更新线上后约 5 秒同步。</div>
   <nav class="admin-tabs" id="adminTabs" aria-label="后台页面" hidden><button class="btn" type="button" id="adminCopyTab">文字编辑</button><button class="btn" type="button" id="adminInboxTab">收到的感谢</button></nav>
   <section id="adminInbox" aria-labelledby="inboxTitle" hidden><h2 id="inboxTitle">收到的感谢</h2><p class="inbox-note">查看玩家留言、输入开始时间、提交时间、累计游玩时长及每局记录。时间按当前电脑时区显示。旧留言未采集的信息显示为“未记录”。</p><div class="inbox-pager"><button class="btn" type="button" id="inboxRefresh">刷新留言</button><button class="btn" type="button" id="inboxPrev" disabled>上一页</button><span id="inboxPage">第 1 页</span><button class="btn" type="button" id="inboxNext" disabled>下一页</button></div><p id="inboxStatus" role="status" aria-live="polite"></p><div id="inboxItems"></div></section>
   <form id="copyForm" hidden>
     <section class="copy-group admin-locale" aria-labelledby="adminLocaleTitle"><h2 id="adminLocaleTitle">文案语言 / 言語</h2><div class="locale-buttons" role="group" aria-label="切换文案语言"><button class="btn" type="button" id="adminLocaleZh" aria-pressed="true">中文</button><button class="btn" type="button" id="adminLocaleJa" aria-pressed="false" lang="ja">日本語</button></div><p id="adminLocaleStatus" role="status">正在编辑：中文 · 玩家可选择此版本</p><p id="adminLocaleNote">中文与日语分别保存。玩家可在游戏页面选择中文或日本語。</p></section>
-    <div id="copyFields"></div>
-    <fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
+    <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button></div><details class="visual-more-actions"><summary>备份、导入与其他操作</summary><div class="admin-action-buttons"><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div></details><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
+    <section class="visual-workspace copy-group" aria-labelledby="visualTitle">
+      <h2 id="visualTitle">直接在游戏页面上改文字</h2><p class="visual-help">先选择要修改的页面，再点击预览里的文字。虚线框表示可以编辑；这里的操作不会影响玩家或游戏进度。</p>
+      <div class="visual-toolbar">
+        <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failed">闯关失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="comment">留言页面</option><option value="thanks">留言成功</option><option value="tutorial">新手教程</option></select></label>
+        <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
+        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 找出剩余雷组</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option></select></label>
+        <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
+        <label>标旗模式 <select id="visualFlag"><option value="off">关</option><option value="on">开</option></select></label>
+        <label>音效文字 <select id="visualSound"><option value="on">开</option><option value="off">关</option></select></label>
+        <button type="button" class="btn" id="visualReload">刷新预览</button>
+      </div><p id="visualStatus" role="status">登录后可编辑。</p>
+      <div class="visual-stage"><iframe id="visualFrame" sandbox="allow-scripts" title="游戏页面文字编辑预览" referrerpolicy="no-referrer"></iframe></div>
+    </section>
+    <details id="copyAll" class="copy-all"><summary>查找全部文字（含状态提示与无障碍文字）</summary><p>未在当前页面出现的提示，可在这里搜索修改。</p><label class="visual-search-label">搜索文字 <input type="search" id="copySearch" placeholder="输入按钮名称、文字内容或字段名称"></label>
+    <div id="copyFields"></div></details>
+
+    <details class="copy-all"><summary>数据库连接（已配置）</summary><fieldset class="copy-group"><legend>留言数据库</legend><div class="copy-grid">
       <div class="copy-field"><label for="supabaseUrl">Supabase Project URL</label><input id="supabaseUrl" readonly type="url" placeholder="https://你的项目.supabase.co" autocomplete="off"></div>
       <div class="copy-field"><label for="supabaseKey">Publishable key / anon public key</label><input id="supabaseKey" readonly type="text" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"><small>仅填写公开 key，不要填写 secret、service_role 或数据库密码。</small></div>
       <div class="copy-field wide"><small>留言和线上文字均已连接到此项目。以下为公开连接配置；文字更新不需要导出游戏文件。</small></div>
-    </div></fieldset>
+    </div></fieldset></details>
 
     <fieldset class="copy-group"><legend>线上状态</legend><p id="publishStatus" role="status">正在读取线上文字…</p><p id="adminPublishNote">保存草稿不会影响玩家；中文更新成功后所有玩家会同步新文字，日语更新同步给选择日语的玩家。只有已登录的管理员可以更新。</p></fieldset>
     <section class="copy-merge" id="copyMerge" hidden aria-labelledby="copyMergeTitle"><h2 id="copyMergeTitle">确认要发布的文字</h2><p>草稿和线上有不同版本。请选择每项要保留的内容；其他文字会自动合并，原草稿也会在当前浏览器保留备份。</p><div id="copyMergeFields"></div><button class="btn pri" type="button" id="adminMergePublish">合并并更新到线上</button><button class="btn" type="button" id="adminMergeCancel">暂不更新</button></section>
-    <div class="admin-actions"><div class="admin-action-buttons"><button class="btn" type="submit" id="adminSave">保存草稿</button><button class="btn pri" type="button" id="adminPublish" disabled>更新到线上</button><button class="btn" type="button" id="adminPreview">查看游戏</button><button class="btn" type="button" id="adminLoadOnline">载入线上文字</button><button class="btn" type="button" id="adminExport">导出游戏文件</button><button class="btn" type="button" id="adminBackup">备份文字</button><button class="btn" type="button" id="adminImport">导入文字</button><button class="btn" type="button" id="adminDefaults">恢复初始文字</button></div><p id="adminMessage" role="status" aria-live="polite">未作修改</p></div>
+
   </form>
   <input type="file" id="adminFile" accept=".json,application/json" hidden>
 </section>
+<dialog id="visualEditDialog" class="visual-edit-dialog" aria-labelledby="visualEditTitle">
+  <div class="visual-edit-heading"><h2 id="visualEditTitle">修改文字</h2><button type="button" class="btn" id="visualEditClose" aria-label="关闭文字编辑">×</button></div>
+  <div class="visual-edit-body"><p id="visualEditLocation"></p><label for="visualEditText">编辑文字（Markdown）</label><div class="md-toolbar"><button type="button" class="btn" data-visual-format="bold">B 加粗</button><button type="button" class="btn" data-visual-format="heading">大标题</button><button type="button" class="btn" data-visual-format="number">编号列表</button></div><textarea id="visualEditText" maxlength="10000" spellcheck="false"></textarea><p id="visualEditHint"></p><strong>显示效果</strong><div id="visualEditPreview" class="md-preview md-content"></div><div class="visual-edit-actions"><button type="button" class="btn pri" id="visualEditDone">完成修改</button></div></div>
+</dialog>
+
 <section id="discoveryPractice" hidden aria-label="本地实战练习"><div class="discovery-practice-bar"><span id="discoveryPracticeLabel">本地实战 · 不上传记录</span><button type="button" id="discoveryPracticeBack">返回教程</button></div><iframe id="discoveryPracticeFrame" title="本地实战练习" sandbox="allow-scripts allow-modals"></iframe></section><script type="application/json" id="siteCopy">{"version":1,"revision":"original","copy":{},"connection":{"supabaseUrl":"https://zufuwfvapexiidqurliz.supabase.co","publishableKey":"sb_publishable_MxDJHruoym0vB5_DwxomgA_G2fL8Nbx"}}</script>
 <script>
 {
@@ -1737,6 +1762,151 @@ const RETIRED_TUTORIAL_COPY_KEYS = new Set([
 ]);
 COPY_FIELDS.push({label:'新手教学关卡',fields:TUTORIAL_COPY_FIELDS});
 COPY_SCHEMA.push(...TUTORIAL_COPY_FIELDS);
+const JA_EXTRA_FIELDS = [
+  {
+    "key": "winTitle",
+    "label": "通关弹窗标题",
+    "value": "ステージクリア！"
+  },
+  {
+    "key": "soundOn",
+    "label": "音效开启",
+    "value": "効果音：オン"
+  },
+  {
+    "key": "soundOff",
+    "label": "音效关闭",
+    "value": "効果音：オフ"
+  },
+  {
+    "key": "previousLevelLabel",
+    "label": "上一关辅助说明",
+    "value": "前のステージ"
+  },
+  {
+    "key": "rulesCloseLabel",
+    "label": "关闭规则辅助说明",
+    "value": "ゲームルールを閉じる"
+  },
+  {
+    "key": "levelsCloseLabel",
+    "label": "关闭关卡选择辅助说明",
+    "value": "ステージ選択を閉じる"
+  },
+  {
+    "key": "gameNavigationLabel",
+    "label": "游戏导航辅助说明",
+    "value": "ゲームナビゲーション"
+  },
+  {
+    "key": "gameFunctionsLabel",
+    "label": "游戏功能辅助说明",
+    "value": "ゲームメニュー"
+  },
+  {
+    "key": "aboutNavigationLabel",
+    "label": "关于作品辅助说明",
+    "value": "作品について"
+  },
+  {
+    "key": "boardLabel",
+    "label": "棋盘辅助说明",
+    "value": "盤面"
+  },
+  {
+    "key": "remainingMinesLabel",
+    "label": "剩余雷格辅助说明",
+    "value": "残りの地雷マス数"
+  },
+  {
+    "key": "fuseSecondsLabel",
+    "label": "引线秒数辅助说明",
+    "value": "導火線の残り秒数"
+  },
+  {
+    "key": "elapsedSecondsLabel",
+    "label": "用时秒数辅助说明",
+    "value": "経過秒数"
+  },
+  {
+    "key": "cellPositionLabel",
+    "label": "格子行列辅助说明",
+    "value": "{row} 行 {column} 列、"
+  },
+  {
+    "key": "cellBlankLabel",
+    "label": "空白格辅助说明",
+    "value": "空白"
+  },
+  {
+    "key": "cellExplodedLabel",
+    "label": "爆炸格辅助说明",
+    "value": "、爆発"
+  },
+  {
+    "key": "cellBurningLabel",
+    "label": "引线燃烧格辅助说明",
+    "value": "、導火線が燃焼中"
+  },
+  {
+    "key": "cellDefusedLabel",
+    "label": "已解除格辅助说明",
+    "value": "、解除済み"
+  },
+  {
+    "key": "cellFlaggedLabel",
+    "label": "标旗格辅助说明",
+    "value": "、旗あり"
+  },
+  {
+    "key": "cellWrongFlagLabel",
+    "label": "错误旗子辅助说明",
+    "value": "（誤った旗）"
+  },
+  {
+    "key": "cellMineLabel",
+    "label": "地雷格辅助说明",
+    "value": "、地雷"
+  },
+  {
+    "key": "countdownCutLabel",
+    "label": "倒计时扣秒动画",
+    "value": "−3 秒"
+  },
+  {
+    "key": "wrongFlagPenalty",
+    "label": "标错后的扣时提示",
+    "value": "{reason}、残り時間が 3 秒短くなりました。"
+  }
+];
+const ZH_UI_DEFAULTS = {
+  "winTitle": "恭喜过关",
+  "soundOn": "音效：开",
+  "soundOff": "音效：关",
+  "previousLevelLabel": "上一关",
+  "rulesCloseLabel": "关闭游戏规则",
+  "levelsCloseLabel": "关闭关卡选择",
+  "gameNavigationLabel": "游戏导航",
+  "gameFunctionsLabel": "游戏功能",
+  "aboutNavigationLabel": "关于作品",
+  "boardLabel": "棋盘",
+  "remainingMinesLabel": "剩余地雷",
+  "fuseSecondsLabel": "爆炸倒计时剩余秒数",
+  "elapsedSecondsLabel": "用时秒数",
+  "cellPositionLabel": "{row}行{column}列，",
+  "cellBlankLabel": "空白",
+  "cellExplodedLabel": "，爆炸",
+  "cellBurningLabel": "，引线燃烧中",
+  "cellDefusedLabel": "，已解除",
+  "cellFlaggedLabel": "，已标旗",
+  "cellWrongFlagLabel": "（标错）",
+  "cellMineLabel": "，雷",
+  "countdownCutLabel": "−3 秒",
+  "wrongFlagPenalty": "{reason}，倒计时缩短 3 秒。"
+};
+const ZH_EXTRA_FIELDS = JA_EXTRA_FIELDS.map(field => ({...field,value:ZH_UI_DEFAULTS[field.key]}));
+COPY_FIELDS.push({label:'按钮、计数器与屏幕朗读',fields:ZH_EXTRA_FIELDS});
+COPY_SCHEMA.push(...ZH_EXTRA_FIELDS);
 const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
 const COPY_STORAGE = 'emojims.web.copy.v1';
 function validateCopy(value){
@@ -1810,6 +1980,7 @@ function updateAdminAuthUI(){
   $('adminSendLogin').disabled = authBusy;
   $('adminAuthStatus').textContent = allowed ? '管理员已登录。' : '请输入管理密码。';
   updatePublishControls();
+  scheduleVisualEditor();
 }
 function clearAdminSession(){
   clearCopyMerge();
@@ -2085,151 +2256,11 @@ const JA_DEFAULTS = {
   "recordCollapse": "閉じる",
   "recordCloseLabel": "地雷記録を閉じる"
 };
-const JA_EXTRA_FIELDS = [
-  {
-    "key": "winTitle",
-    "label": "通关弹窗标题",
-    "value": "ステージクリア！"
-  },
-  {
-    "key": "soundOn",
-    "label": "音效开启",
-    "value": "効果音：オン"
-  },
-  {
-    "key": "soundOff",
-    "label": "音效关闭",
-    "value": "効果音：オフ"
-  },
-  {
-    "key": "previousLevelLabel",
-    "label": "上一关辅助说明",
-    "value": "前のステージ"
-  },
-  {
-    "key": "rulesCloseLabel",
-    "label": "关闭规则辅助说明",
-    "value": "ゲームルールを閉じる"
-  },
-  {
-    "key": "levelsCloseLabel",
-    "label": "关闭关卡选择辅助说明",
-    "value": "ステージ選択を閉じる"
-  },
-  {
-    "key": "gameNavigationLabel",
-    "label": "游戏导航辅助说明",
-    "value": "ゲームナビゲーション"
-  },
-  {
-    "key": "gameFunctionsLabel",
-    "label": "游戏功能辅助说明",
-    "value": "ゲームメニュー"
-  },
-  {
-    "key": "aboutNavigationLabel",
-    "label": "关于作品辅助说明",
-    "value": "作品について"
-  },
-  {
-    "key": "boardLabel",
-    "label": "棋盘辅助说明",
-    "value": "盤面"
-  },
-  {
-    "key": "remainingMinesLabel",
-    "label": "剩余雷格辅助说明",
-    "value": "残りの地雷マス数"
-  },
-  {
-    "key": "fuseSecondsLabel",
-    "label": "引线秒数辅助说明",
-    "value": "導火線の残り秒数"
-  },
-  {
-    "key": "elapsedSecondsLabel",
-    "label": "用时秒数辅助说明",
-    "value": "経過秒数"
-  },
-  {
-    "key": "cellPositionLabel",
-    "label": "格子行列辅助说明",
-    "value": "{row} 行 {column} 列、"
-  },
-  {
-    "key": "cellBlankLabel",
-    "label": "空白格辅助说明",
-    "value": "空白"
-  },
-  {
-    "key": "cellExplodedLabel",
-    "label": "爆炸格辅助说明",
-    "value": "、爆発"
-  },
-  {
-    "key": "cellBurningLabel",
-    "label": "引线燃烧格辅助说明",
-    "value": "、導火線が燃焼中"
-  },
-  {
-    "key": "cellDefusedLabel",
-    "label": "已解除格辅助说明",
-    "value": "、解除済み"
-  },
-  {
-    "key": "cellFlaggedLabel",
-    "label": "标旗格辅助说明",
-    "value": "、旗あり"
-  },
-  {
-    "key": "cellWrongFlagLabel",
-    "label": "错误旗子辅助说明",
-    "value": "（誤った旗）"
-  },
-  {
-    "key": "cellMineLabel",
-    "label": "地雷格辅助说明",
-    "value": "、地雷"
-  },
-  {
-    "key": "countdownCutLabel",
-    "label": "倒计时扣秒动画",
-    "value": "−3 秒"
-  },
-  {
-    "key": "wrongFlagPenalty",
-    "label": "标错后的扣时提示",
-    "value": "{reason}、残り時間が 3 秒短くなりました。"
-  }
-];
+
 Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => [field.key,field.ja])));
-const JA_SCHEMA = [...COPY_SCHEMA, ...JA_EXTRA_FIELDS];
+const JA_SCHEMA = [...COPY_SCHEMA];
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
-const ZH_UI_DEFAULTS = {
-  "winTitle": "恭喜过关",
-  "soundOn": "音效：开",
-  "soundOff": "音效：关",
-  "previousLevelLabel": "上一关",
-  "rulesCloseLabel": "关闭游戏规则",
-  "levelsCloseLabel": "关闭关卡选择",
-  "gameNavigationLabel": "游戏导航",
-  "gameFunctionsLabel": "游戏功能",
-  "aboutNavigationLabel": "关于作品",
-  "boardLabel": "棋盘",
-  "remainingMinesLabel": "剩余地雷",
-  "fuseSecondsLabel": "爆炸倒计时剩余秒数",
-  "elapsedSecondsLabel": "用时秒数",
-  "cellPositionLabel": "{row}行{column}列，",
-  "cellBlankLabel": "空白",
-  "cellExplodedLabel": "，爆炸",
-  "cellBurningLabel": "，引线燃烧中",
-  "cellDefusedLabel": "，已解除",
-  "cellFlaggedLabel": "，已标旗",
-  "cellWrongFlagLabel": "（标错）",
-  "cellMineLabel": "，雷",
-  "countdownCutLabel": "−3 秒",
-  "wrongFlagPenalty": "{reason}，倒计时缩短 3 秒。"
-};
+
 const GAME_LOCALE_STORAGE = COPY_STORAGE + '.game-locale.v1';
 const JA_LIVE_STORAGE = COPY_STORAGE + '.ja.published.v1';
 let gameLocale = 'zh', jaPlayerLoading = false;
@@ -2467,6 +2498,7 @@ function prepareCopyMerge(){
   return false;
 }
 function updatePublishControls(){
+  updateVisualControls();
   $('adminLocaleZh').disabled = $('adminLocaleJa').disabled = contentPublishing || jaLoading || localeSwitching;
   if (editorLocale === 'ja') {
     $('adminPublish').disabled = !adminSession?.allowed || contentPublishing || jaLoading || copyDirty || !jaDraftDiffers() || jaContent.revision === null;
@@ -2500,7 +2532,7 @@ async function loadPublishedCopy(){
   try {
     const data = await requestPublished();
     acceptPublished(data);
-    if (adminOpenedAt && editorLocale === 'zh' && !copyDirty && !savedDraft) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; }
+    if (adminOpenedAt && editorLocale === 'zh' && !copyDirty && !savedDraft && editorBaseRevision !== publishedRevision && !$('visualEditDialog').open) { fillCopyEditor(copy); editorBaseRevision = publishedRevision; editorBaseCopy = {...copy}; }
     return true;
   } catch(e) {
     if (adminOpenedAt && editorLocale === 'zh') editorMessage(e.message + ' 已有草稿和游戏进度会保留。');
@@ -2681,11 +2713,13 @@ function editorMessage(message){ $('adminMessage').textContent = message; }
 const REMOVED_BILINGUAL_EDITOR_KEYS = new Set(["commentRequired", "tutorialPracticeLabel", "tutorialPracticeFrameTitle", "tutorialPracticeRegionLabel", "tutorialRemainingMinesLabel", "tutorialFuseSecondsLabel", "tutorialElapsedSecondsLabel", "tutorialBoardLabel"]);
 let hiddenEditorValues = new Map();
 function fillCopyEditor(value){
+  value={...(editorLocale==='ja'?JA_ALL_DEFAULTS:COPY_DEFAULTS),...value};
+  closeVisualEditor();
   hiddenEditorValues = new Map(editorSchema().filter(field => REMOVED_BILINGUAL_EDITOR_KEYS.has(field.key) || (TUTORIAL_COPY_KEYS.has(field.key) && typeof value[field.key] === 'string' && !value[field.key].trim())).map(field => [field.key,value[field.key]]));
   updateEditorLocaleUI();
-  const localeGroups = editorLocale === 'ja' ? [...COPY_FIELDS, {label:'补充界面与无障碍文案',fields:JA_EXTRA_FIELDS}] : COPY_FIELDS;
+  const localeGroups = COPY_FIELDS;
   const groups = localeGroups.map(group => ({...group, fields:group.fields.filter(field => !RETIRED_COPY.has(field.key) && !hiddenEditorValues.has(field.key))})).filter(group => group.fields.length);
-  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>先选择页面分区，再修改蓝色编辑区；右侧米色区域是显示预览。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。保存草稿后点击“更新到线上”（日文为“更新日语版本”），线上教学关卡与测试版会在约 5 秒内同步。仅保存草稿不会改变玩家看到的文字。组合 Emoji、读音和汉字由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
+  $('copyFields').innerHTML = `<nav class="copy-section-nav" aria-label="文字分区"><h2>文字分区</h2><p>这里收录全部可编辑文字。上方页面预览可直接点文字修改；特殊状态提示可用搜索查找。</p><div>${groups.map((group, index) => `<button type="button" data-copy-section="${index}"><span>${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</button>`).join('')}</div></nav>` + groups.map((group, index) => `<fieldset class="copy-group editor-section" id="copy-section-${index}"><legend><span class="section-number">${String(index + 1).padStart(2, '0')}</span>${esc(group.label)}</legend><p class="copy-section-note">${group.fields === TUTORIAL_COPY_FIELDS || group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? '中日文分别编辑。保存草稿后点击“更新到线上”（日文为“更新日语版本”），线上教学关卡与测试版会在约 5 秒内同步。仅保存草稿不会改变玩家看到的文字。组合 Emoji、读音和汉字由棋盘生成。' : group.label === '地雷记录弹窗' ? '编辑弹窗标题、表头和按钮文字。关卡编号、地雷组合与读音由游戏自动填写。' : `${group.fields.length} 项文字 · 蓝色区域可编辑，米色区域查看效果。`}</p>${group.label === '地雷记录弹窗' ? '<section class="record-editor-preview preview-pane" aria-labelledby="recordPreviewTitle"><h3 id="recordPreviewTitle">地雷记录弹窗 · 整体预览</h3><p>使用示例记录展示排版，不影响玩家进度。</p><div id="recordEditorPreview"></div></section>' : ''}${group.fields.some(field => TUTORIAL_COPY_KEYS.has(field.key)) ? `<nav class="tutorial-copy-nav" aria-label="教学文字分区">${group.fields.filter((field,i) => i===0 || field.section!==group.fields[i-1].section).map(field => `<a href="#tutorial-section-${field.key}">${esc(field.section)}</a>`).join('')}</nav>` : ''}<div class="copy-grid">${group.fields.map((field, fieldIndex) => {
     const id = 'copy-' + field.key, hint = id + '-hint', block = BLOCK_COPY.has(field.key);
     const sections = ruleSections(value.rules, value.controls);
     const source = field.key === 'rules' ? rulesMarkdown(sections.rules) : field.key === 'controls' ? sections.controls : value[field.key];
@@ -2699,6 +2733,7 @@ function fillCopyEditor(value){
     </div></div>`;
   }).join('')}</div></fieldset>`).join('');
   renderRecordEditorPreview();
+  $('copySearch').value=''; scheduleVisualEditor(true);
 }
 function renderRecordEditorPreview(){
   const values = {...editorOnlineCopy()};
@@ -2768,6 +2803,181 @@ function exportedGame(value){
   const data = JSON.stringify({version: 1, revision: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2), copy: validateCopy(value), connection: validateConnection(connection)}).replace(/</g, '\\u003c');
   return EXPORT_SOURCE.replace(/(<script type="application\/json" id="siteCopy">)[\s\S]*?(<\/script>)/, (_, open, close) => open + data + close);
 }
+/* Visual editing uses the actual player UI, isolated from sessions, storage and network. */
+let visualGeneration = 0, visualSource = null, visualEditKey = '', visualReady = false, visualTimer = null;
+function visualValues(){
+  const values = {...editorOnlineCopy()};
+  for (const field of editorSchema()) {
+    const input = $('copy-' + field.key);
+    if (!RETIRED_COPY.has(field.key) && !hiddenEditorValues.has(field.key) && input) values[field.key] = input.value;
+  }
+  return values;
+}
+function visualConfig(){
+  return {copy:visualValues(), locale:editorLocale, scene:$('visualScene').value || 'game', level:Number($('visualLevel').value)||0, step:Number($('visualStep').value)||0, flag:$('visualFlag').value==='on', sound:$('visualSound').value!=='off', generation:visualGeneration, keys:editorSchema().filter(f=>!RETIRED_COPY.has(f.key)&&!hiddenEditorValues.has(f.key)).map(f=>f.key)};
+}
+function closeVisualEditor(){ if ($('visualEditDialog').open) $('visualEditDialog').close(); visualEditKey=''; }
+function updateVisualControls(){
+  const busy = !adminSession?.allowed || contentPublishing || jaLoading || localeSwitching;
+  for (const id of ['visualScene','visualLevel','visualStep','visualDevice','visualFlag','visualSound','visualReload','visualEditText','visualEditDone']) $(id).disabled = busy;
+  $('visualEditDialog').querySelectorAll('[data-visual-format]').forEach(b=>b.disabled=busy);
+  if (!adminSession?.allowed) { closeVisualEditor(); if (visualReady) {visualGeneration++;visualReady=false;$('visualFrame').srcdoc='';} }
+}
+async function renderVisualEditor(){
+  clearTimeout(visualTimer); visualTimer=null;
+  if (!adminSession?.allowed || !adminOpenedAt || !$('copy-title') || contentPublishing || jaLoading || localeSwitching) return;
+  const generation = ++visualGeneration, config = visualConfig(), tutorial = config.scene==='tutorial';
+  closeVisualEditor(); visualReady=false; $('visualFrame').style.pointerEvents='none';
+  $('visualStepLabel').hidden = !tutorial; $('visualLevelLabel').hidden = tutorial;
+  $('visualFrame').parentElement.classList.toggle('mobile',$('visualDevice').value==='mobile');
+  $('visualStatus').textContent='正在生成当前草稿的页面预览…';
+  try {
+    let source=EXPORT_SOURCE;
+    if(tutorial){
+      if(!visualSource){
+        const response=await fetch(new URL('tutorial.html',location.href),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+        if(!response.ok)throw Error('教学页面暂时无法载入，请点击“刷新预览”重试。');
+        const candidate=await response.text();
+        if(!candidate.includes('function discoveryStart('))throw Error('未找到教学页面，请从正式后台打开预览。');
+        visualSource=candidate;
+      }
+      source=visualSource;
+    }
+    if(generation!==visualGeneration || !adminSession?.allowed)return;
+    source=source.replace(/(<script type="application\/json" id="siteCopy">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+'{"version":1,"copy":{},"connection":{}}'+b);
+    source=source.replace('<meta char'+'set="utf-8">',`<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">`);
+    source=source.replace('<script>\n{',`<script>\n{\nconst visualStore=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};};const discoveryMemory=visualStore(),discoverySession=visualStore();const setInterval=()=>0;const visualNativeDate=globalThis.Date;const visualNow=visualNativeDate.now();const Date=class extends visualNativeDate{constructor(...a){super(...(a.length?a:[visualNow]));}static now(){return visualNow;}};\n`);
+    const boot=tutorial ? /applyCopy\(\);\ndiscoveryStart\(0\);\n}\s*(?=<\/script>)/ : /applyCopy\(\);\nreset\(\);\nrouteAdmin\(\);\n}\s*(?=<\/script>)/;
+    if(!boot.test(source))throw Error('页面预览版本不匹配，请刷新后台重试。');
+    const data=JSON.stringify(config).replace(/</g,'\\u003c');
+    source=source.replace(boot,()=>`startContentSync=()=>{};loadPlayerJa=async()=>false;initializeAdminAuth=()=>{};\n(${visualFrameRuntime.toString()})(${data});\n}\n`);
+    $('visualFrame').srcdoc=source;
+  }catch(error){ if(generation===visualGeneration)$('visualStatus').textContent=error.message; }
+}
+function scheduleVisualEditor(force=false){ if(!adminSession?.allowed || !adminOpenedAt || visualReady&&!force)return; clearTimeout(visualTimer);visualTimer=setTimeout(renderVisualEditor,0); }
+function notifyVisualCopy(){
+  if(!visualReady || !adminSession?.allowed)return;
+  $('visualFrame').contentWindow?.postMessage({type:'visual-copy-update',copy:visualValues()},'*');
+}
+function openVisualText(key){
+  if(!adminSession?.allowed || contentPublishing || jaLoading || localeSwitching || !visualReady)return;
+  const field=editorSchema().find(f=>f.key===key);
+  if(!field || RETIRED_COPY.has(key) || hiddenEditorValues.has(key))return;
+  const input=$('copy-'+key);if(!input)return;
+  visualEditKey=key;
+  $('visualEditTitle').textContent=field.label;
+  $('visualEditLocation').textContent=(editorLocale==='ja'?'日本語':'中文')+' · '+$('visualScene').selectedOptions[0].textContent+(field.section?' · '+field.section:'');
+  $('visualEditText').value=input.value;
+  $('visualEditHint').textContent=field.hint || (BLOCK_COPY.has(key)?'支持 ## 大标题、### 小标题、**加粗**、编号列表和空行分段。':'支持 **加粗**；请保留原有的 {占位符}。');
+  $('visualEditPreview').innerHTML=BLOCK_COPY.has(key)?markdownBlocks(input.value):markdownInline(input.value);
+  $('visualEditDialog').showModal();$('visualEditText').focus();
+}
+function applyVisualText(){
+  if(!visualEditKey || !adminSession?.allowed || contentPublishing || jaLoading || localeSwitching)return;
+  const input=$('copy-'+visualEditKey), value=$('visualEditText').value;
+  if(!input || input.value===value)return;
+  input.value=value;copyEditorChanged(visualEditKey);
+  $('visualEditPreview').innerHTML=BLOCK_COPY.has(visualEditKey)?markdownBlocks(value):markdownInline(value);
+}
+function filterCopyFields(){
+  const query=$('copySearch').value.trim().toLocaleLowerCase();
+  $('copyFields').querySelectorAll('.editor-section').forEach(section=>{
+    let count=0;
+    section.querySelectorAll('.copy-field').forEach(row=>{const input=row.querySelector('textarea');const match=!query || (row.textContent+' '+(input?.value||'')+' '+(input?.name||'')).toLocaleLowerCase().includes(query);row.hidden=!match;if(match)count++;});
+    section.hidden=!count;
+    section.querySelectorAll('.tutorial-copy-heading,.tutorial-copy-nav,.record-editor-preview').forEach(node=>node.hidden=!!query);
+  });
+  const nav=$('copyFields').querySelector('.copy-section-nav');if(nav)nav.hidden=!!query;
+}
+addEventListener('message',event=>{
+  if(event.source!==$('visualFrame').contentWindow || !adminSession?.allowed || !adminOpenedAt)return;
+  const data=event.data;if(!data || typeof data!=='object' || data.generation!==visualGeneration)return;
+  if(data.type==='visual-copy-ready'){visualReady=true;$('visualFrame').style.pointerEvents='';$('visualStatus').textContent='点击虚线框里的文字即可修改。修改后请保存草稿，再更新到线上。';}
+  if(data.type==='visual-copy-select' && typeof data.key==='string')openVisualText(data.key);
+});
+for(const id of ['visualScene','visualLevel','visualStep','visualDevice','visualFlag','visualSound'])$(id).addEventListener('change',renderVisualEditor);
+$('visualReload').addEventListener('click',()=>{visualSource=null;renderVisualEditor();});
+$('copySearch').addEventListener('input',filterCopyFields);
+$('visualEditText').addEventListener('input',applyVisualText);
+for(const id of ['visualEditClose','visualEditDone'])$(id).addEventListener('click',closeVisualEditor);
+$('visualEditDialog').addEventListener('close',()=>{visualEditKey='';});
+$('visualEditDialog').querySelectorAll('[data-visual-format]').forEach(button=>button.addEventListener('click',()=>{
+  const input=$('visualEditText'),start=input.selectionStart,end=input.selectionEnd,selected=input.value.slice(start,end);let from=start,to=end,value;
+  if(button.dataset.visualFormat==='bold')value='**'+(selected||'文字')+'**';
+  else{from=input.value.lastIndexOf('\n',start-1)+1;to=input.value.indexOf('\n',end);if(to<0)to=input.value.length;value=(input.value.slice(from,to)||'文字').split('\n').map((line,i)=>(button.dataset.visualFormat==='heading'?'## ':`${i+1}. `)+line.replace(/^\s*(?:#{1,6}\s+|\d+[.)]\s+)/,'')).join('\n');}
+  if(input.value.length-(to-from)+value.length>10000)return;
+  input.setRangeText(value,from,to,'select');applyVisualText();input.focus();
+}));
+function visualFrameRuntime(config){
+  const allowed=new Set(config.keys), originalHTML=copyHTML, originalRecordHTML=recordCopyHTML;
+  const tag=(key,html)=>allowed.has(key)?`<span data-visual-copy="${esc(key)}" ${BLOCK_COPY.has(key)?'style="display:block"':''}>${html}</span>`:html;
+  copyHTML=function(key,values){return tag(key,originalHTML(key,values));};
+  recordCopyHTML=function(key,values,substitutions){return tag(key,originalRecordHTML(key,values,substitutions));};
+  const style=document.createElement('style');style.textContent='[data-visual-copy]{cursor:text!important;outline:1px dashed #3184d4;outline-offset:3px}[data-visual-copy]:hover,[data-visual-copy]:focus{outline:2px solid #0878ec;background-color:#1687ec24}button:has([data-visual-copy]),input[data-visual-copy],textarea[data-visual-copy]{cursor:text!important}#admin,#adminEntry{display:none!important}';document.head.appendChild(style);
+  function mark(id,key){const node=$(id);if(node&&allowed.has(key)){node.dataset.visualCopy=key;node.title='点击修改文字';node.setAttribute('tabindex','0');if(node.disabled)node.disabled=false;}}
+  function mapText(){
+    mark('bSound',config.scene==='tutorial'?(soundEnabled?'tutorialSoundOn':'tutorialSoundOff'):(soundEnabled?'soundOn':'soundOff'));
+    mark('face',config.scene==='tutorial'?'tutorialRestartLabel':'restartLabel');
+    mark('commentName','commentNamePlaceholder');mark('commentBody','commentPlaceholder');
+    mark('ledL','remainingMinesLabel');mark('ledR',fuses.length?'fuseSecondsLabel':'elapsedSecondsLabel');
+    mark('bNext','next');mark('bPrev','previousLevelLabel');mark('dlgX','close');mark('recordClose','recordCloseLabel');mark('rulesClose','rulesCloseLabel');mark('levelsClose','levelsCloseLabel');
+    if(['passed','allPassed','failed','about'].includes(config.scene))mark('dlgT',config.scene==='failed'?'explosionTitle':config.scene==='about'?'aboutTitle':'winTitle');
+    const footer=$('dlgF').querySelectorAll('button');
+    if(config.scene==='passed'&&footer[0])footer[0].dataset.visualCopy='next';
+    if(config.scene==='allPassed'&&footer[0])footer[0].dataset.visualCopy='commentButton';
+    if(config.scene==='failed'){if(footer[0])footer[0].dataset.visualCopy='retry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
+    if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
+    document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';if(node.tagName==='BUTTON')node.disabled=false;});
+  }
+  function applyValues(values){copy={...copy,...values};jaPlayer={...jaPlayer,copy:{...jaPlayer.copy,...values}};gameLocale=config.locale;}
+  function show(){
+    applyValues(config.copy);soundEnabled=config.sound;flagMode=config.flag;
+    if(config.scene==='tutorial'){
+      discoveryStart(config.step>=7?1:0);
+      if(config.step>=1&&config.step<=6)openCell(12);
+      if(config.step>=2&&config.step<=6)discoveryNumberContinue();
+      if(config.step>=3&&config.step<=6)discoveryToggleMode();
+      if(config.step>=4&&config.step<=6)toggleFlag(5,'mode');
+      if(config.step>=5&&config.step<=6)discoveryToggleMode();
+      if(config.step===6)toggleFlag(10,'rightClick');
+      if(config.step>=8&&config.step<=11){toggleFlag(6,'rightClick');toggleFlag(7,'rightClick');}
+      if(config.step===9)discoveryToggleMode();
+      if(config.step===10||config.step===11)openCell(18);
+      if(config.step===11)toggleFlag(24,'rightClick');
+      if(config.step===12){openCell(18);toggleFlag(24,'rightClick');}
+      if(config.step===13||config.step===14){openCell(18);explode(fuses[0],config.step===13?'timeout':'openedHalf');settle();}
+      if(config.step===15||config.step===16){discovery.finished=true;discovery.skipped=config.step===16;syncStep();}
+      discovery.key='';applyCopy();render();
+    }else{
+      lv=config.scene==='allPassed'?LEVELS.length-1:config.level;maxLv=LEVELS.length-2;reset();flagMode=config.flag;applyCopy();
+      if(config.scene==='rules'||config.scene==='levels')openSidePanel(config.scene);
+      if(config.scene==='record'){WORDS.slice(0,4).forEach(w=>record.add(w.id));completedLevels.add(0);completedLevels.add(1);showRecord();}
+      if(config.scene==='recordEmpty'){record.clear();completedLevels.clear();showRecord();}
+      if(config.scene==='about')showAbout();
+      if(config.scene==='passed'||config.scene==='allPassed'){phase='passed';G.groups.forEach(g=>g.cells.forEach(c=>flags.add(c)));render();showEndDialog();}
+      if(config.scene==='failed'){phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
+      if(config.scene==='fuse'){const g=G.groups[0],c=g.cells[0];lit.add(c);opened.add(c);gstate[0]='burning';fuses=[{id:1,lit:c,gids:[0],pending:new Set([0]),end:Date.now()+6500}];render();}
+      if(config.scene==='comment'||config.scene==='thanks'){enterComment();if(config.scene==='thanks'){$('commentIntro').hidden=true;$('commentForm').hidden=true;$('commentDone').hidden=false;$('commentChoices').hidden=false;}}
+    }
+    mapText();
+  }
+  document.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();const node=event.target.closest('[data-visual-copy]');if(node&&allowed.has(node.dataset.visualCopy))parent.postMessage({type:'visual-copy-select',generation:config.generation,key:node.dataset.visualCopy},'*');},true);
+  document.addEventListener('submit',event=>{event.preventDefault();event.stopImmediatePropagation();},true);
+  document.addEventListener('contextmenu',event=>event.preventDefault(),true);
+  document.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){const node=event.target.closest('[data-visual-copy]');if(node){event.preventDefault();event.stopImmediatePropagation();parent.postMessage({type:'visual-copy-select',generation:config.generation,key:node.dataset.visualCopy},'*');}}},true);
+  addEventListener('message',event=>{
+    if(event.source!==parent||event.data?.type!=='visual-copy-update'||!event.data.copy)return;
+    const values=Object.fromEntries(Object.entries(event.data.copy).filter(([k,v])=>allowed.has(k)&&typeof v==='string'&&v.length<=10000));
+    config.copy={...config.copy,...values};applyValues(config.copy);
+    if(config.scene==='tutorial')discovery.key='';
+    applyCopy();
+    if(config.scene==='tutorial')render();
+    mapText();
+  });
+  show();parent.postMessage({type:'visual-copy-ready',generation:config.generation},'*');
+}
+
 $('copyForm').addEventListener('submit', event => { event.preventDefault(); saveCopyEditor(); });
 function copyEditorChanged(field){
   clearCopyMerge();
@@ -2776,10 +2986,11 @@ function copyEditorChanged(field){
     $('preview-' + field).innerHTML = BLOCK_COPY.has(field) ? markdownBlocks(value) : markdownInline(value);
     if (RECORD_DIALOG_KEYS.has(field)) renderRecordEditorPreview();
   }
+  notifyVisualCopy();
   copyDirty = true; updatePublishControls(); editorMessage(editorLocale === 'ja' ? '日语有未保存的修改。请先保存草稿，再更新日语版本。' : '有未保存的修改。请先保存草稿，再更新到线上。');
 }
 $('copyForm').addEventListener('input', event => {
-  if (event.target?.closest?.('#copyMerge')) return;
+  if (event.target?.closest?.('#copyMerge') || !event.target?.name || !editorSchema().some(field=>field.key===event.target.name)) return;
   copyEditorChanged(event.target?.name);
 });
 $('copyFields').addEventListener('click', event => {
