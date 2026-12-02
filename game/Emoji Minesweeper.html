@@ -95,7 +95,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 @media(prefers-reduced-motion:no-preference){.c.flag-rejected .fl{animation:flag-rebound .7s ease-out both}@keyframes flag-rebound{0%{opacity:1;transform:translateY(5px)}30%{opacity:1;transform:translateY(-3px) rotate(-12deg)}100%{opacity:0;transform:translateY(-24px) rotate(15deg)}}}
 /* 状态栏 */
 .status,.tools{width:100%;min-width:0}
-.status{padding:5px 8px;min-height:44px;font-size:13px;line-height:1.5;background:var(--face)}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:5px 8px;min-height:44px;font-size:13px;line-height:1.5;background:var(--face)}
+.status>div{max-width:100%;min-width:0}
 .status b{font-weight:700}
 .evt{color:#000080}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10em,100%),1fr));gap:8px;align-items:stretch}
@@ -3555,7 +3556,10 @@ function layout(){
   for(let pass=0;pass<5;pass++){
     const frame=w.getBoundingClientRect(), board=$('board').getBoundingClientRect();
     const pageTop=frame.top + (window.scrollY || 0);
-    const overhead=frame.height-board.height;
+    // Status messages grow within the full frame width, without changing the board's fitted size.
+    const status=$('status');
+    const statusSpace=status.hidden?0:status.getBoundingClientRect().height+parseFloat(getComputedStyle(w).rowGap);
+    const overhead=frame.height-board.height-statusSpace;
     const endHeight=$('commentEntry').getBoundingClientRect().height+14;
     const availableHeight=viewport.height-pageTop-overhead-endHeight-16;
     const next=Math.max(12,Math.min(cs,Math.floor(availableHeight/N)));
@@ -3784,7 +3788,7 @@ function renderStatus(){
   let h = '';
   if (fuses.length) h = fuses.map(f => `<b>${esc(G.grid[f.lit])}</b>　${hintFor(f)}`).join('<br>');
   else if (phase !== 'playing') h = phase === 'passed' ? copyHTML(lv === LEVELS.length - 1 ? 'allPassed' : 'passed', {level: lv + 1, seconds: elapsed}) : copyHTML('failed');
-  if(misjudgments)h = `<span class="misjudgment-count">${copyHTML('misjudgmentCount',{count:misjudgments,limit:MISJUDGMENT_LIMIT})}</span>` + (h?'<br>'+h:'');
+  if(misjudgments)h = `<span class="misjudgment-count">${copyHTML('misjudgmentCount',{count:misjudgments,limit:MISJUDGMENT_LIMIT})}</span>` + (h?' '+h:'');
   $('status').hidden = !h && !evt;
   $('stMain').hidden = !h;
   $('stMain').innerHTML = h;
