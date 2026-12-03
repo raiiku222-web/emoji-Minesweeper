@@ -292,6 +292,18 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 /* Align the desktop heading to the board, independently of unequal side columns. */
 @media(min-width:1000px){#pageTitle,#pageSubtitle,.game-language{transform:translateX(var(--heading-offset,0px))}.game-language{width:max-content;max-width:100%;margin-inline:auto}}
 
+
+/* Show this board's mine pairs from the start, alongside the controls. */
+.current-pairs{margin-top:14px;padding:10px;background:var(--face);color:#000;border:2px solid;border-color:var(--hi) var(--sh) var(--sh) var(--hi)}
+.current-pairs-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px}
+.current-pairs-heading h2{margin:0;font:700 14px/1.5 Tahoma,Verdana,"Hiragino Sans","Microsoft YaHei",sans-serif}
+.current-pairs-heading>span{font-size:11px;line-height:1.5;color:#444}
+.current-pairs-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
+.current-pair{display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:5px 2px;background:#f4f4ee;border:1px solid #999;border-radius:4px}
+.current-pair-emoji{font:clamp(20px,1.8vw,26px)/1.2 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:nowrap}
+@media(min-width:601px) and (max-width:999px){.current-pairs-list{grid-template-columns:1fr}}
+@media(max-width:600px){.current-pairs{margin-top:10px;padding:8px}.current-pairs-heading{margin-bottom:6px}.current-pairs-list{grid-template-columns:repeat(var(--pair-columns,2),minmax(0,1fr))}.current-pair{min-height:42px}.current-pair-emoji{font-size:26px}}
+
 </style>
 </head>
 <body>
@@ -310,6 +322,10 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
       <button class="btn" id="bComment">留下感想</button>
       <button class="btn" id="bRecord" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mineRecord">地雷记录</button>
     </nav>
+    <section class="current-pairs" id="currentPairs" aria-labelledby="currentPairsTitle">
+      <div class="current-pairs-heading"><h2 id="currentPairsTitle">地雷组</h2><span id="currentPairsLevel"></span></div>
+      <ul class="current-pairs-list" id="currentPairsList"></ul>
+    </section>
     <section class="rules side-panel" id="rulesPanel" role="region" aria-labelledby="rulesT" hidden>
       <div class="tb"><h2 id="rulesT">游戏规则</h2><button class="x raised" type="button" id="rulesClose" aria-label="关闭游戏规则">×</button></div>
       <div class="rules-body md-content" id="rulesBody"></div>
@@ -3818,6 +3834,18 @@ function recordHTML(values = playerCopy(), preview = false){
   }));
   return rows.length ? `<div class="table-scroll"><table class="record-table"><thead><tr>${columns.map(key => `<th scope="col">${recordCopyHTML(key, values)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : markdownBlocks(values.recordCollectedEmpty ?? COPY_DEFAULTS.recordCollectedEmpty);
 }
+function renderCurrentPairs(){
+  if(!G)return;
+  applyFormattedCopy('currentPairsTitle','recordGroupColumn');
+  applyFormattedCopy('currentPairsLevel','recordLevelText',{level:lv+1});
+  const list=$('currentPairsList');
+  list.style.setProperty('--pair-columns',Math.min(4,G.groups.length));
+  const pairs=G.groups.map(g=>g.e);
+  const key=JSON.stringify(pairs);
+  if(list.dataset.pairs===key)return;
+  list.dataset.pairs=key;
+  list.innerHTML=pairs.map(pair=>`<li class="current-pair"><span class="current-pair-emoji">${pair.map(esc).join('')}</span></li>`).join('');
+}
 function renderRecord(){
   applyFormattedCopy('recordT', 'recordMenu');
   $('recordClose').setAttribute('aria-label', text('recordCloseLabel'));
@@ -3911,7 +3939,7 @@ function render(){
   $('bComment').hidden = false;
   $('bComment').classList.toggle('pri',phase === 'passed' && lv === LEVELS.length - 1);
   $('bNext').classList.toggle('pri', phase === 'passed' && lv < 4);
-  renderLearn(); renderRecord(); layout();
+  renderLearn(); renderRecord(); renderCurrentPairs(); layout();
 }
 /* 通关组合放在过关弹窗内；失败后仍可在底部查看本关组合。 */
 let learnKey = '';
