@@ -1883,6 +1883,10 @@ const TUTORIAL_COPY_FIELDS = [
     "hint": ""
   }
 ];
+for(const field of [{"key": "tutorialIgniteFlagFeedback", "label": "点燃引线 · 模式关闭时标旗反馈", "value": "不是标旗，点开 🍂 试试", "ja": "旗じゃなくて、🍂 を開いてみよう", "section": "第二关 · 读音找雷与点燃解除", "block": false, "hint": ""}, {"key": "tutorialCountdownRemaining", "label": "教学卡片 · 剩余倒计时", "value": "剩余 {seconds} 秒", "ja": "残り {seconds} 秒", "section": "第二关 · 读音找雷与点燃解除", "block": false, "hint": "{seconds} 自动显示剩余秒数"}]){const after=field.key==="tutorialIgniteFlagFeedback"?"tutorialIgniteModeOnBody":"tutorialDefuseTitle";TUTORIAL_COPY_FIELDS.splice(TUTORIAL_COPY_FIELDS.findIndex(item=>item.key===after)+1,0,field);}
+const FLAG_PAIR_CLEARED_FIELD={key:"flagPairCleared",label:"两格标旗后解除成功提示",value:"地雷组解除成功！",ja:"地雷ペアを解除しました！"};
+COPY_FIELDS.find(group=>group.fields.some(field=>field.key==="defused")).fields.push(FLAG_PAIR_CLEARED_FIELD);
+COPY_SCHEMA.push(FLAG_PAIR_CLEARED_FIELD);
 const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
 // Older published text and drafts retain removed fields. Ignore only these
 // known retired keys so the rest of the author's content can still load.
@@ -2555,6 +2559,7 @@ JA_DEFAULTS.commentButton='コメントを書く';
 Object.assign(JA_DEFAULTS, Object.fromEntries(MISJUDGMENT_FIELDS.map(field => [field.key,field.ja])));
 Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => [field.key,field.ja])));
 const JA_SCHEMA = [...COPY_SCHEMA];
+JA_DEFAULTS.flagPairCleared=FLAG_PAIR_CLEARED_FIELD.ja;
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
 
 const GAME_LOCALE_STORAGE = COPY_STORAGE + '.game-locale.v1';
@@ -3225,7 +3230,7 @@ function visualFrameRuntime(config){
     if(config.scene==='misjudgmentIntro'){mark('dlgT','misjudgmentIntroTitle');if(footer[0])footer[0].dataset.visualCopy='misjudgmentIntroContinue';}
     if(config.scene==='endConfirm'){mark('dlgT','endConfirmTitle');['endWithoutComment','endWithComment'].forEach((key,i)=>{if(footer[i])footer[i].dataset.visualCopy=key;});}
     if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy=['failed','failedMisjudgment'].includes(config.scene)?'retry':'commentEntry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
-    if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
+    if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialCountdownRemaining');}
     document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';const button=node.closest('button');if(button){if(!button.dataset.visualCopy)button.dataset.visualCopy=node.dataset.visualCopy;button.disabled=false;button.title='点击修改文字';}});
   }
   function applyValues(values){copy={...copy,...values};jaPlayer={...jaPlayer,copy:{...jaPlayer.copy,...values}};gameLocale=config.locale;}
@@ -3854,7 +3859,18 @@ function toggleFlag(c){
   if(mistaken && phase==='playing' && !misjudgmentIntroSeen) showMisjudgmentIntro();
 }
 
+function lockFlaggedPairs(){
+  const completed=[];
+  G.groups.forEach((g,id)=>{
+    if(gstate[id]==='idle'&&g.cells.every(c=>flags.has(c))&&g.cells.some(c=>!locked.has(c))){
+      g.cells.forEach(c=>locked.add(c));completed.push(id);
+    }
+  });
+  if(completed.length)evt={key:'flagPairCleared'};
+  return completed;
+}
 function settle(){
+  lockFlaggedPairs();
   const previousRecordSize=record.size;
   G.groups.forEach((g,id)=>{if(gstate[id]==='defused'||g.cells.every(c=>flags.has(c)))record.add(g.w.id);});
   if(record.size!==previousRecordSize)store.set('encounteredMines.v1',[...record]);
@@ -4057,7 +4073,7 @@ function renderPairConnections(){
   for(const id of ids)if(!ov.querySelector(`[data-pair-group="${id}"]`))ov.insertAdjacentHTML('beforeend',pairArrowHTML(G.groups[id],id));
   renderPairTooltip(ids);
 }
-function canInspectPairs(){return phase==='failed'||phase==='passed';}
+function canInspectPairs(){return ['playing','failed','passed'].includes(phase);}
 function hidePairTooltip(){pairHoveredCell=null;const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;}
 function renderPairTooltip(ids=pairConnectionIds()){
   let tip=$('pairReadingTooltip');if(!tip){tip=document.createElement('div');tip.id='pairReadingTooltip';tip.className='pair-reading-tooltip';tip.setAttribute('role','tooltip');tip.hidden=true;$('bwrap').appendChild(tip);}

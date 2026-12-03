@@ -1978,6 +1978,10 @@ const TUTORIAL_COPY_FIELDS = [
     "hint": ""
   }
 ];
+for(const field of [{"key": "tutorialIgniteFlagFeedback", "label": "点燃引线 · 模式关闭时标旗反馈", "value": "不是标旗，点开 🍂 试试", "ja": "旗じゃなくて、🍂 を開いてみよう", "section": "第二关 · 读音找雷与点燃解除", "block": false, "hint": ""}, {"key": "tutorialCountdownRemaining", "label": "教学卡片 · 剩余倒计时", "value": "剩余 {seconds} 秒", "ja": "残り {seconds} 秒", "section": "第二关 · 读音找雷与点燃解除", "block": false, "hint": "{seconds} 自动显示剩余秒数"}]){const after=field.key==="tutorialIgniteFlagFeedback"?"tutorialIgniteModeOnBody":"tutorialDefuseTitle";TUTORIAL_COPY_FIELDS.splice(TUTORIAL_COPY_FIELDS.findIndex(item=>item.key===after)+1,0,field);}
+const FLAG_PAIR_CLEARED_FIELD={key:"flagPairCleared",label:"两格标旗后解除成功提示",value:"地雷组解除成功！",ja:"地雷ペアを解除しました！"};
+COPY_FIELDS.find(group=>group.fields.some(field=>field.key==="defused")).fields.push(FLAG_PAIR_CLEARED_FIELD);
+COPY_SCHEMA.push(FLAG_PAIR_CLEARED_FIELD);
 const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
 // Older published text and drafts retain removed fields. Ignore only these
 // known retired keys so the rest of the author's content can still load.
@@ -2613,6 +2617,7 @@ Object.assign(JA_DEFAULTS, Object.fromEntries(END_CONFIRM_FIELDS.map(field=>[fie
 Object.assign(JA_DEFAULTS, Object.fromEntries(MISJUDGMENT_FIELDS.map(field => [field.key,field.ja])));
 Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => [field.key,field.ja])));
 const JA_SCHEMA = [...COPY_SCHEMA];
+JA_DEFAULTS.flagPairCleared=FLAG_PAIR_CLEARED_FIELD.ja;
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
 
 const GAME_LOCALE_STORAGE = COPY_STORAGE + '.game-locale.v1';
@@ -3287,7 +3292,7 @@ function visualFrameRuntime(config){
     if(config.scene==='passed'&&footer[0])footer[0].dataset.visualCopy='next';
     if(config.scene==='allPassed'&&footer[0])footer[0].dataset.visualCopy='commentButton';
     if(config.scene.startsWith('failed')){if(footer[0])footer[0].dataset.visualCopy=['failed','failedMisjudgment'].includes(config.scene)?'retry':'commentEntry';if(footer[1])footer[1].dataset.visualCopy='commentEntry';}
-    if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialPageCountdown');}
+    if(config.scene==='tutorial'){mark('pageSubtitle','tutorialPageSubtitle');mark('discoveryCountdown','tutorialCountdownRemaining');}
     document.querySelectorAll('[data-visual-copy]').forEach(node=>{node.title='点击修改文字';const button=node.closest('button');if(button){if(!button.dataset.visualCopy)button.dataset.visualCopy=node.dataset.visualCopy;button.disabled=false;button.title='点击修改文字';}});
   }
   function applyValues(values){copy={...copy,...values};jaPlayer={...jaPlayer,copy:{...jaPlayer.copy,...values}};gameLocale=config.locale;}
@@ -3873,7 +3878,18 @@ function toggleFlag(c){
   settle();
 }
 
+function lockFlaggedPairs(){
+  const completed=[];
+  G.groups.forEach((g,id)=>{
+    if(gstate[id]==='idle'&&g.cells.every(c=>flags.has(c))&&g.cells.some(c=>!locked.has(c))){
+      g.cells.forEach(c=>locked.add(c));completed.push(id);
+    }
+  });
+  if(completed.length)evt={key:'flagPairCleared'};
+  return completed;
+}
 function settle(){
+  lockFlaggedPairs();
   const previousRecordSize=record.size;
   G.groups.forEach((g,id)=>{if(gstate[id]==='defused'||g.cells.every(c=>flags.has(c)))record.add(g.w.id);});
   if(record.size!==previousRecordSize)store.set('encounteredMines.v1',[...record]);
@@ -4063,7 +4079,7 @@ function renderPairConnections(){
   for(const id of ids)if(!ov.querySelector(`[data-pair-group="${id}"]`))ov.insertAdjacentHTML('beforeend',pairArrowHTML(G.groups[id],id));
   renderPairTooltip(ids);
 }
-function canInspectPairs(){return phase==='failed'||phase==='passed';}
+function canInspectPairs(){return ['playing','failed','passed'].includes(phase);}
 function hidePairTooltip(){pairHoveredCell=null;const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;}
 function renderPairTooltip(ids=pairConnectionIds()){
   let tip=$('pairReadingTooltip');if(!tip){tip=document.createElement('div');tip.id='pairReadingTooltip';tip.className='pair-reading-tooltip';tip.setAttribute('role','tooltip');tip.hidden=true;$('bwrap').appendChild(tip);}
@@ -4374,7 +4390,7 @@ toggleFlag=function(c,source='shortcut'){
     if(c!==expected){message(c===10?'modeTarget':expected===5?'firstTarget':'secondTarget');return;}
   }
   if(['newPairReveal','defusedReveal'].includes(discovery.step))return;
-  if(discovery.level===1&&discovery.step==='ignite'){message('turnOff');return;}
+  if(discovery.level===1&&discovery.step==='ignite'){message(flagMode?'turnOff':'igniteFlag');return;}
   if(opened.has(c)||locked.has(c)||lit.has(c)){if(lit.has(c))message('openedMine');return;}
   if(discovery.level===1&&discovery.step==='findReading'&&G.gAt[c].includes(0)){message('familiarPair');return;}
   if(!G.danger[c]){
@@ -4392,6 +4408,7 @@ toggleFlag=function(c,source='shortcut'){
 };
 // Safe flags are rejected above; they never reach the formal misjudgment counter.
 settle=function(){
+  if(lockFlaggedPairs().length){discovery.feedback='pairCleared';discovery.feedbackAt=activeTime();}
   G.groups.forEach((g,id)=>{if(discoveryGroupDone(id)){record.add(g.w.id);if(!discovery.shownGroups.includes(id))discoveryRevealPair(id);}});
   store.set('encounteredMines.v1',[...record]);
   if(phase==='failed'){fuses=[];render();endLevel();return;}
@@ -4402,6 +4419,7 @@ settle=function(){
   updateFuseSound();render();
 };
 function discoveryPairNext(){
+  discovery.feedback='';
   if(discovery.step==='pairReveal'&&discovery.reveal?.ready){discovery.pairAcknowledged=true;flagMode=false;discoveryDismissReveal();discoveryAfter();}
   else if(discovery.step==='soloSafe'){discovery.soloConfirmed=true;settle();discoveryAfter();}
 }
@@ -4421,7 +4439,7 @@ explode=function(f,why){discovery.failure={cell:f.lit??[...f.pending].flatMap(id
 function feedbackText(){
   const keys={zeroFirst:'tutorialFeedbackZeroFirst',modeFirst:'tutorialFeedbackModeFirst',modeTarget:'tutorialFeedbackModeTarget',shortcutOpen:'tutorialFlagShortcutFeedback',firstTarget:'tutorialFirstFlagTarget',secondTarget:'tutorialSecondFlagTarget',
     soloFirst:'tutorialSoloTarget',soloFlag:'tutorialSoloFlagFeedback',newPairFlag:'tutorialNewPairFlagFeedback',familiarPair:'tutorialFamiliarPairFeedback',wrongReading:'tutorialWrongReading',wrongFuse:'tutorialWrongFuse',wrongPair:'tutorialPairsWrong',
-    igniteTarget:'tutorialIgniteTarget',turnOff:'tutorialIgniteModeOnBody',openedMine:'tutorialFeedbackOpenedMine',retryFirst:'tutorialFeedbackRetryFirst'};
+    pairCleared:'flagPairCleared',igniteFlag:'tutorialIgniteFlagFeedback',igniteTarget:'tutorialIgniteTarget',turnOff:'tutorialIgniteModeOnBody',openedMine:'tutorialFeedbackOpenedMine',retryFirst:'tutorialFeedbackRetryFirst'};
   return keys[discovery.feedback]?th(keys[discovery.feedback]):'';
 }
 function discoveryCards(){return `<div class="discovery-combinations wgrid">${G.groups.map(g=>`<div class="wc">${groupDetails(g.w,g.e)}</div>`).join('')}</div>`;}
@@ -4460,7 +4478,7 @@ function discoveryPosition(){
   if(clue!==null){const rs=[clue,...nb(clue)].map(rect);const x=Math.min(...rs.map(r=>r.x)),y=Math.min(...rs.map(r=>r.y));Object.assign(range.style,{left:x+'px',top:y+'px',width:Math.max(...rs.map(r=>r.x+r.width))-x+'px',height:Math.max(...rs.map(r=>r.y+r.height))-y+'px'});}
   $('discoveryPairs').innerHTML=G.groups.map((g,id)=>{const state=discoveryGroupState(g,id);if(!state)return '';return g.cells.map(c=>{const r=rect(c);return `<div class="tutorial-pair-frame ${state}" data-group="${id}" data-cells="${c}" style="left:${r.x+1}px;top:${r.y+1}px;width:${r.width-2}px;height:${r.height-2}px"></div>`;}).join('');}).join('');
   renderPairConnections();
-  const overlay=$('tutorialReveal'),r=discovery.reveal;overlay.hidden=!r;
+  const overlay=$('tutorialReveal'),r=discovery.reveal;overlay.hidden=!r||phase==='passed'||phase==='failed'||!!discovery.retry;
   if(r){
     const g=G.groups[r.gid],b=breakdown(g.w.k,...g.e),readings=g.e.map(e=>READ.get(e)||'');
     const key=[r.serial,r.gid,gameLocale,publishedRevision,jaPlayer.revision,tc('tutorialPairRevealFormat')].join('|');
@@ -4476,14 +4494,14 @@ function discoveryPosition(){
       bubble.style.left=(left-wr.left-wrap.clientLeft)+'px';
     }else bubble.style.left='';
   }else overlay.dataset.key='';
-  const error=$('tutorialUnmatched'),rejected=discovery.rejected;error.hidden=!rejected||rejected.until<=Date.now();
+  const error=$('tutorialUnmatched'),rejected=discovery.rejected;error.hidden=discovery.level!==1||!rejected||rejected.until<=Date.now();
   if(!error.hidden){const p=rect(rejected.cell);error.innerHTML=th('tutorialReadingUnmatched',{reading:READ.get(G.grid[rejected.cell])||''});error.style.left=Math.max(4,Math.min(wrap.clientWidth-110,p.x+p.width/2-52))+'px';error.style.top=Math.max(4,p.y-30)+'px';}
 }
 pairConnectionIds=function(){
   resetPairOverlayBoard();
   return phase==='passed'||phase==='failed'||discovery.retry?G.groups.map((_,id)=>id):[...discovery.shownGroups];
 };
-canInspectPairs=function(){return phase==='passed'||phase==='failed'||!!discovery.retry;};
+canInspectPairs=function(){return ['playing','passed','failed'].includes(phase)||!!discovery.retry;};
 renderOverlay=function(){renderPairConnections();};
 renderStatus=function(){$('status').hidden=true;$('stMain').innerHTML='';$('stEvt').innerHTML='';};
 function renderCurrentPairs(){
@@ -4502,10 +4520,12 @@ function discoveryPaint(){
     const segments=discovery.level===0?`<div class="guide-steps" aria-label="${esc(tc('tutorialPageSteps'))}">${stages.map((_,i)=>`<span class="${phase==='passed'||i<step?'complete':i===step?'current':''}"></span>`).join('')}</div>`:'';
     const actions=`<div class="guide-actions"><button type="button" data-d-previous ${discoveryHistory.length<2?'disabled':''}>${th('tutorialPrevious')}</button>${phase==='playing'&&!discovery.finished&&!discovery.retry?`<button type="button" data-d-skip>${th('tutorialPageSkip')}</button>`:''}</div>`;
     const target=['findReading','newPairReveal'].includes(discovery.step)?`<div class="tutorial-target-word">${th('tutorialNewPairTarget')}</div>`:'';
-    $('discoveryCoach').innerHTML=`<p class="discovery-kicker">${discoveryKicker()}</p>${segments}${target}<h2 id="discoveryHeading" ${heading?'':'hidden'}>${heading}</h2><div class="discovery-body md-content" ${body?'':'hidden'}>${body}</div>${extra}<div id="discoveryFeedback" class="discovery-feedback" role="status" aria-live="polite"></div>${actions}`;
+    $('discoveryCoach').innerHTML=`<p class="discovery-kicker">${discoveryKicker()}</p>${segments}${target}<h2 id="discoveryHeading" ${heading?'':'hidden'}>${heading}</h2><div class="discovery-body md-content" ${body?'':'hidden'}>${body}</div>${extra}<p id="discoveryCountdown" class="discovery-countdown" hidden></p><div id="discoveryFeedback" class="discovery-feedback" role="status" aria-live="polite"></div>${actions}`;
     discovery.key=key;
   }
   $('pageTitle').innerHTML=copyHTML('title');$('pageSubtitle').textContent=tc('tutorialPageSubtitle');document.title=tc('tutorialPageDocumentTitle')||text('title');
+  const countdown=$('discoveryCountdown');countdown.hidden=!fuses.length;
+  if(fuses.length)countdown.innerHTML=th('tutorialCountdownRemaining',{seconds:(Math.min(...fuses.map(remaining))/1000).toFixed(1)});
   $('discoveryFeedback').innerHTML=feedbackText();$('status').hidden=true;$('bComment').hidden=true;
   $('bFlag').classList.toggle('control-cue',discovery.step==='modeFlag'||discovery.step==='ignite'&&flagMode);
   $('bFlag').disabled=phase!=='playing'||!!discovery.retry||discovery.finished||['pairReveal','soloSafe','newPairReveal','defusedReveal'].includes(discovery.step)||discovery.level===0&&!['modeFlag','shortcutFlag'].includes(discovery.step);
