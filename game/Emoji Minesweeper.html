@@ -411,7 +411,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
       <div class="visual-toolbar">
         <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgmentIntro">首次误判 · 说明弹窗</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="commentEnd">留言页面 · 结束模式</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
-        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option></select></label>
+        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option><option value="17">18 · 第三关 · 对照组合找地雷</option><option value="18">19 · 第三关 · 已找到一组</option><option value="19">20 · 第三关完成</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
         <label>标旗模式 <select id="visualFlag"><option value="off">关</option><option value="on">开</option></select></label>
         <label>音效文字 <select id="visualSound"><option value="on">开</option><option value="off">关</option></select></label>
@@ -1439,7 +1439,7 @@ const TUTORIAL_COPY_FIELDS = [
   },
   {
     "key": "tutorialPassFinish",
-    "label": "第二关开始实战按钮",
+    "label": "完成教程 · 开始实战按钮",
     "value": "完成练习，开始实战",
     "ja": "練習完了！ 本番に挑戦",
     "section": "两关通关说明与按钮",
@@ -1674,11 +1674,11 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPageKicker",
     "label": "提示框顶部关卡名",
-    "value": "练习 {level} / 2 · {topic}",
-    "ja": "練習 {level} / 2 · {topic}",
+    "value": "练习 {level} / {total} · {topic}",
+    "ja": "練習 {level} / {total} · {topic}",
     "section": "页面、菜单与状态文字",
     "block": false,
-    "hint": "请保留占位内容：{level}、{topic}"
+    "hint": "请保留占位内容：{level}、{total}、{topic}"
   },
   {
     "key": "tutorialPageSubtitle",
@@ -1852,6 +1852,98 @@ const TUTORIAL_COPY_FIELDS = [
     "hint": ""
   }
 ];
+TUTORIAL_COPY_FIELDS.push(
+{
+    "key": "tutorialPageThirdTopic",
+    "label": "第三关主题",
+    "value": "对照组合找地雷",
+    "ja": "ペアを見ながら探そう",
+    "section": "第三关 · 对照组合找地雷",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsNext",
+    "label": "第二关进入组合练习按钮",
+    "value": "对照组合，再练一次",
+    "ja": "ペアを見ながら、もう一度",
+    "section": "第三关 · 对照组合找地雷",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsTitle",
+    "label": "对照组合 · 标题",
+    "value": "看组合，找地雷",
+    "ja": "地雷ペアを見ながら探そう",
+    "section": "第三关 · 对照组合找地雷",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsBody",
+    "label": "对照组合 · 说明",
+    "value": "对照上方「地雷组」，在棋盘中找到相邻的同组 emoji，给两格标旗。两组都找出就过关。",
+    "ja": "上の「地雷ペア」を見て、盤面で隣り合う同じ絵文字を探し、両方に旗を立てよう。2 組見つけたらクリア！",
+    "section": "第三关 · 对照组合找地雷",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsRemainingTitle",
+    "label": "找到一组后 · 标题",
+    "value": "找到一组了，再找另一组",
+    "ja": "1 組見つけた！ あと 1 組",
+    "section": "第三关 · 对照组合找地雷",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsRemainingBody",
+    "label": "找到一组后 · 说明",
+    "value": "继续对照上方组合，给剩下的一组标旗。",
+    "ja": "上のペアを見ながら、残りの 1 組にも旗を立てよう。",
+    "section": "第三关 · 对照组合找地雷",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsFlagFeedback",
+    "label": "点开雷格时 · 反馈",
+    "value": "这次练习对照组合标旗：用标旗模式、鼠标右键或触屏长按。",
+    "ja": "今回はペアを見ながら旗を立てよう。旗モード、右クリック、スマホの長押しが使えるよ。",
+    "section": "第三关 · 对照组合找地雷",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsMismatchFeedback",
+    "label": "标错安全格时 · 反馈",
+    "value": "这格没有组成地雷组。再看上方组合：横向从左往右，竖向和斜向从上往下，相邻的两格才是一组。",
+    "ja": "このマスは地雷ペアを組んでいないよ。上のペアをもう一度見よう。隣り合う 2 マスを、横は左から右、縦・斜めは上から下へ読むよ。",
+    "section": "第三关 · 对照组合找地雷",
+    "block": true,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsPassTitle",
+    "label": "第三关通关 · 标题",
+    "value": "会对照组合找地雷了！",
+    "ja": "ペアを見ながら探せたね！",
+    "section": "第三关 · 对照组合找地雷",
+    "block": false,
+    "hint": ""
+  },
+  {
+    "key": "tutorialPairsPassBody",
+    "label": "第三关通关 · 说明",
+    "value": "正式游戏每关都会显示本关地雷组合，可以随时对照寻找。现在开始实战吧！",
+    "ja": "本番でも、各ステージの地雷ペアがいつでも見られるよ。ペアをヒントに探してみよう！",
+    "section": "第三关 · 对照组合找地雷",
+    "block": true,
+    "hint": ""
+  }
+);
 const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
 // Older published text and drafts retain removed fields. Ignore only these
 // known retired keys so the rest of the author's content can still load.
@@ -3149,7 +3241,7 @@ function visualFrameRuntime(config){
   function show(){
     applyValues(config.copy);soundEnabled=config.sound;flagMode=config.flag;
     if(config.scene==='tutorial'){
-      discoveryStart(config.step>=7?1:0);
+      discoveryStart(config.step>=17?2:config.step>=7?1:0);
       if(config.step>=1&&config.step<=6)openCell(12);
       if(config.step>=2&&config.step<=6)discoveryNumberContinue();
       if(config.step>=3&&config.step<=6)discoveryToggleMode();
@@ -3163,6 +3255,8 @@ function visualFrameRuntime(config){
       if(config.step===12)toggleFlag(6,'rightClick');
       if(config.step===13||config.step===14){openCell(18);explode(fuses[0],config.step===13?'timeout':'openedHalf');settle();}
       if(config.step===15||config.step===16){discovery.finished=true;discovery.skipped=config.step===16;syncStep();}
+      if(config.step>=18){toggleFlag(7,'rightClick');toggleFlag(13,'rightClick');}
+      if(config.step===19){toggleFlag(16,'rightClick');toggleFlag(17,'rightClick');}
       discovery.key='';applyCopy();render();
     }else{
       misjudgmentIntroSeen=config.scene!=='misjudgmentIntro';
