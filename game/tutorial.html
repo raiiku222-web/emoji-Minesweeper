@@ -399,7 +399,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
       <button class="face raised" id="face" aria-label="重新开始本关"><svg viewBox="0 0 20 20" id="faceSvg" aria-hidden="true"></svg></button>
       <div class="countdown-frame" id="countdownFrame"><svg class="led" id="ledR" viewBox="0 0 41 25" role="img"></svg><span class="countdown-cut" aria-hidden="true">−3 秒</span></div>
     </div>
-    <section class="current-pairs" id="currentPairs" aria-labelledby="currentPairsTitle">
+    <section class="current-pairs" hidden id="currentPairs" aria-labelledby="currentPairsTitle">
       <div class="current-pairs-heading"><h2 id="currentPairsTitle">地雷组</h2><span id="currentPairsLevel"></span></div>
       <ul class="current-pairs-list" id="currentPairsList"></ul>
     </section>
@@ -469,7 +469,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
       <div class="visual-toolbar">
         <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="comment">留言页面</option><option value="commentEnd">留言页面 · 结束模式</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
-        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option><option value="17">18 · 第三关 · 对照地雷组找地雷</option><option value="18">19 · 第三关 · 已找到一组</option><option value="19">20 · 第三关完成</option></select></label>
+        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 标旗 · 第一个雷格</option><option value="3">3 · 标旗 · 旗模式开启</option><option value="4">3 · 标旗 · 第二个雷格</option><option value="6">第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option><option value="17">18 · 第三关 · 对照地雷组找地雷</option><option value="18">19 · 第三关 · 已找到一组</option><option value="19">20 · 第三关完成</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
         <label>标旗模式 <select id="visualFlag"><option value="off">关</option><option value="on">开</option></select></label>
         <label>音效文字 <select id="visualSound"><option value="on">开</option><option value="off">关</option></select></label>
@@ -512,7 +512,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
     "commentExitTitle": "接下来想做什么？",
     "failureRecordGuide": "查看地雷记录，可以回顾已遇到的地雷组。",
     "otherFuses": "其他已点燃地雷的爆炸倒计时最多缩短 3 秒。",
-    "tutorialFeedbackModeTarget": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
+    "tutorialFeedbackModeTarget": "☂️ にはあとで旗を立てるよ。まずは光っている 🍂 から。",
     "commentSubmitEnd": "提交并结束",
     "commentSkipEnd": "不留言直接结束",
     "tutorialPassFirstBody": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
@@ -1280,7 +1280,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 1 · 标题",
     "value": "先展开安全区",
     "ja": "まずは光っているマスをクリックしよう",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
@@ -1289,7 +1289,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 1 · 展开安全区说明",
     "value": "周围没有雷格的格子，可以展开安全区。点开高亮格试试。",
     "ja": "周囲に地雷がないマスを開くと、安全な範囲が広がります。光るマスをタップ。",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
@@ -1298,7 +1298,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 2 · 标题",
     "value": "安全区展开了，再看看 2",
     "ja": "安全な範囲が開いた！ 次は 2",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
@@ -1307,70 +1307,34 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 2 · 数字含义说明",
     "value": "以 2 为中心，周围 8 格有 2 个雷格，不含自身。这一圈只剩两格没翻开，所以它们都是雷格。",
     "ja": "2 を囲む 8 マスに地雷が 2 つ。数字自身は含みません。この範囲で未開封は 2 マスだけなので、両方が地雷です。",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
   {
     "key": "tutorialModeTitle",
     "label": "步骤 3 · 标题",
-    "value": "插旗方法一：标旗模式",
-    "ja": "旗の立て方 ① 旗モード",
-    "section": "第一关 · 安全区与两种插旗",
+    "value": "给地雷组标旗",
+    "ja": "地雷ペアに旗を立てよう",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
   {
     "key": "tutorialModeEnabledBody",
-    "label": "步骤 3 · 开启模式后",
-    "value": "点高亮的 🍂，给第一个雷格插旗。",
-    "ja": "光る 🍂 をタップして、最初の地雷に旗を。",
-    "section": "第一关 · 安全区与两种插旗",
+    "label": "步骤 3 · 第一个已标旗后",
+    "value": "再给高亮的 ☂️ 标旗。标旗模式、鼠标右键、触屏长按都可以。",
+    "ja": "次は光っている ☂️ に旗を立てよう。旗モード、右クリック、長押し、どれでも OK。",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
   {
     "key": "tutorialModeBody",
-    "label": "步骤 3 · 开启模式前",
-    "value": "先点“标旗模式”开启，再点 🍂。",
-    "ja": "「旗モード」をオンにして、クリックで地雷に旗を立てよう。",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialModeOffTitle",
-    "label": "步骤 4 · 标题",
-    "value": "先关闭标旗模式",
-    "ja": "まずは旗モードをオフにしよう",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": false,
-    "hint": ""
-  },
-  {
-    "key": "tutorialModeOffBody",
-    "label": "步骤 4 · 关闭模式说明",
-    "value": "点击上方“标旗模式”关闭，再试另一种插旗方式。",
-    "ja": "上の「旗モード」をクリックして、オフに戻そう。次は別の方法で旗を立てよう。",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialShortcutTitle",
-    "label": "步骤 5 · 标题",
-    "value": "插旗方法二：右键 / 长按",
-    "ja": "旗の立て方 ② 右クリック / 長押し",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": false,
-    "hint": ""
-  },
-  {
-    "key": "tutorialShortcutBody",
-    "label": "步骤 5 · 右键或长按说明",
-    "value": "给剩下的 ☂️ 插旗：电脑鼠标右键，手机触屏长按。",
-    "ja": "残った ☂️ に旗を。PC は右クリック、スマホは長押し。",
-    "section": "第一关 · 安全区与两种插旗",
+    "label": "步骤 3 · 第一个雷格与标旗方法",
+    "value": "先给高亮的 🍂 标旗。开启标旗模式后点击，或用鼠标右键／触屏长按，都可以。",
+    "ja": "まずは光っている 🍂 に旗を立てよう。旗モードでクリック、右クリック、スマホの長押し、どれでも OK。",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
@@ -1379,7 +1343,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 2 · 继续按钮",
     "value": "知道了",
     "ja": "わかった",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
@@ -1413,8 +1377,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialIgniteModeOnBody",
     "label": "点燃引线 · 模式开启时",
-    "value": "点开地雷组中的一个地雷，会点燃它并启动爆炸倒计时。",
-    "ja": "旗モードをオフにして 👕 を開こう。",
+    "value": "👕 是地雷。点开后会被点燃，开始 10 秒倒计时。在倒计时结束前给同组的另一个标旗，就能解除。先关闭标旗模式，再点开 👕 试试。",
+    "ja": "👕 は地雷です。開くと火がつき、10 秒のカウントダウンが始まります。そのあいだにもう片方に旗を立てれば解除できます。旗モードをオフにして 👕 を開いてみよう。",
     "section": "第二关 · 复习与解除引线",
     "block": true,
     "hint": ""
@@ -1422,8 +1386,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialIgniteBody",
     "label": "点燃引线 · 模式关闭时",
-    "value": "点开 👕。",
-    "ja": "👕 を開いてみよう。",
+    "value": "👕 是地雷。点开后会被点燃，开始 10 秒倒计时。在倒计时结束前给同组的另一个标旗，就能解除。点开 👕 试试。",
+    "ja": "👕 は地雷です。開くと火がつき、10 秒のカウントダウンが始まります。そのあいだにもう片方に旗を立てれば解除できます。👕 を開いてみよう。",
     "section": "第二关 · 复习与解除引线",
     "block": true,
     "hint": ""
@@ -1494,8 +1458,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPassSecondBody",
     "label": "第二关通关说明",
-    "value": "给地雷组的两个地雷标旗，或点燃一个后给同组的另一个地雷标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
-    "ja": "地雷ペアは、2 つとも旗を立てても、片方に火をつけてからもう片方に旗を立てても解除できます。この先、地雷ペアはどんどん増えていきますよ！\n\n本番では読み方が表示されません。爆発や解除で出てきた言葉は地雷記録で確認できます。",
+    "value": "给地雷组的两个地雷标旗，或点燃一个后给同组的另一个地雷标旗，都能解除地雷组。\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "ja": "地雷ペアは、2 つとも旗を立てても、片方に火をつけてからもう片方に旗を立てても解除できます。\n\n本番では読み方が表示されません。爆発や解除で出てきた言葉は地雷記録で確認できます。",
     "section": "两关通关说明与按钮",
     "block": true,
     "hint": ""
@@ -1593,17 +1557,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackZeroFirst",
     "label": "还未展开安全区",
-    "value": "先点高亮的安全格。",
-    "ja": "まず、光る安全なマスをタップ。",
-    "section": "操作错误反馈",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialFeedbackModeOffFirst",
-    "label": "还未关闭标旗模式",
-    "value": "先关闭标旗模式，再练右键或长按。",
-    "ja": "旗モードをオフにしてから、右クリックか長押しを試そう。",
+    "value": "这格稍后再点，先点高亮的 🐧。",
+    "ja": "そこではなく、光っている 🐧 をクリックしよう。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1619,27 +1574,18 @@ const TUTORIAL_COPY_FIELDS = [
   },
   {
     "key": "tutorialFeedbackModeFirst",
-    "label": "未按标旗模式操作",
-    "value": "这次用标旗模式：开启后点 🍂。",
-    "ja": "まずは旗モード。オンにして 🍂 をタップ。",
+    "label": "点击地雷但还未标旗",
+    "value": "还没有标旗。请开启标旗模式后点击，或用右键／长按。",
+    "ja": "まだ旗は立っていないよ。旗モードでクリックするか、右クリック／長押ししよう。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
   },
   {
     "key": "tutorialFeedbackModeTarget",
-    "label": "标旗模式已开启 · 点错目标或操作方式",
-    "value": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
-    "ja": "今の操作では旗は立たないよ。光っている 🍂 をクリックしよう。",
-    "section": "操作错误反馈",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialFeedbackShortcutFirst",
-    "label": "未用快捷方式插旗",
-    "value": "这次用右键或长按给 ☂️ 插旗。",
-    "ja": "今度は ☂️ を右クリック、または長押し。",
+    "label": "提前给雨伞标旗",
+    "value": "☂️ 稍后再标，先给高亮的 🍂 标旗。",
+    "ja": "☂️ にはあとで旗を立てるよ。まずは光っている 🍂 から。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1728,8 +1674,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPageSteps",
     "label": "步骤进度说明",
-    "value": "本关五步练习",
-    "ja": "5 ステップの練習",
+    "value": "本关三步练习",
+    "ja": "3 ステップの練習",
     "section": "页面、菜单与状态文字",
     "block": false,
     "hint": ""
@@ -1922,6 +1868,15 @@ const TUTORIAL_COPY_FIELDS = [
     "section": "教学界面按钮与无障碍说明",
     "block": false,
     "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackReviewFirst",
+    "label": "第二关 · 提前点服装 Emoji 的反馈",
+    "value": "👕 稍后再用，先给 🍂☂️ 标旗。",
+    "ja": "👕 はあとで使うよ。先に 🍂☂️ に旗を立てよう。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
   }
 ];
 TUTORIAL_COPY_FIELDS.push(
@@ -1955,8 +1910,8 @@ TUTORIAL_COPY_FIELDS.push(
   {
     "key": "tutorialPairsBody",
     "label": "对照地雷组 · 说明",
-    "value": "对照上方「地雷组」，在棋盘中找出相邻的 Emoji 地雷组。两组都标出或解除就过关。",
-    "ja": "上の「地雷ペア」と同じ組み合わせを、盤面の隣り合う 2 マスから探そう。2 組とも旗を立てるか解除すればクリア！",
+    "value": "从这里开始和正式关卡一样，不显示读音。\n\n对照上方「地雷组」，在棋盘中找出相邻的 Emoji 地雷组。两组都标出或解除就过关。",
+    "ja": "ここからは本番と同じく、読み方は表示されません。\n\n上の「地雷ペア」と同じ組み合わせを、盤面の隣り合う 2 マスから探そう。2 組とも旗を立てるか解除すればクリア！",
     "section": "第三关 · 对照地雷组找地雷",
     "block": true,
     "hint": ""
@@ -1996,12 +1951,22 @@ TUTORIAL_COPY_FIELDS.push(
     "section": "第三关 · 对照地雷组找地雷",
     "block": true,
     "hint": ""
-  }
+  },
+{
+  "key": "tutorialPairsLevelText",
+  "label": "地雷组面板 · 练习编号",
+  "value": "练习 {level}",
+  "ja": "練習 {level}",
+  "section": "第三关 · 对照地雷组找地雷",
+  "block": false,
+  "hint": "保留 {level}，自动填入练习编号。"
+}
 );
 const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
 // Older published text and drafts retain removed fields. Ignore only these
 // known retired keys so the rest of the author's content can still load.
 const RETIRED_TUTORIAL_COPY_KEYS = new Set([
+  'tutorialModeOffTitle', 'tutorialModeOffBody', 'tutorialShortcutTitle', 'tutorialShortcutBody', 'tutorialFeedbackModeOffFirst', 'tutorialFeedbackShortcutFirst',
   'tutorialPairsFlagFeedback', 'tutorialPairsMismatchFeedback',
   'tutorialHintZero', 'tutorialHintNumber', 'tutorialHintModeEnabled',
   'tutorialHintMode', 'tutorialHintModeOff', 'tutorialHintShortcut',
@@ -2574,7 +2539,7 @@ const JA_DEFAULTS = {
   "misjudgmentPenalty": "爆発カウントダウンが3秒短くなりました。",
   "misjudgmentFailure": "誤判定が{limit}回に達したため、ステージ失敗です。地雷ペアを見直して、もう一度挑戦しましょう。",
   "wrongFlagPenalty": "{reason}、爆発カウントダウンが3秒短くなりました。",
-  "tutorialFeedbackModeTarget": "今の操作では旗は立たないよ。光っている 🍂 をクリックしよう。",
+  "tutorialFeedbackModeTarget": "☂️ にはあとで旗を立てるよ。まずは光っている 🍂 から。",
   "commentSubmitEnd": "送信して終了",
   "commentSkipEnd": "書かずに終了"
 };
@@ -4181,9 +4146,7 @@ function discoveryGuideTarget(){
   const step=discovery.step;
   if(step==='zeroOpen')return {kind:'cell',cell:12};
   if(step==='numberRead')return {kind:'cell',cell:9};
-  if(step==='modeFlag')return flagMode?{kind:'cell',cell:5}:{kind:'control'};
-  if(step==='modeOff')return {kind:'control'};
-  if(step==='shortcutFlag')return {kind:'cell',cell:10};
+  if(step==='modeFlag')return {kind:'cell',cell:flags.has(5)?10:5};
   if(['review','reviewRemaining'].includes(step)){
     return {kind:'board'};
   }
@@ -4193,7 +4156,7 @@ function discoveryGuideTarget(){
 }
 function discoveryClueCell(){
   if(discovery.level!==0)return null;
-  if(['numberRead','modeFlag','modeOff','shortcutFlag'].includes(discovery.step))return 9;
+  if(['numberRead','modeFlag'].includes(discovery.step))return 9;
   return null;
 }
 function discoveryPosition(){
@@ -4268,7 +4231,7 @@ function discoveryStep(){
   if(phase==='passed')return 'passed';
   if(discovery.level===2&&phase==='failed')return 'failed';
   if(discovery.retry)return 'retry';
-  if(discovery.level===0)return !opened.has(12)?'zeroOpen':!discovery.numberSeen?'numberRead':!flags.has(5)?'modeFlag':flagMode?'modeOff':'shortcutFlag';
+  if(discovery.level===0)return !opened.has(12)?'zeroOpen':!discovery.numberSeen?'numberRead':'modeFlag';
   if(discovery.level===2)return G.groups.some((_,id)=>discoveryGroupDone(id))?'pairFindRemaining':'pairFind';
   if(fuses.length)return 'defuse';
   const oldDone=discoveryGroupDone(0);
@@ -4297,7 +4260,7 @@ function discoveryPrevious(){
   $('discoveryPracticeFrame').srcdoc='';$('discoveryPractice').hidden=true;$('gamePage').hidden=false;
   observe('previous_step',{from});layout();render();
 }
-function syncStep(){const next=discoveryStep();if(next!==discovery.step){discovery.step=next;progress();discoveryCheckpoint();observe('step');if(['modeFlag','shortcutFlag'].includes(next)){const clue=9;observe('number_deduction',{clue,number:G.num[clue],unopened:discoveryArea(clue).filter(c=>!opened.has(c)),flagged:discoveryArea(clue).filter(c=>flags.has(c))});}}}
+function syncStep(){const next=discoveryStep();if(next!==discovery.step){discovery.step=next;progress();discoveryCheckpoint();observe('step');if(next==='modeFlag'){const clue=9;observe('number_deduction',{clue,number:G.num[clue],unopened:discoveryArea(clue).filter(c=>!opened.has(c)),flagged:discoveryArea(clue).filter(c=>flags.has(c))});}}}
 function discoveryStart(level=0,keepHistory=false){
   if(!keepHistory)discoveryHistory=[];
   if(G)observe('restart_or_select',{target_level:level+1});
@@ -4332,7 +4295,7 @@ openCell=function(c){
   if(discovery.step==='ignite'&&c!==G.groups[1].cells[0]){message('tryFuse');return;}
   if(flags.has(c)||locked.has(c)||lit.has(c)||opened.has(c))return;
   if(!G.danger[c]){discoveryCore.openCell(c);discoveryAfter();return;}
-  if(discovery.level===0){message(discovery.step==='modeFlag'?(flagMode?'modeTarget':'modeFirst'):'shortcutFirst');return;}
+  if(discovery.level===0){message(c===10&&!flags.has(5)?'modeTarget':'modeFirst');return;}
   // The familiar pair is a flagging review, before any live-fuse practice.
   if(!discoveryGroupDone(0)||G.gAt[c].includes(0)){message('reviewFirst');return;}
   // A clicked mine really ignites; it must not remain eligible for a flag.
@@ -4348,9 +4311,8 @@ toggleFlag=function(c,source='shortcut'){
   if(discovery.level===0){
     if(!opened.has(12)){message('zeroFirst');return;}
     if(!discovery.numberSeen){message('numberFirst');return;}
-    if(discovery.step==='modeFlag'&&(c!==5||!flagMode||source!=='mode')){message(flagMode?'modeTarget':'modeFirst');return;}
-    if(discovery.step==='modeOff'){message('modeOffFirst');return;}
-    if(discovery.step==='shortcutFlag'&&(c!==10||source==='mode')){message('shortcutFirst');return;}
+    if(c===10&&!flags.has(5)){message('modeTarget');return;}
+    if(c!==5&&c!==10){message('notPair');return;}
   }
   if(!G.danger[c]){
     observe('wrong_flag',{cell:c,decoy:c===0||c===20});
@@ -4363,6 +4325,7 @@ toggleFlag=function(c,source='shortcut'){
   if(!had&&flags.has(c)){
     if(observation.first_flag_ms===null)observation.first_flag_ms=activeTime();
     observe('flag_placed',{cell:c,method:source});progress();
+    if(discovery.level===0&&c===5&&phase==='playing')discoveryCheckpoint();
   }else if(had&&!flags.has(c)){observe('flag_removed',{cell:c});progress();}
   discoveryAfter();
 };
@@ -4371,7 +4334,7 @@ function discoveryNumberContinue(){
   discovery.numberSeen=true;discovery.feedback='';
   observe('number_lesson',{cell:9,number:G.num[9],area:discoveryArea(9),method:'acknowledge'});discoveryAfter();
 }
-function discoveryToggleMode(){if(phase!=='playing'||discovery.retry||discovery.finished||discovery.level===0&&!['modeFlag','modeOff'].includes(discovery.step))return;flagMode=!flagMode;discovery.feedback='';observe('flag_mode',{enabled:flagMode});syncStep();render();}
+function discoveryToggleMode(){if(phase!=='playing'||discovery.retry||discovery.finished||discovery.level===0&&discovery.step!=='modeFlag')return;flagMode=!flagMode;discovery.feedback='';observe('flag_mode',{enabled:flagMode});syncStep();render();}
 
 function discoverySkip(){
   observe('lesson_skipped');closeDlg();
@@ -4382,9 +4345,9 @@ function discoveryRetry(){
   if(!discovery.retry)return;
   const c=discovery.retry.cell;observe('retry');
   for(const gid of G.gAt[c]){gstate[gid]='idle';revealed.delete(G.groups[gid].w.id);for(const i of G.groups[gid].cells){locked.delete(i);lit.delete(i);flags.delete(i);}}
-  discovery.retry=null;phase='playing';lastExplosion=null;evt='';discovery.feedback='';
-  syncStep();
-  discoveryCore.openCell(c);syncStep();progress();render();
+  fuses=[];discovery.retry=null;discovery.failure=null;phase='playing';lastExplosion=null;evt='';discovery.feedback='';
+  flagMode=false;lastFuseBeat='';clearCountdownPenalty();$('win').classList.remove('explosion-shake');
+  syncStep();progress();render();
 }
 explode=function(f,why){
   discovery.failure={cell:f.lit??[...f.pending].flatMap(id=>G.groups[id].cells).find(c=>lit.has(c)),reason:why};
@@ -4396,15 +4359,13 @@ function discoveryPair(id){
 }
 function feedbackText(){
   const copy={
-    reviewFirst:th('tutorialReviewBody'),
+    reviewFirst:th('tutorialFeedbackReviewFirst'),
     openedMine:th('tutorialFeedbackOpenedMine'),
     finishFuse:th('tutorialFeedbackFinishFuse'),
     zeroFirst:th('tutorialFeedbackZeroFirst'),
-    modeOffFirst:th('tutorialFeedbackModeOffFirst'),
     numberFirst:th('tutorialFeedbackNumberFirst'),
     modeFirst:th('tutorialFeedbackModeFirst'),
     modeTarget:th('tutorialFeedbackModeTarget'),
-    shortcutFirst:th('tutorialFeedbackShortcutFirst'),
     solo:th('tutorialFeedbackSolo'),
     notPair:th('tutorialFeedbackNotPair'),
     tryFuse:th('tutorialFeedbackTryFuse'),
@@ -4425,9 +4386,7 @@ function discoveryContent(){
   if(step==='pairFindRemaining')return [th('tutorialPairsRemainingTitle'),th('tutorialPairsRemainingBody'),''];
   if(step==='zeroOpen')return [th('tutorialZeroTitle'),th('tutorialZeroBody'),''];
   if(step==='numberRead')return [th('tutorialNumberTitle'),th('tutorialNumberBody'),`<button type="button" class="btn pri" data-d-number-continue>${th('tutorialNumberContinue')}</button>`];
-  if(step==='modeFlag')return [th('tutorialModeTitle'),flagMode?th('tutorialModeEnabledBody'):th('tutorialModeBody'),''];
-  if(step==='modeOff')return [th('tutorialModeOffTitle'),th('tutorialModeOffBody'),''];
-  if(step==='shortcutFlag')return [th('tutorialShortcutTitle'),th('tutorialShortcutBody'),''];
+  if(step==='modeFlag')return [th('tutorialModeTitle'),flags.has(5)?th('tutorialModeEnabledBody'):th('tutorialModeBody'),''];
   if(step==='reviewRemaining')return [th('tutorialReviewRemainingTitle'),th('tutorialReviewRemainingBody'),''];
   if(step==='review')return [th('tutorialReviewTitle'),th('tutorialReviewBody'),''];
   if(step==='ignite')return [th('tutorialIgniteTitle'),flagMode?th('tutorialIgniteModeOnBody'):th('tutorialIgniteBody'),''];
@@ -4441,9 +4400,11 @@ function discoveryKicker(){
   return topic.trim() ? formatted : formatted.replace(/\s*[·・]\s*(?=<\/span>|$)/g,'');
 }
 function renderCurrentPairs(){
-  if(!G)return;
+  const panel=$('currentPairs');
+  panel.hidden=discovery.level!==2;
+  if(!G||panel.hidden)return;
   applyFormattedCopy('currentPairsTitle','recordGroupColumn');
-  applyFormattedCopy('currentPairsLevel','recordLevelText',{level:lv+1});
+  applyFormattedCopy('currentPairsLevel','tutorialPairsLevelText',{level:discovery.level+1});
   const list=$('currentPairsList');
   list.style.setProperty('--pair-columns',Math.min(4,G.groups.length));
   const pairs=G.groups.map(g=>g.e);
@@ -4458,7 +4419,7 @@ function discoveryPaint(){
   $('currentPairs').classList.toggle('pairs-cue',discovery.level===2&&phase==='playing');
   const [heading,body,extra]=discoveryContent(),key=[publishedRevision,jaPlayer.revision,gameLocale,discovery.step,flagMode,flags.size,discovery.found,discovery.finished,discoveryHistory.length].join('|');
   if(discovery.key!==key){
-    const stages=['zeroOpen','numberRead','modeFlag','modeOff','shortcutFlag'];
+    const stages=['zeroOpen','numberRead','modeFlag'];
     const step=stages.indexOf(discovery.step),segments=discovery.level===0?`<div class="guide-steps" aria-label="${esc(tc('tutorialPageSteps'))}">${stages.map((_,i)=>`<span class="${step<0||i<step?'complete':i===step?'current':''}"></span>`).join('')}</div>`:'';
     const actions=`<div class="guide-actions"><button type="button" data-d-previous ${discoveryHistory.length<2?'disabled':''}>${th('tutorialPrevious')}</button>${phase==='playing'&&!discovery.finished&&!discovery.retry?`<button type="button" data-d-skip>${th('tutorialPageSkip')}</button>`:''}</div>`;
     $('discoveryCoach').innerHTML=`<p class="discovery-kicker">${discoveryKicker()}</p>${segments}<h2 id="discoveryHeading">${heading}</h2><div class="discovery-body md-content">${body}</div>${extra}<div id="discoveryFeedback" class="discovery-feedback" role="status" aria-live="polite"></div>${actions}`;
@@ -4472,7 +4433,7 @@ function discoveryPaint(){
   $('bComment').hidden=true;
   const focus=discoveryGuideTarget();
   $('bFlag').classList.toggle('control-cue',focus.kind==='control'&&phase==='playing'&&!discovery.retry);
-  $('bFlag').disabled=phase!=='playing'||!!discovery.retry||discovery.finished||discovery.level===0&&!['modeFlag','modeOff'].includes(discovery.step);
+  $('bFlag').disabled=phase!=='playing'||!!discovery.retry||discovery.finished||discovery.level===0&&discovery.step!=='modeFlag';
   applyFormattedCopy('bFlag',flagMode?'tutorialFlagOn':'tutorialFlagOff');
   renderSoundControl();
   if(discovery.retry){faceNow='dead';$('faceSvg').innerHTML='<circle cx="10" cy="10" r="8.3" fill="#ff0" stroke="#000" stroke-width="1"/>'+FACES.dead;}
@@ -4500,7 +4461,7 @@ function discoveryPaint(){
     b.classList.toggle('pair-exploded',states.includes('exploded'));
     b.classList.toggle('number-range',clue!==null&&discoveryArea(clue).includes(i));
     b.classList.toggle('number-center',clue!==null&&i===clue);
-    b.classList.toggle('ghost-flag',chosen&&(['modeFlag','shortcutFlag'].includes(discovery.step))&&!flags.has(i));
+    b.classList.toggle('ghost-flag',chosen&&discovery.step==='modeFlag'&&!flags.has(i));
     if(discovery.level!==2&&!opened.has(i)&&!b.querySelector('.cell-reading')){const reading=document.createElement('span');reading.className='cell-reading';reading.textContent=READ.get(G.grid[i])||'';b.appendChild(reading);b.setAttribute('aria-label',b.getAttribute('aria-label')+'、'+reading.textContent);}
   });
   const counter=$('discoveryCountdown');if(counter&&fuses.length)counter.textContent=tc('tutorialPageCountdown',{seconds:(remaining(fuses[0])/1000).toFixed(1)});

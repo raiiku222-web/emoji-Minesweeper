@@ -411,7 +411,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
       <div class="visual-toolbar">
         <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgmentIntro">首次误判 · 说明弹窗</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="commentEnd">留言页面 · 结束模式</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
-        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option><option value="17">18 · 第三关 · 对照地雷组找地雷</option><option value="18">19 · 第三关 · 已找到一组</option><option value="19">20 · 第三关完成</option></select></label>
+        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 标旗 · 第一个雷格</option><option value="3">3 · 标旗 · 旗模式开启</option><option value="4">3 · 标旗 · 第二个雷格</option><option value="6">第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option><option value="17">18 · 第三关 · 对照地雷组找地雷</option><option value="18">19 · 第三关 · 已找到一组</option><option value="19">20 · 第三关完成</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
         <label>标旗模式 <select id="visualFlag"><option value="off">关</option><option value="on">开</option></select></label>
         <label>音效文字 <select id="visualSound"><option value="on">开</option><option value="off">关</option></select></label>
@@ -454,7 +454,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     "commentExitTitle": "接下来想做什么？",
     "failureRecordGuide": "查看地雷记录，可以回顾已遇到的地雷组。",
     "otherFuses": "其他已点燃地雷的爆炸倒计时最多缩短 3 秒。",
-    "tutorialFeedbackModeTarget": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
+    "tutorialFeedbackModeTarget": "☂️ にはあとで旗を立てるよ。まずは光っている 🍂 から。",
     "commentSubmitEnd": "提交并结束",
     "commentSkipEnd": "不留言直接结束",
     "tutorialPassFirstBody": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
@@ -1206,7 +1206,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 1 · 标题",
     "value": "先展开安全区",
     "ja": "まずは光っているマスをクリックしよう",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
@@ -1215,7 +1215,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 1 · 展开安全区说明",
     "value": "周围没有雷格的格子，可以展开安全区。点开高亮格试试。",
     "ja": "周囲に地雷がないマスを開くと、安全な範囲が広がります。光るマスをタップ。",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
@@ -1224,7 +1224,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 2 · 标题",
     "value": "安全区展开了，再看看 2",
     "ja": "安全な範囲が開いた！ 次は 2",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
@@ -1233,70 +1233,34 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 2 · 数字含义说明",
     "value": "以 2 为中心，周围 8 格有 2 个雷格，不含自身。这一圈只剩两格没翻开，所以它们都是雷格。",
     "ja": "2 を囲む 8 マスに地雷が 2 つ。数字自身は含みません。この範囲で未開封は 2 マスだけなので、両方が地雷です。",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
   {
     "key": "tutorialModeTitle",
     "label": "步骤 3 · 标题",
-    "value": "插旗方法一：标旗模式",
-    "ja": "旗の立て方 ① 旗モード",
-    "section": "第一关 · 安全区与两种插旗",
+    "value": "给地雷组标旗",
+    "ja": "地雷ペアに旗を立てよう",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
   {
     "key": "tutorialModeEnabledBody",
-    "label": "步骤 3 · 开启模式后",
-    "value": "点高亮的 🍂，给第一个雷格插旗。",
-    "ja": "光る 🍂 をタップして、最初の地雷に旗を。",
-    "section": "第一关 · 安全区与两种插旗",
+    "label": "步骤 3 · 第一个已标旗后",
+    "value": "再给高亮的 ☂️ 标旗。标旗模式、鼠标右键、触屏长按都可以。",
+    "ja": "次は光っている ☂️ に旗を立てよう。旗モード、右クリック、長押し、どれでも OK。",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
   {
     "key": "tutorialModeBody",
-    "label": "步骤 3 · 开启模式前",
-    "value": "先点“标旗模式”开启，再点 🍂。",
-    "ja": "「旗モード」をオンにして、クリックで地雷に旗を立てよう。",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialModeOffTitle",
-    "label": "步骤 4 · 标题",
-    "value": "先关闭标旗模式",
-    "ja": "まずは旗モードをオフにしよう",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": false,
-    "hint": ""
-  },
-  {
-    "key": "tutorialModeOffBody",
-    "label": "步骤 4 · 关闭模式说明",
-    "value": "点击上方“标旗模式”关闭，再试另一种插旗方式。",
-    "ja": "上の「旗モード」をクリックして、オフに戻そう。次は別の方法で旗を立てよう。",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialShortcutTitle",
-    "label": "步骤 5 · 标题",
-    "value": "插旗方法二：右键 / 长按",
-    "ja": "旗の立て方 ② 右クリック / 長押し",
-    "section": "第一关 · 安全区与两种插旗",
-    "block": false,
-    "hint": ""
-  },
-  {
-    "key": "tutorialShortcutBody",
-    "label": "步骤 5 · 右键或长按说明",
-    "value": "给剩下的 ☂️ 插旗：电脑鼠标右键，手机触屏长按。",
-    "ja": "残った ☂️ に旗を。PC は右クリック、スマホは長押し。",
-    "section": "第一关 · 安全区与两种插旗",
+    "label": "步骤 3 · 第一个雷格与标旗方法",
+    "value": "先给高亮的 🍂 标旗。开启标旗模式后点击，或用鼠标右键／触屏长按，都可以。",
+    "ja": "まずは光っている 🍂 に旗を立てよう。旗モードでクリック、右クリック、スマホの長押し、どれでも OK。",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": true,
     "hint": ""
   },
@@ -1305,7 +1269,7 @@ const TUTORIAL_COPY_FIELDS = [
     "label": "步骤 2 · 继续按钮",
     "value": "知道了",
     "ja": "わかった",
-    "section": "第一关 · 安全区与两种插旗",
+    "section": "第一关 · 安全区、数字与标旗",
     "block": false,
     "hint": ""
   },
@@ -1339,8 +1303,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialIgniteModeOnBody",
     "label": "点燃引线 · 模式开启时",
-    "value": "点开地雷组中的一个地雷，会点燃它并启动爆炸倒计时。",
-    "ja": "旗モードをオフにして 👕 を開こう。",
+    "value": "👕 是地雷。点开后会被点燃，开始 10 秒倒计时。在倒计时结束前给同组的另一个标旗，就能解除。先关闭标旗模式，再点开 👕 试试。",
+    "ja": "👕 は地雷です。開くと火がつき、10 秒のカウントダウンが始まります。そのあいだにもう片方に旗を立てれば解除できます。旗モードをオフにして 👕 を開いてみよう。",
     "section": "第二关 · 复习与解除引线",
     "block": true,
     "hint": ""
@@ -1348,8 +1312,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialIgniteBody",
     "label": "点燃引线 · 模式关闭时",
-    "value": "点开 👕。",
-    "ja": "👕 を開いてみよう。",
+    "value": "👕 是地雷。点开后会被点燃，开始 10 秒倒计时。在倒计时结束前给同组的另一个标旗，就能解除。点开 👕 试试。",
+    "ja": "👕 は地雷です。開くと火がつき、10 秒のカウントダウンが始まります。そのあいだにもう片方に旗を立てれば解除できます。👕 を開いてみよう。",
     "section": "第二关 · 复习与解除引线",
     "block": true,
     "hint": ""
@@ -1420,8 +1384,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPassSecondBody",
     "label": "第二关通关说明",
-    "value": "给地雷组的两个地雷标旗，或点燃一个后给同组的另一个地雷标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
-    "ja": "地雷ペアは、2 つとも旗を立てても、片方に火をつけてからもう片方に旗を立てても解除できます。この先、地雷ペアはどんどん増えていきますよ！\n\n本番では読み方が表示されません。爆発や解除で出てきた言葉は地雷記録で確認できます。",
+    "value": "给地雷组的两个地雷标旗，或点燃一个后给同组的另一个地雷标旗，都能解除地雷组。\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
+    "ja": "地雷ペアは、2 つとも旗を立てても、片方に火をつけてからもう片方に旗を立てても解除できます。\n\n本番では読み方が表示されません。爆発や解除で出てきた言葉は地雷記録で確認できます。",
     "section": "两关通关说明与按钮",
     "block": true,
     "hint": ""
@@ -1519,17 +1483,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackZeroFirst",
     "label": "还未展开安全区",
-    "value": "先点高亮的安全格。",
-    "ja": "まず、光る安全なマスをタップ。",
-    "section": "操作错误反馈",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialFeedbackModeOffFirst",
-    "label": "还未关闭标旗模式",
-    "value": "先关闭标旗模式，再练右键或长按。",
-    "ja": "旗モードをオフにしてから、右クリックか長押しを試そう。",
+    "value": "这格稍后再点，先点高亮的 🐧。",
+    "ja": "そこではなく、光っている 🐧 をクリックしよう。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1545,27 +1500,18 @@ const TUTORIAL_COPY_FIELDS = [
   },
   {
     "key": "tutorialFeedbackModeFirst",
-    "label": "未按标旗模式操作",
-    "value": "这次用标旗模式：开启后点 🍂。",
-    "ja": "まずは旗モード。オンにして 🍂 をタップ。",
+    "label": "点击地雷但还未标旗",
+    "value": "还没有标旗。请开启标旗模式后点击，或用右键／长按。",
+    "ja": "まだ旗は立っていないよ。旗モードでクリックするか、右クリック／長押ししよう。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
   },
   {
     "key": "tutorialFeedbackModeTarget",
-    "label": "标旗模式已开启 · 点错目标或操作方式",
-    "value": "刚才的操作没有标旗。请直接点击高亮的 🍂。",
-    "ja": "今の操作では旗は立たないよ。光っている 🍂 をクリックしよう。",
-    "section": "操作错误反馈",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialFeedbackShortcutFirst",
-    "label": "未用快捷方式插旗",
-    "value": "这次用右键或长按给 ☂️ 插旗。",
-    "ja": "今度は ☂️ を右クリック、または長押し。",
+    "label": "提前给雨伞标旗",
+    "value": "☂️ 稍后再标，先给高亮的 🍂 标旗。",
+    "ja": "☂️ にはあとで旗を立てるよ。まずは光っている 🍂 から。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1654,8 +1600,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPageSteps",
     "label": "步骤进度说明",
-    "value": "本关五步练习",
-    "ja": "5 ステップの練習",
+    "value": "本关三步练习",
+    "ja": "3 ステップの練習",
     "section": "页面、菜单与状态文字",
     "block": false,
     "hint": ""
@@ -1848,6 +1794,15 @@ const TUTORIAL_COPY_FIELDS = [
     "section": "教学界面按钮与无障碍说明",
     "block": false,
     "hint": ""
+  },
+  {
+    "key": "tutorialFeedbackReviewFirst",
+    "label": "第二关 · 提前点服装 Emoji 的反馈",
+    "value": "👕 稍后再用，先给 🍂☂️ 标旗。",
+    "ja": "👕 はあとで使うよ。先に 🍂☂️ に旗を立てよう。",
+    "section": "操作错误反馈",
+    "block": true,
+    "hint": ""
   }
 ];
 TUTORIAL_COPY_FIELDS.push(
@@ -1881,8 +1836,8 @@ TUTORIAL_COPY_FIELDS.push(
   {
     "key": "tutorialPairsBody",
     "label": "对照地雷组 · 说明",
-    "value": "对照上方「地雷组」，在棋盘中找出相邻的 Emoji 地雷组。两组都标出或解除就过关。",
-    "ja": "上の「地雷ペア」と同じ組み合わせを、盤面の隣り合う 2 マスから探そう。2 組とも旗を立てるか解除すればクリア！",
+    "value": "从这里开始和正式关卡一样，不显示读音。\n\n对照上方「地雷组」，在棋盘中找出相邻的 Emoji 地雷组。两组都标出或解除就过关。",
+    "ja": "ここからは本番と同じく、読み方は表示されません。\n\n上の「地雷ペア」と同じ組み合わせを、盤面の隣り合う 2 マスから探そう。2 組とも旗を立てるか解除すればクリア！",
     "section": "第三关 · 对照地雷组找地雷",
     "block": true,
     "hint": ""
@@ -1922,12 +1877,22 @@ TUTORIAL_COPY_FIELDS.push(
     "section": "第三关 · 对照地雷组找地雷",
     "block": true,
     "hint": ""
-  }
+  },
+{
+  "key": "tutorialPairsLevelText",
+  "label": "地雷组面板 · 练习编号",
+  "value": "练习 {level}",
+  "ja": "練習 {level}",
+  "section": "第三关 · 对照地雷组找地雷",
+  "block": false,
+  "hint": "保留 {level}，自动填入练习编号。"
+}
 );
 const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
 // Older published text and drafts retain removed fields. Ignore only these
 // known retired keys so the rest of the author's content can still load.
 const RETIRED_TUTORIAL_COPY_KEYS = new Set([
+  'tutorialModeOffTitle', 'tutorialModeOffBody', 'tutorialShortcutTitle', 'tutorialShortcutBody', 'tutorialFeedbackModeOffFirst', 'tutorialFeedbackShortcutFirst',
   'tutorialPairsFlagFeedback', 'tutorialPairsMismatchFeedback',
   'tutorialHintZero', 'tutorialHintNumber', 'tutorialHintModeEnabled',
   'tutorialHintMode', 'tutorialHintModeOff', 'tutorialHintShortcut',
@@ -2536,7 +2501,7 @@ const JA_DEFAULTS = {
   "misjudgmentPenalty": "爆発カウントダウンが3秒短くなりました。",
   "misjudgmentFailure": "誤判定が{limit}回に達したため、ステージ失敗です。地雷ペアを見直して、もう一度挑戦しましょう。",
   "wrongFlagPenalty": "{reason}、爆発カウントダウンが3秒短くなりました。",
-  "tutorialFeedbackModeTarget": "今の操作では旗は立たないよ。光っている 🍂 をクリックしよう。",
+  "tutorialFeedbackModeTarget": "☂️ にはあとで旗を立てるよ。まずは光っている 🍂 から。",
   "commentSubmitEnd": "送信して終了",
   "commentSkipEnd": "書かずに終了"
 };
