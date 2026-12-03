@@ -411,7 +411,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
       <div class="visual-toolbar">
         <label>页面 <select id="visualScene"><option value="game">游戏页面</option><option value="rules">游戏规则</option><option value="levels">关卡选择</option><option value="record">地雷记录 · 已有记录</option><option value="recordEmpty">地雷记录 · 空记录</option><option value="passed">恭喜过关</option><option value="allPassed">全部过关</option><option value="failedHelp">闯关失败 · 新手引导（有记录）</option><option value="failedHelpEmpty">闯关失败 · 新手引导（无记录）</option><option value="failed">闯关失败 · 普通</option><option value="misjudgmentIntro">首次误判 · 说明弹窗</option><option value="misjudgment">误判标旗提示</option><option value="misjudgmentPenalty">误判标旗 · 额外扣时</option><option value="failedMisjudgment">误判三次 · 失败</option><option value="fuse">引线倒计时</option><option value="about">关于本作</option><option value="endConfirm">结束游戏 · 确认</option><option value="comment">留言页面</option><option value="commentEnd">留言页面 · 结束模式</option><option value="thanks">留言成功</option><option value="commentExit">跳过留言 · 结束选择</option><option value="tutorial">新手教程</option></select></label>
         <label id="visualLevelLabel">关卡 <select id="visualLevel"><option value="0">第一关</option><option value="1">第二关</option><option value="2">第三关</option><option value="3">第四关</option><option value="4">第五关</option></select></label>
-        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option><option value="17">18 · 第三关 · 对照组合找地雷</option><option value="18">19 · 第三关 · 已找到一组</option><option value="19">20 · 第三关完成</option></select></label>
+        <label id="visualStepLabel" hidden>教学步骤 <select id="visualStep"><option value="0">1 · 展开安全区域</option><option value="1">2 · 理解数字 2</option><option value="2">3 · 开启标旗模式</option><option value="3">4 · 标旗模式插旗</option><option value="4">5 · 关闭标旗模式</option><option value="5">6 · 右键 / 长按插旗</option><option value="6">7 · 第一关完成</option><option value="7">8 · 第二关复习</option><option value="8">9 · 点燃引线</option><option value="9">10 · 引线时开启标旗模式</option><option value="10">11 · 解除引线</option><option value="11">12 · 第二关完成</option><option value="12">13 · 第二关复习 · 已标一格</option><option value="13">14 · 超时重试</option><option value="14">15 · 翻雷重试</option><option value="15">16 · 完成练习</option><option value="16">17 · 跳过练习</option><option value="17">18 · 第三关 · 对照地雷组找地雷</option><option value="18">19 · 第三关 · 已找到一组</option><option value="19">20 · 第三关完成</option></select></label>
         <label>尺寸 <select id="visualDevice"><option value="desktop">电脑</option><option value="mobile">手机</option></select></label>
         <label>标旗模式 <select id="visualFlag"><option value="off">关</option><option value="on">开</option></select></label>
         <label>音效文字 <select id="visualSound"><option value="on">开</option><option value="off">关</option></select></label>
@@ -459,8 +459,8 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
     "commentSkipEnd": "不留言直接结束",
     "tutorialPassFirstBody": "斜着从上往下连读，🍂「おちば」＋☂️「かさ」藏着敏感词「ばか」，所以这两个Emoji组成地雷组。\n\n不反向读取。",
     "tutorialPassSecondBody": "给地雷组的两个地雷标旗，或点燃一个后给同组的另一个地雷标旗，都能解除地雷组。接下来，地雷组会越来越多哦～\n\n正式关卡不显示读音。爆炸或解除后出现的词，可以在地雷记录中查看。",
-    "tutorialFeedbackNotPair": "这格是安全的，可以根据读音找相邻的地雷组。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
-    "tutorialFeedbackSolo": "单独的 🍂 没有组成敏感词，是安全格。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
+    "tutorialFeedbackNotPair": "这格是安全的，可以根据读音找相邻的地雷组。",
+    "tutorialFeedbackSolo": "单独的 🍂 没有组成敏感词，是安全格。",
     "misjudgmentIntroTitle": "误判",
     "misjudgmentIntroBody": "给安全格标旗会记一次「误判」，本关累计 3 次就会失败。",
     "misjudgmentIntroContinue": "知道了",
@@ -678,18 +678,16 @@ function buildOnce(lv, mode, start){
     }
     if (!ok) return null;
   }
-  /* 规则 6：组成雷的每个 Emoji 另放一个诱导副本；诱导副本不能挨着它的另一半（见 fits） */
-  for (const g of groups.slice()) for (const e of g.e) {
-    let ok = false;
-    for (let t = 0; t < 300 && !ok; t++) { const a = rand(cnt); if (grid[a] === null && fits(a, e)) { grid[a] = e; ok = true; } }
-    if (!ok) return null;
+  /* 每关固定两个诱导副本，其余安全格只放中性 Emoji。副本不能挨着另一半。 */
+  const decoys = shuffle([...new Set(groups.flatMap(g => g.e))]).slice(0, 2);
+  for (const e of decoys) {
+    const candidates = shuffle([...Array(cnt).keys()].filter(i => grid[i] === null));
+    const a = candidates.find(i => fits(i, e));
+    if (a === undefined) return null;
+    grid[a] = e;
   }
-  /* 其余格：十个词的 Emoji 与中性 Emoji 混合 */
-  const ans = WORDS.flatMap(w => w.p.map(p => p[0]));
   for (const i of shuffle([...Array(cnt).keys()].filter(i => grid[i] === null))) {
-    const a = shuffle(ans.slice()), n = shuffle(NEU.slice()), cands = [];
-    while (a.length || n.length) cands.push((!n.length || (a.length && rng() < .45)) ? a.shift() : n.shift());
-    const e = cands.find(e => fits(i, e));
+    const e = shuffle(NEU.slice()).find(e => fits(i, e));
     if (!e) return null;
     grid[i] = e;
   }
@@ -1575,8 +1573,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackSolo",
     "label": "给独立诱饵插旗",
-    "value": "单独的 🍂 没有组成敏感词，是安全格。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
-    "ja": "この 🍂 は他の絵文字と「地雷ペア」を組んでいないので、NGワードになりません。安全なマスです。本番ではこれが「誤判定」になり、3回でステージ失敗です。",
+    "value": "单独的 🍂 没有组成敏感词，是安全格。",
+    "ja": "この 🍂 は他の絵文字と「地雷ペア」を組んでいないので、NGワードになりません。安全なマスです。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1584,8 +1582,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialFeedbackNotPair",
     "label": "给安全格插旗",
-    "value": "这格是安全的，可以根据读音找相邻的地雷组。正式关卡中，这会记为一次「误判」，本关累计 3 次就会失败。",
-    "ja": "ここは安全なマスです。読み方をヒントに、隣り合った地雷ペアを探そう。本番ではこれが「誤判定」になり、3回でステージ失敗です。",
+    "value": "这格是安全的，可以根据读音找相邻的地雷组。",
+    "ja": "ここは安全なマスです。読み方をヒントに、隣り合った地雷ペアを探そう。",
     "section": "操作错误反馈",
     "block": true,
     "hint": ""
@@ -1856,36 +1854,36 @@ TUTORIAL_COPY_FIELDS.push(
 {
     "key": "tutorialPageThirdTopic",
     "label": "第三关主题",
-    "value": "对照组合找地雷",
+    "value": "对照地雷组找地雷",
     "ja": "ペアを見ながら探そう",
-    "section": "第三关 · 对照组合找地雷",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": false,
     "hint": ""
   },
   {
     "key": "tutorialPairsNext",
     "label": "第二关进入组合练习按钮",
-    "value": "对照组合，再练一次",
+    "value": "对照地雷组，再练一次",
     "ja": "ペアを見ながら、もう一度",
-    "section": "第三关 · 对照组合找地雷",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": false,
     "hint": ""
   },
   {
     "key": "tutorialPairsTitle",
-    "label": "对照组合 · 标题",
-    "value": "看组合，找地雷",
+    "label": "对照地雷组 · 标题",
+    "value": "看地雷组，找地雷",
     "ja": "地雷ペアを見ながら探そう",
-    "section": "第三关 · 对照组合找地雷",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": false,
     "hint": ""
   },
   {
     "key": "tutorialPairsBody",
-    "label": "对照组合 · 说明",
-    "value": "对照上方「地雷组」，在棋盘中找到相邻的同组 emoji，给两格标旗。两组都找出就过关。",
-    "ja": "上の「地雷ペア」を見て、盤面で隣り合う同じ絵文字を探し、両方に旗を立てよう。2 組見つけたらクリア！",
-    "section": "第三关 · 对照组合找地雷",
+    "label": "对照地雷组 · 说明",
+    "value": "对照上方「地雷组」，在棋盘中找出相邻的 Emoji 地雷组。两组都标出或解除就过关。",
+    "ja": "上の「地雷ペア」と同じ組み合わせを、盤面の隣り合う 2 マスから探そう。2 組とも旗を立てるか解除すればクリア！",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": true,
     "hint": ""
   },
@@ -1894,52 +1892,34 @@ TUTORIAL_COPY_FIELDS.push(
     "label": "找到一组后 · 标题",
     "value": "找到一组了，再找另一组",
     "ja": "1 組見つけた！ あと 1 組",
-    "section": "第三关 · 对照组合找地雷",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": false,
     "hint": ""
   },
   {
     "key": "tutorialPairsRemainingBody",
     "label": "找到一组后 · 说明",
-    "value": "继续对照上方组合，给剩下的一组标旗。",
-    "ja": "上のペアを見ながら、残りの 1 組にも旗を立てよう。",
-    "section": "第三关 · 对照组合找地雷",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialPairsFlagFeedback",
-    "label": "点开雷格时 · 反馈",
-    "value": "这次练习对照组合标旗：用标旗模式、鼠标右键或触屏长按。",
-    "ja": "今回はペアを見ながら旗を立てよう。旗モード、右クリック、スマホの長押しが使えるよ。",
-    "section": "第三关 · 对照组合找地雷",
-    "block": true,
-    "hint": ""
-  },
-  {
-    "key": "tutorialPairsMismatchFeedback",
-    "label": "标错安全格时 · 反馈",
-    "value": "这格没有组成地雷组。再看上方组合：横向从左往右，竖向和斜向从上往下，相邻的两格才是一组。",
-    "ja": "このマスは地雷ペアを組んでいないよ。上のペアをもう一度見よう。隣り合う 2 マスを、横は左から右、縦・斜めは上から下へ読むよ。",
-    "section": "第三关 · 对照组合找地雷",
+    "value": "继续对照上方地雷组，标旗或解除剩下的一组。",
+    "ja": "上のペアを見ながら、残りの 1 組にも旗を立てるか解除しよう。",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": true,
     "hint": ""
   },
   {
     "key": "tutorialPairsPassTitle",
     "label": "第三关通关 · 标题",
-    "value": "会对照组合找地雷了！",
+    "value": "会对照地雷组找地雷了！",
     "ja": "ペアを見ながら探せたね！",
-    "section": "第三关 · 对照组合找地雷",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": false,
     "hint": ""
   },
   {
     "key": "tutorialPairsPassBody",
     "label": "第三关通关 · 说明",
-    "value": "正式游戏每关都会显示本关地雷组合，可以随时对照寻找。现在开始实战吧！",
+    "value": "正式关卡每关都会显示本关地雷组，可以随时对照寻找。现在开始实战吧！",
     "ja": "本番でも、各ステージの地雷ペアがいつでも見られるよ。ペアをヒントに探してみよう！",
-    "section": "第三关 · 对照组合找地雷",
+    "section": "第三关 · 对照地雷组找地雷",
     "block": true,
     "hint": ""
   }
@@ -1948,6 +1928,7 @@ const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key))
 // Older published text and drafts retain removed fields. Ignore only these
 // known retired keys so the rest of the author's content can still load.
 const RETIRED_TUTORIAL_COPY_KEYS = new Set([
+  'tutorialPairsFlagFeedback', 'tutorialPairsMismatchFeedback',
   'tutorialHintZero', 'tutorialHintNumber', 'tutorialHintModeEnabled',
   'tutorialHintMode', 'tutorialHintModeOff', 'tutorialHintShortcut',
   'tutorialHintDefuseRange', 'tutorialHintDefuseTarget', 'tutorialHintIgnite',
