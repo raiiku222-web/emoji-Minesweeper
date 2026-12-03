@@ -3775,7 +3775,7 @@ function reset(){
 const other = (gid, c) => G.groups[gid].cells.find(x => x !== c);
 const remaining = f => Math.max(0, f.end - Date.now());
 const resolvedCell = x => G.gAt[x].some(id => gstate[id] === 'exploded' || gstate[id] === 'defused');
-const label = (g, masked) => { const b = breakdown(g.w.k, g.e[0], g.e[1]); return `${b.pre}【${b.mid}】${b.post}`; };
+const label = (g, masked) => { const b = breakdown(g.w.k, g.e[0], g.e[1]); return `${b.pre}【${masked&&discovery.level===2?'×'.repeat(b.mid.length):b.mid}】${b.post}`; };
 function openSafe(s){
   const st = [s];
   while (st.length) { const c = st.pop(); if (opened.has(c) || G.danger[c] || flags.has(c)) continue; opened.add(c); if (G.num[c] === 0) nb(c).forEach(x => st.push(x)); }
@@ -4283,6 +4283,7 @@ function progress(){discovery.lastProgress=activeTime();discovery.key='';}
 function discoveryStep(){
   if(discovery.finished)return 'finished';
   if(phase==='passed')return 'passed';
+  if(discovery.level===2&&phase==='failed')return 'failed';
   if(discovery.retry)return 'retry';
   if(discovery.level===0)return !opened.has(12)?'zeroOpen':!discovery.numberSeen?'numberRead':!flags.has(5)?'modeFlag':flagMode?'modeOff':'shortcutFlag';
   if(discovery.level===2)return G.groups.some((_,id)=>discoveryGroupDone(id))?'pairFindRemaining':'pairFind';
@@ -4296,7 +4297,7 @@ function discoveryCheckpoint(){
   discoveryHistory.push({discovery:{...discovery,key:'',feedback:''},G,phase,flagMode,
     opened:[...opened],flags:[...flags],locked:[...locked],lit:[...lit],revealed:[...revealed],gstate:[...gstate],
     fuses:fuses.map(f=>({...f,gids:[...f.gids],pending:[...f.pending],left:remaining(f)})),
-    elapsedMs:t0?Date.now()-t0:null,elapsed,evt,lastExplosion,fuseSeq,lv,maxLv,
+    elapsedMs:t0?Date.now()-t0:null,elapsed,evt,lastExplosion,fuseSeq,lv,maxLv,misjudgments,rejectedFlag,failureKind,
     currentRound:currentRound?{...currentRound}:null});
 }
 function discoveryPrevious(){
@@ -4309,6 +4310,7 @@ function discoveryPrevious(){
   fuses=saved.fuses.map(f=>{const {left,...rest}=f;return {...rest,gids:[...f.gids],pending:new Set(f.pending),end:Date.now()+left};});
   t0=saved.elapsedMs===null?0:Date.now()-saved.elapsedMs;elapsed=saved.elapsed;evt=saved.evt;lastExplosion=saved.lastExplosion;
   fuseSeq=saved.fuseSeq;lv=saved.lv;maxLv=saved.maxLv;currentRound=saved.currentRound?{...saved.currentRound}:null;
+  misjudgments=saved.misjudgments;rejectedFlag=saved.rejectedFlag;failureKind=saved.failureKind;
   $('discoveryPracticeFrame').srcdoc='';$('discoveryPractice').hidden=true;$('gamePage').hidden=false;
   observe('previous_step',{from});layout();render();
 }
@@ -4341,7 +4343,6 @@ openCell=function(c){
     }
   }
   if(discovery.level===2){
-    if(G.danger[c]){message('pairFindFlag');return;}
     discoveryCore.openCell(c);discoveryAfter();return;
   }
   // The ignition lesson must begin with ふく; そり is reserved for the flagging step.
@@ -4368,7 +4369,10 @@ toggleFlag=function(c,source='shortcut'){
     if(discovery.step==='modeOff'){message('modeOffFirst');return;}
     if(discovery.step==='shortcutFlag'&&(c!==10||source==='mode')){message('shortcutFirst');return;}
   }
-  if(!G.danger[c]){observe('wrong_flag',{cell:c,decoy:c===0});message(discovery.level===2?'pairFindMismatch':c===0?'solo':'notPair');return;}
+  if(!G.danger[c]){
+    observe('wrong_flag',{cell:c,decoy:c===0||c===20});
+    if(discovery.level!==2){message(c===0?'solo':'notPair');return;}
+  }
   if(discovery.level===1&&!discoveryGroupDone(0)&&G.gAt[c].includes(1)){message('reviewFirst');return;}
   if(discovery.level===1&&G.gAt[c].includes(1)&&gstate[1]!=='burning'){message('tryFuse');return;}
   if(discovery.level===0)revealPair();
@@ -4435,6 +4439,7 @@ function discoveryContent(){
     return [th(first?'tutorialPassFirstTitle':last?'tutorialPairsPassTitle':'tutorialPassSecondTitle'),th(first?'tutorialPassFirstBody':last?'tutorialPairsPassBody':'tutorialPassSecondBody'),`<div class="discovery-combinations wgrid">${G.groups.map(g=>`<div class="wc">${groupDetails(g.w,g.e)}</div>`).join('')}</div><button class="btn pri" ${first?'data-d-next':last?'data-d-finish':'data-d-pairs-next'}>${th(first?'tutorialPassNext':last?'tutorialPassFinish':'tutorialPairsNext')}</button>`];
   }
   if(step==='retry')return [th('tutorialRetryTitle'),discovery.retry.reason==='timeout'?th('tutorialRetryTimeout'):th('tutorialRetryOpened'),`<button class="btn pri" data-d-retry>${th('tutorialRetryButton')}</button>`];
+  if(step==='failed')return [th('explosionTitle'),discoveryFailureBody(),`<button class="btn pri" data-d-start="2">${th('retry')}</button>`];
   if(step==='pairFind')return [th('tutorialPairsTitle'),th('tutorialPairsBody'),''];
   if(step==='pairFindRemaining')return [th('tutorialPairsRemainingTitle'),th('tutorialPairsRemainingBody'),''];
   if(step==='zeroOpen')return [th('tutorialZeroTitle'),th('tutorialZeroBody'),''];
@@ -4482,7 +4487,8 @@ function discoveryPaint(){
   $('pageSubtitle').textContent=tc('tutorialPageSubtitle');
   document.title=tc('tutorialPageDocumentTitle')||text('title');
   $('discoveryFeedback').innerHTML=feedbackText();
-  $('status').hidden=true;$('bComment').hidden=true;
+  if(discovery.level!==2)$('status').hidden=true;
+  $('bComment').hidden=true;
   const focus=discoveryGuideTarget();
   $('bFlag').classList.toggle('control-cue',focus.kind==='control'&&phase==='playing'&&!discovery.retry);
   $('bFlag').disabled=phase!=='playing'||!!discovery.retry||discovery.finished||discovery.level===0&&!['modeFlag','modeOff'].includes(discovery.step);
@@ -4522,14 +4528,26 @@ function discoveryPaint(){
 render=function(){discoveryCore.render();discoveryPaint();};
 endLevel=function(){
   if(phase==='failed'){
+    if(discovery.level===2){
+      observe('level_failed',{reason:failureKind==='misjudgment'?'misjudgment':lastExplosion?.reasonKey});
+      finishRound('failed');syncStep();render();showEndDialog();return;
+    }
     discovery.retry=discovery.failure||{cell:18,reason:lastExplosion?.reasonKey||'openedHalf'};
     observe('fuse_mistake',{reason:discovery.retry.reason});fuses=[];phase='playing';syncStep();render();return;
   }
   const metric=['first_clear_ms','second_clear_ms','third_clear_ms'][discovery.level];if(observation[metric]===null)observation[metric]=activeTime();
   observe('level_clear');syncStep();render();showEndDialog();
 };
-// Tutorial completion stays in the coach; locale changes must not reopen a modal.
-showEndDialog=function(){if(phase==='passed')discoveryPaint();};
+function discoveryFailureBody(){
+  return failureKind==='misjudgment'?'<p>'+copyHTML('misjudgmentFailure',{count:misjudgments,limit:MISJUDGMENT_LIMIT})+'</p>':copyHTML('failureBody',{event:eventText(),groups:G.groups.length,...lastExplosion});
+}
+// Third-lesson failures use the normal retry flow; completion stays in the coach.
+showEndDialog=function(){
+  if(discovery.level===2&&phase==='failed'){
+    dialogKind='end';
+    dlg(text('explosionTitle'),discoveryFailureBody(),[{l:text('retry'),a:()=>discoveryStart(2),pri:1}],'failure-dialog');
+  }else if(phase==='passed')discoveryPaint();
+};
 function discoveryFinish(){
   if(phase!=='passed'||discovery.level!==2)return;
   closeDlg();discovery.finished=true;observe('tutorial_complete');syncStep();render();
