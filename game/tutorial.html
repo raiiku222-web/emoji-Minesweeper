@@ -406,6 +406,13 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
  @keyframes pair-reading-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-20}}
  @keyframes pair-reading-arrow{0%,100%{opacity:1}50%{opacity:.65}}
 }
+
+/* Resolved pairs share one appearance, regardless of how they were cleared. */
+.c.cleared-pair .e{opacity:.28}
+.mine-counter{display:flex;align-items:center;gap:6px;min-width:0;justify-self:start}
+.mine-counter .led{flex:none;width:62px;max-width:none}
+.mine-counter-caption{font-size:11px;line-height:1.25;font-weight:400;white-space:nowrap}
+@media(max-width:600px){.mine-counter{gap:3px}.mine-counter .led{width:48px}.mine-counter-caption{font-size:9px}}
 </style>
 </head>
 <body class="discovery-preview">
@@ -437,7 +444,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
   <div class="win" id="win">
     <nav class="menubar" aria-label="关于作品"><button class="mb" id="bAbout" type="button">关于本作</button></nav>
     <div class="head sunken">
-      <svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg>
+      <div class="mine-counter"><svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg><span id="mineCellsCaption" class="mine-counter-caption">地雷格数</span></div>
       <button class="face raised" id="face" aria-label="重新开始本关"><svg viewBox="0 0 20 20" id="faceSvg" aria-hidden="true"></svg></button>
       <div class="countdown-frame" id="countdownFrame"><svg class="led" id="ledR" viewBox="0 0 41 25" role="img"></svg><span class="countdown-cut" aria-hidden="true">−3 秒</span></div>
     </div>
@@ -1979,7 +1986,7 @@ const TUTORIAL_COPY_FIELDS = [
   }
 ];
 for(const field of [{"key": "tutorialIgniteFlagFeedback", "label": "点燃引线 · 模式关闭时标旗反馈", "value": "不是标旗，点开 🍂 试试", "ja": "旗じゃなくて、🍂 を開いてみよう", "section": "第二关 · 读音找雷与点燃解除", "block": false, "hint": ""}, {"key": "tutorialCountdownRemaining", "label": "教学卡片 · 剩余倒计时", "value": "剩余 {seconds} 秒", "ja": "残り {seconds} 秒", "section": "第二关 · 读音找雷与点燃解除", "block": false, "hint": "{seconds} 自动显示剩余秒数"}]){const after=field.key==="tutorialIgniteFlagFeedback"?"tutorialIgniteModeOnBody":"tutorialDefuseTitle";TUTORIAL_COPY_FIELDS.splice(TUTORIAL_COPY_FIELDS.findIndex(item=>item.key===after)+1,0,field);}
-const FLAG_PAIR_CLEARED_FIELD={key:"flagPairCleared",label:"两格标旗后解除成功提示",value:"地雷组解除成功！",ja:"地雷ペアを解除しました！"};
+const FLAG_PAIR_CLEARED_FIELD={key:"flagPairCleared",label:"所有方式解除地雷组后的提示",value:"地雷组解除了！",ja:"地雷ペアを解除しました！"};
 COPY_FIELDS.find(group=>group.fields.some(field=>field.key==="defused")).fields.push(FLAG_PAIR_CLEARED_FIELD);
 COPY_SCHEMA.push(FLAG_PAIR_CLEARED_FIELD);
 const TUTORIAL_COPY_KEYS = new Set(TUTORIAL_COPY_FIELDS.map(field => field.key));
@@ -2256,6 +2263,15 @@ const END_CONFIRM_FIELDS = [
 ];
 COPY_FIELDS.push({label:'结束游戏 · 确认',fields:END_CONFIRM_FIELDS});
 COPY_SCHEMA.push(...END_CONFIRM_FIELDS);
+const PAIR_UI_FIELDS = [
+ {key:'mineCellsCaption',label:'地雷计数器旁的小字',value:'地雷格数',ja:'地雷マス数'},
+ {key:'roundExitTitle',label:'中断本局确认标题',value:'要结束本局吗？',ja:'このプレイを終了しますか？'},
+ {key:'roundExitBody',label:'中断本局确认正文',value:'继续操作会结束当前对局，本关进度将被清除。',ja:'続けると現在のプレイが終了し、このステージの進行状況はリセットされます。'},
+ {key:'roundExitContinue',label:'确认中断本局按钮',value:'结束本局并继续',ja:'終了して続ける'},
+ {key:'roundExitCancel',label:'保留当前对局按钮',value:'继续游玩',ja:'プレイを続ける'}
+];
+COPY_FIELDS.push({label:'地雷计数与防误触确认',fields:PAIR_UI_FIELDS});
+COPY_SCHEMA.push(...PAIR_UI_FIELDS);
 const COPY_DEFAULTS = Object.fromEntries(COPY_SCHEMA.map(field => [field.key, field.value]));
 const COPY_STORAGE = 'emojims.web.copy.v1';
 function validateCopy(value){
@@ -2618,6 +2634,7 @@ Object.assign(JA_DEFAULTS, Object.fromEntries(MISJUDGMENT_FIELDS.map(field => [f
 Object.assign(JA_DEFAULTS, Object.fromEntries(TUTORIAL_COPY_FIELDS.map(field => [field.key,field.ja])));
 const JA_SCHEMA = [...COPY_SCHEMA];
 JA_DEFAULTS.flagPairCleared=FLAG_PAIR_CLEARED_FIELD.ja;
+Object.assign(JA_DEFAULTS,Object.fromEntries(PAIR_UI_FIELDS.map(field=>[field.key,field.ja])));
 const JA_ALL_DEFAULTS = {...JA_DEFAULTS, ...Object.fromEntries(JA_EXTRA_FIELDS.map(field => [field.key, field.value]))};
 
 const GAME_LOCALE_STORAGE = COPY_STORAGE + '.game-locale.v1';
@@ -3060,7 +3077,7 @@ function applyCopy(){
   if (lastExplosion?.reasonKey) lastExplosion.reason = text(lastExplosion.reasonKey);
   renderSoundControl();
   document.title = text('title');
-  applyFormattedCopy('bTutorial','tutorialMenu');
+  applyFormattedCopy('bTutorial','tutorialMenu');applyFormattedCopy('mineCellsCaption','mineCellsCaption');
   for (const [id, key] of Object.entries({pageTitle: 'title', pageSubtitle: 'subtitle', rulesT: 'rulesTitle', bRules: 'rulesTitle', bLevels: 'levelSelectTitle', levelsT: 'levelSelectTitle', bRecord: 'recordMenu', bAbout: 'aboutMenu', lrT: 'learnTitle', bPrev: 'prev'})) applyFormattedCopy(id, key);
   $('bNext').setAttribute('aria-label', text('next'));
   $('bNext').title = text('next');
@@ -3285,7 +3302,7 @@ function visualFrameRuntime(config){
     mark('bSound',config.scene==='tutorial'?(soundEnabled?'tutorialSoundOn':'tutorialSoundOff'):(soundEnabled?'soundOn':'soundOff'));
     mark('face',config.scene==='tutorial'?'tutorialRestartLabel':'restartLabel');
     mark('commentName','commentNamePlaceholder');mark('commentBody','commentPlaceholder');
-    mark('ledL','remainingMinesLabel');mark('ledR',fuses.length?'fuseSecondsLabel':'elapsedSecondsLabel');
+    mark('mineCellsCaption','mineCellsCaption');mark('ledL','remainingMinesLabel');mark('ledR',fuses.length?'fuseSecondsLabel':'elapsedSecondsLabel');
     mark('bNext','next');mark('bPrev','previousLevelLabel');mark('dlgX','close');mark('recordClose','recordCloseLabel');mark('rulesClose','rulesCloseLabel');mark('levelsClose','levelsCloseLabel');
     if(['passed','allPassed','failed','failedHelp','failedHelpEmpty','failedMisjudgment','about'].includes(config.scene))mark('dlgT',config.scene.startsWith('failed')?'explosionTitle':config.scene==='about'?'aboutTitle':'winTitle');
     const footer=$('dlgF').querySelectorAll('button');
@@ -3777,7 +3794,7 @@ function reset(){
   render();
 }
 const other = (gid, c) => G.groups[gid].cells.find(x => x !== c);
-const remaining = f => Math.max(0, f.end - Date.now());
+const remaining = f => Math.max(0, f.end - (roundExitOpenedAt || Date.now()));
 const resolvedCell = x => G.gAt[x].some(id => gstate[id] === 'exploded' || gstate[id] === 'defused');
 const label = (g, masked) => { const b = breakdown(g.w.k, g.e[0], g.e[1]); return `${b.pre}【${masked&&discovery.level===2?'×'.repeat(b.mid.length):b.mid}】${b.post}`; };
 function openSafe(s){
@@ -3785,7 +3802,7 @@ function openSafe(s){
   while (st.length) { const c = st.pop(); if (opened.has(c) || G.danger[c] || flags.has(c)) continue; opened.add(c); if (G.num[c] === 0) nb(c).forEach(x => st.push(x)); }
 }
 function act(fn){
-  if (phase !== 'playing' || recordOpenedAt || adminOpenedAt || commentOpenedAt) return;
+  if (phase !== 'playing' || roundExitOpenedAt || recordOpenedAt || adminOpenedAt || commentOpenedAt) return;
   unlockGameAudio();
   fn(); persistPlayLog();
 }
@@ -3829,7 +3846,7 @@ function defuse(f, gid){
   const p = other(gid, f.lit);
   gstate[gid] = 'defused'; f.pending.delete(gid);
   flags.add(p); locked.add(p); locked.add(f.lit);
-  evt = {key:'defused',values:{reading:label(G.groups[gid],true)}};
+  evt = {key:'flagPairCleared'};
   if (!f.pending.size) fuses = fuses.filter(x => x !== f);
 }
 function explode(f, why){
@@ -3906,7 +3923,7 @@ function settle(){
   render();
 }
 function tick(){
-  if (phase !== 'playing' || adminOpenedAt || commentOpenedAt || recordOpenedAt) return;
+  if (phase !== 'playing' || roundExitOpenedAt || adminOpenedAt || commentOpenedAt || recordOpenedAt) return;
   if (t0) { elapsed = Math.min(999, Math.floor((Date.now() - t0) / 1000)); if (Math.floor(Date.now()/1000) % 5 === 0) persistPlayLog(); }
   if (fuses.length) {
     const due = fuses.filter(f => remaining(f) <= 0);
@@ -4003,6 +4020,7 @@ function render(){
     const e = G.grid[i], st = G.gAt[i].map(id => gstate[id]);
     let cls = 'c', inner = '', aria = text('cellPositionLabel',{row:Math.floor(i / N)+1,column:i%N+1});
     if (phase === 'failed' && G.danger[i]) cls += ' revealed-mine';
+    if(G.gAt[i].some(id=>gstate[id]==='defused'||G.groups[id].cells.every(c=>flags.has(c))))cls+=' cleared-pair';
     if (opened.has(i)) {
       cls += ' o';
       inner = G.num[i] ? `<span class="n n${G.num[i]}">${G.num[i]}</span>` : '';
@@ -4045,11 +4063,11 @@ function renderLearn(){
   }).join('') : '';
 }
 /* Pair connections remain on the board until a new board is created. */
-let pairOverlayBoard=null,pairHoveredCell=null,pairTooltipKey='';
+let pairOverlayBoard=null,pairHoveredCell=null,pairTooltipKey='',pairPointer=null;
 const pairSeenGroups=new Set();
 function resetPairOverlayBoard(){
   if(pairOverlayBoard===G)return;
-  pairOverlayBoard=G;pairSeenGroups.clear();pairHoveredCell=null;pairTooltipKey='';
+  pairOverlayBoard=G;pairSeenGroups.clear();pairHoveredCell=null;pairTooltipKey='';pairPointer=null;
   $('ov').replaceChildren();
   const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;
 }
@@ -4079,40 +4097,68 @@ function renderPairConnections(){
   for(const id of ids)if(!ov.querySelector(`[data-pair-group="${id}"]`))ov.insertAdjacentHTML('beforeend',pairArrowHTML(G.groups[id],id));
   renderPairTooltip(ids);
 }
+function pairBounds(g){
+  const cells=g.cells.map(i=>$('board').querySelector(`[data-i="${i}"]`)?.getBoundingClientRect());
+  if(cells.some(r=>!r))return null;
+  return {left:Math.min(...cells.map(r=>r.left)),right:Math.max(...cells.map(r=>r.right)),top:Math.min(...cells.map(r=>r.top)),bottom:Math.max(...cells.map(r=>r.bottom))};
+}
 function canInspectPairs(){return ['playing','failed','passed'].includes(phase);}
-function hidePairTooltip(){pairHoveredCell=null;const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;}
+function hidePairTooltip(){pairPointer=null;pairHoveredCell=null;const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;}
 function renderPairTooltip(ids=pairConnectionIds()){
   let tip=$('pairReadingTooltip');if(!tip){tip=document.createElement('div');tip.id='pairReadingTooltip';tip.className='pair-reading-tooltip';tip.setAttribute('role','tooltip');tip.hidden=true;$('bwrap').appendChild(tip);}
-  if(!canInspectPairs()||pairHoveredCell===null||$('dlg').open||$('mineRecord').open||$('gamePage').hidden){tip.hidden=true;return;}
-  const groups=(G.gAt[pairHoveredCell]||[]).filter(id=>ids.includes(id));if(!groups.length){tip.hidden=true;return;}
+  if(!canInspectPairs()||!pairPointer||$('dlg').open||$('mineRecord').open||$('gamePage').hidden){tip.hidden=true;return;}
+  // The hover target covers both cells, including the space between a diagonal pair.
+  const groups=ids.filter(id=>{const r=pairBounds(G.groups[id]);return r&&pairPointer.x>=r.left&&pairPointer.x<=r.right&&pairPointer.y>=r.top&&pairPointer.y<=r.bottom;});
+  if(!groups.length){pairHoveredCell=null;tip.hidden=true;return;}
+  pairHoveredCell=G.groups[groups[0]].cells[0];
   const key=[gameLocale,publishedRevision,jaPlayer.revision,...groups.map(id=>G.groups[id].w.id),text('tutorialPairRevealFormat')].join('|');
   if(pairTooltipKey!==key){tip.innerHTML=groups.map(id=>{const g=G.groups[id];return `<div class="pair-reading-item"><div class="pair-reading-formula">${pairReadingHTML(g)}</div><div class="pair-reading-word">${esc(g.w.k)}（${esc(writtenWord(g.w))}）</div></div>`;}).join('');pairTooltipKey=key;}
-  tip.hidden=false;const cell=$('board').querySelector(`[data-i="${pairHoveredCell}"]`);if(!cell){hidePairTooltip();return;}
-  const r=cell.getBoundingClientRect(),viewport=document.documentElement.clientWidth;
+  tip.hidden=false;const r=pairBounds(G.groups[groups[0]]),viewport=document.documentElement.clientWidth;
   tip.style.fontSize='';tip.style.maxWidth=Math.max(100,viewport-24)+'px';
   if(viewport>600&&tip.scrollWidth>viewport-24){const size=parseFloat(getComputedStyle(tip).fontSize);tip.style.fontSize=Math.max(10,size*(viewport-48)/tip.scrollWidth)+'px';}
-  const box=tip.getBoundingClientRect();tip.style.left=Math.max(12,Math.min(viewport-box.width-12,r.left+r.width/2-box.width/2))+'px';
+  const box=tip.getBoundingClientRect();tip.style.left=Math.max(12,Math.min(viewport-box.width-12,(r.left+r.right)/2-box.width/2))+'px';
   tip.style.top=(r.top-box.height-10>=8?r.top-box.height-10:Math.min(innerHeight-box.height-8,r.bottom+10))+'px';
 }
 function renderOverlay(){renderPairConnections();}
-$('board').addEventListener('pointerover',event=>{
+$('bwrap').addEventListener('pointermove',event=>{
   if(event.pointerType==='touch')return;
-  const cell=event.target.closest('[data-i]');pairHoveredCell=cell?Number(cell.dataset.i):null;renderPairTooltip();
+  pairPointer={x:event.clientX,y:event.clientY};renderPairTooltip();
 });
-$('board').addEventListener('pointerleave',hidePairTooltip);
-$('board').addEventListener('focusin',event=>{const cell=event.target.closest('[data-i]');if(cell){pairHoveredCell=Number(cell.dataset.i);renderPairTooltip();}});
-$('board').addEventListener('focusout',hidePairTooltip);
-$('dlg').addEventListener('close',()=>renderPairTooltip());
-addEventListener('scroll',()=>{if(pairHoveredCell!==null)renderPairTooltip();},{passive:true});
-addEventListener('resize',()=>{if(pairHoveredCell!==null)renderPairTooltip();});
+$('bwrap').addEventListener('pointerleave',hidePairTooltip);
+$('bwrap').addEventListener('touchstart',hidePairTooltip,{passive:true});
+$('dlg').addEventListener('close',hidePairTooltip);
+addEventListener('scroll',()=>{if(pairPointer)renderPairTooltip();},{passive:true});
+addEventListener('resize',()=>{if(pairPointer)renderPairTooltip();});
 
 /* ── 对话框 ── */
+let roundExitOpenedAt=0,roundExitAction=null;
+function requestRoundExit(action){
+  if(phase!=='playing'){action();return;}
+  roundExitAction=action;showRoundExitConfirm();
+}
+function showRoundExitConfirm(){
+  if(!roundExitOpenedAt)roundExitOpenedAt=Date.now();
+  dialogKind='roundExit';hidePairTooltip();
+  dlg(text('roundExitTitle'),'<p>'+copyHTML('roundExitBody')+'</p>',[
+    {l:text('roundExitCancel'),pri:1},
+    {l:text('roundExitContinue'),a:()=>{const action=roundExitAction;roundExitAction=null;action?.();}}
+  ]);
+}
+function resumeRoundExit(){
+  if(!roundExitOpenedAt)return;
+  const paused=Date.now()-roundExitOpenedAt;
+  if(t0&&phase==='playing')t0+=paused;
+  fuses.forEach(f=>f.end+=paused);
+  if(typeof discovery!=='undefined'&&discovery.reveal&&!discovery.reveal.ready){discovery.reveal.started+=paused;discovery.reveal.readyAt+=paused;}
+  roundExitOpenedAt=0;
+}
 let dlgActs = [];
 let dialogKind = '';
 function refreshGameDialog(){
  const focus = document.activeElement;
  if (dialogKind === 'end') showEndDialog();
  else if (dialogKind === 'about') showAbout();
+ else if (dialogKind === 'roundExit') showRoundExitConfirm();
  focus?.focus();
 }
 function showAbout(){ dlg(text('aboutTitle'),aboutHTML(),[]); dialogKind = 'about'; }
@@ -4126,9 +4172,11 @@ function dlg(title, body, btns, variant = ''){
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
   ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn') || $('dlgX')).focus();
 }
-function closeDlg(){ dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
+function closeDlg(){ resumeRoundExit();dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
 $('dlgF').addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; const a = dlgActs[+b.dataset.k]; closeDlg(); if (a) a(); });
 $('dlgX').addEventListener('click', closeDlg);
+$('dlg').addEventListener('close', resumeRoundExit);
+$('dlg').addEventListener('cancel',ev=>{if(dialogKind==='roundExit'){ev.preventDefault();closeDlg();}});
 
 function resumeAfterRecord(){
   if (!recordOpenedAt) return;
@@ -4195,7 +4243,7 @@ $('levelOptions').addEventListener('click', ev => {
   if (!button || button.disabled) return;
   const selected = Number(button.dataset.level);
   if (!Number.isInteger(selected) || selected < 0 || selected > maxLv || selected >= LEVELS.length) return;
-  lv = selected; reset(); $('bLevels').focus();
+  requestRoundExit(()=>{lv = selected; reset(); $('bLevels').focus();});
 });
 $('bAbout').addEventListener('click', showAbout);
 
@@ -4230,10 +4278,10 @@ document.addEventListener('pointerup', () => { if (pressing) { pressing = false;
 board.addEventListener('keydown', ev => {
   if(ev.target.closest('.c') && ['Enter',' ','Spacebar'].includes(ev.key))ev.preventDefault();
 });
-$('face').addEventListener('click', () => discoveryStart(discovery.level));
+$('face').addEventListener('click', () => requestRoundExit(()=>discoveryStart(discovery.level)));
 $('bFlag').addEventListener('click', () => discoveryToggleMode());
-$('bPrev').addEventListener('click', () => { if (lv > 0) { lv--; reset(); } });
-$('bNext').addEventListener('click', () => { if (lv < 4 && lv + 1 <= maxLv) { lv++; reset(); } });
+$('bPrev').addEventListener('click', () => { if (lv > 0) requestRoundExit(()=>{ lv--; reset(); }); });
+$('bNext').addEventListener('click', () => { if (lv < 4 && lv + 1 <= maxLv) requestRoundExit(()=>{ lv++; reset(); }); });
 document.addEventListener('keydown', ev => {
   if (adminOpenedAt || commentOpenedAt || recordOpenedAt || $('dlg').open) return;
   if (ev.key === 'Escape' && sidePanel) { const button = SIDE_PANELS[sidePanel][1]; closeMenus(); $(button).focus(); }
@@ -4243,7 +4291,7 @@ const TUTORIAL_VISIT_KEY = 'emojims.web.tutorial.v1';
 function tutorialURL(){
  const target=new URL('tutorial.html',location.href);target.searchParams.set('lang',gameLocale);return target.href;
 }
-$('bTutorial').addEventListener('click',()=>{location.assign(tutorialURL());});
+$('bTutorial').addEventListener('click',()=>requestRoundExit(()=>location.assign(tutorialURL())));
 function enterFirstVisitTutorial(){
  if(location.protocol!=='https:'||location.hostname!=='raiiku222-web.github.io'||!decodeURIComponent(location.pathname).endsWith('/Emoji Minesweeper.html'))return;
  // Direct links to administrative, comment and authentication screens stay on those screens.
@@ -4408,7 +4456,9 @@ toggleFlag=function(c,source='shortcut'){
 };
 // Safe flags are rejected above; they never reach the formal misjudgment counter.
 settle=function(){
-  if(lockFlaggedPairs().length){discovery.feedback='pairCleared';discovery.feedbackAt=activeTime();}
+  const newlyCleared=G.groups.some((g,id)=>discoveryGroupDone(id)&&!discovery.shownGroups.includes(id));
+  lockFlaggedPairs();
+  if(newlyCleared){discovery.feedback='pairCleared';discovery.feedbackAt=activeTime();}
   G.groups.forEach((g,id)=>{if(discoveryGroupDone(id)){record.add(g.w.id);if(!discovery.shownGroups.includes(id))discoveryRevealPair(id);}});
   store.set('encounteredMines.v1',[...record]);
   if(phase==='failed'){fuses=[];render();endLevel();return;}
@@ -4478,22 +4528,8 @@ function discoveryPosition(){
   if(clue!==null){const rs=[clue,...nb(clue)].map(rect);const x=Math.min(...rs.map(r=>r.x)),y=Math.min(...rs.map(r=>r.y));Object.assign(range.style,{left:x+'px',top:y+'px',width:Math.max(...rs.map(r=>r.x+r.width))-x+'px',height:Math.max(...rs.map(r=>r.y+r.height))-y+'px'});}
   $('discoveryPairs').innerHTML=G.groups.map((g,id)=>{const state=discoveryGroupState(g,id);if(!state)return '';return g.cells.map(c=>{const r=rect(c);return `<div class="tutorial-pair-frame ${state}" data-group="${id}" data-cells="${c}" style="left:${r.x+1}px;top:${r.y+1}px;width:${r.width-2}px;height:${r.height-2}px"></div>`;}).join('');}).join('');
   renderPairConnections();
-  const overlay=$('tutorialReveal'),r=discovery.reveal;overlay.hidden=!r||phase==='passed'||phase==='failed'||!!discovery.retry;
-  if(r){
-    const g=G.groups[r.gid],b=breakdown(g.w.k,...g.e),readings=g.e.map(e=>READ.get(e)||'');
-    const key=[r.serial,r.gid,gameLocale,publishedRevision,jaPlayer.revision,tc('tutorialPairRevealFormat')].join('|');
-    if(overlay.dataset.key!==key){
-      const reading=esc(b.pre)+`<mark>${esc(b.mid)}</mark>`+esc(b.post);
-      const bubble=th('tutorialPairRevealFormat',{first:readings[0],second:readings[1],reading:'PAIR_READING_TOKEN'}).replace('PAIR_READING_TOKEN',reading);
-      overlay.innerHTML=`<div class="pair-reveal-bubble">${bubble}</div>`;overlay.dataset.key=key;
-    }
-    const bubble=overlay.querySelector('.pair-reveal-bubble');
-    if(gameViewport().width>600){
-      const bounds=bubble.getBoundingClientRect(),center=wr.left+wrap.clientLeft+wrap.clientWidth/2;
-      const left=Math.max(bounds.width/2+12,Math.min(document.documentElement.clientWidth-bounds.width/2-12,center));
-      bubble.style.left=(left-wr.left-wrap.clientLeft)+'px';
-    }else bubble.style.left='';
-  }else overlay.dataset.key='';
+  $('tutorialReveal').hidden=true;
+  $('tutorialReveal').replaceChildren();
   const error=$('tutorialUnmatched'),rejected=discovery.rejected;error.hidden=discovery.level!==1||!rejected||rejected.until<=Date.now();
   if(!error.hidden){const p=rect(rejected.cell);error.innerHTML=th('tutorialReadingUnmatched',{reading:READ.get(G.grid[rejected.cell])||''});error.style.left=Math.max(4,Math.min(wrap.clientWidth-110,p.x+p.width/2-52))+'px';error.style.top=Math.max(4,p.y-30)+'px';}
 }
@@ -4560,7 +4596,7 @@ function discoveryFinish(){if(phase!=='passed'||discovery.level!==2)return;disco
 renderSoundControl=function(){discoveryCore.renderSoundControl();applyFormattedCopy('bSound',soundEnabled?'tutorialSoundOn':'tutorialSoundOff');};
 switchGameLocale=function(locale){discoveryCore.switchGameLocale(locale);observe('language',{locale});discoveryPaint();};
 tick=function(){
-  if(document.hidden||observation.hiddenSince!==null||discovery.retry||discovery.finished)return;
+  if(roundExitOpenedAt||document.hidden||observation.hiddenSince!==null||discovery.retry||discovery.finished)return;
   if(rejectedFlag&&rejectedFlag.until<=Date.now()){rejectedFlag=null;render();}
   discoveryAdvanceReveal();
   if(phase==='playing')discoveryCore.tick();
@@ -4583,7 +4619,7 @@ function discoveryClick(ev){
   if(ev.target.closest('[data-d-next]'))discoveryStart(1,true);
   if(ev.target.closest('[data-d-pairs-next]'))discoveryStart(2,true);
   if(ev.target.closest('[data-d-finish]'))discoveryFinish();
-  if(ev.target.closest('[data-d-skip]'))discoverySkip();
+  if(ev.target.closest('[data-d-skip]'))requestRoundExit(discoverySkip);
 }
 function discoveryEditorScene(step){
   discoveryStart(step>=17?2:step>=8?1:0);
