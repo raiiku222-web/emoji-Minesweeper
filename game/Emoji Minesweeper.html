@@ -381,7 +381,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
   <div class="win" id="win">
     <nav class="menubar" aria-label="关于作品"><button class="mb" id="bAbout" type="button">关于本作</button><button class="mb" id="bLevels" type="button" aria-expanded="false" aria-controls="levelsPanel">关卡选择</button></nav>
     <div class="head sunken">
-      <div class="mine-counter"><svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg><span id="mineCellsCaption" class="mine-counter-caption">地雷格数</span></div>
+      <div class="mine-counter"><svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg><span id="mineCellsCaption" class="mine-counter-caption">剩余地雷</span></div>
       <button class="face raised" id="face" aria-label="重新开始本关"><svg viewBox="0 0 20 20" id="faceSvg" aria-hidden="true"></svg></button>
       <div class="countdown-frame" id="countdownFrame"><svg class="led" id="ledR" viewBox="0 0 41 25" role="img"></svg><span class="countdown-cut" aria-hidden="true">−3 秒</span></div>
     </div>
@@ -2183,7 +2183,7 @@ const END_CONFIRM_FIELDS = [
 COPY_FIELDS.push({label:'结束游戏 · 确认',fields:END_CONFIRM_FIELDS});
 COPY_SCHEMA.push(...END_CONFIRM_FIELDS);
 const PAIR_UI_FIELDS = [
- {key:'mineCellsCaption',label:'地雷计数器旁的小字',value:'地雷格数',ja:'地雷マス数'},
+ {key:'mineCellsCaption',label:'地雷计数器旁的小字',value:'剩余地雷',ja:'残り の地雷'},
  {key:'roundExitTitle',label:'中断本局确认标题',value:'要结束本局吗？',ja:'このプレイを終了しますか？'},
  {key:'roundExitBody',label:'中断本局确认正文',value:'继续操作会结束当前对局，本关进度将被清除。',ja:'続けると現在のプレイが終了し、このステージの進行状況はリセットされます。'},
  {key:'roundExitContinue',label:'确认中断本局按钮',value:'结束本局并继续',ja:'終了して続ける'},
@@ -3277,7 +3277,7 @@ function visualFrameRuntime(config){
       if(config.scene==='record'){WORDS.slice(0,4).forEach(w=>record.add(w.id));completedLevels.add(0);completedLevels.add(1);showRecord();}
       if(config.scene==='recordEmpty'){record.clear();completedLevels.clear();showRecord();}
       if(config.scene==='about')showAbout();
-      if(config.scene==='endConfirm')showEndConfirm();
+      if(config.scene==='endConfirm')showEndConfirm(true);
       if(config.scene==='passed'||config.scene==='allPassed'){phase='passed';G.groups.forEach(g=>g.cells.forEach(c=>flags.add(c)));render();showEndDialog();}
       if(config.scene.startsWith('failed') && config.scene!=='failedMisjudgment'){consecutiveFailures=config.scene==='failed'?1:2;record.clear();if(config.scene==='failedHelp')record.add(LEVELS[0].add[0]);phase='failed';gstate[0]='exploded';G.groups[0].cells.forEach(c=>revealed.add(c));lastExplosion={emoji:G.groups[0].e.join(''),reasonKey:'openedHalf',reason:text('openedHalf')};render();showEndDialog();}
       if(['misjudgmentIntro','misjudgment','misjudgmentPenalty','failedMisjudgment'].includes(config.scene)){consecutiveFailures=0;if(config.scene==='misjudgmentPenalty')openCell(G.groups[0].cells[0]);const safe=config.scene==='misjudgmentPenalty'?nb(fuses[0].lit).find(i=>!G.danger[i]):G.grid.findIndex((_,i)=>!G.danger[i]);toggleFlag(safe);if(config.scene==='failedMisjudgment'){toggleFlag(safe);toggleFlag(safe);}}
@@ -3495,7 +3495,8 @@ function endGame(){
 $('commentSkip').addEventListener('click', skipComment);
 $('commentBack').addEventListener('click', continueGame);
 $('commentEnd').addEventListener('click', showEndConfirm);
-function showEndConfirm(){
+function showEndConfirm(force=false){
+  if(force!==true&&phase==='playing'&&!t0){endGame();return;}
   if(!endConfirmOpenedAt)endConfirmOpenedAt=Date.now();
   dialogKind='endConfirm';
   dlg(text('endConfirmTitle'),'<p>'+copyHTML('endConfirmBody')+'</p>',[
@@ -3842,7 +3843,7 @@ function defuse(f, gid){
   const p = other(gid, f.lit);
   gstate[gid] = 'defused'; f.pending.delete(gid);
   flags.add(p); locked.add(p); locked.add(f.lit);
-  evt = {key:'flagPairCleared'};
+  evt = {key:'flagPairCleared',groups:[gid]};
   if (!f.pending.size) fuses = fuses.filter(x => x !== f);
 }
 function explode(f, why){
@@ -3899,7 +3900,7 @@ function lockFlaggedPairs(){
       g.cells.forEach(c=>locked.add(c));completed.push(id);
     }
   });
-  if(completed.length)evt={key:'flagPairCleared'};
+  if(completed.length)evt={key:'flagPairCleared',groups:completed};
   return completed;
 }
 function settle(){
@@ -4019,7 +4020,7 @@ function renderStatus(){
   $('stMain').hidden = !h;
   $('stMain').innerHTML = h;
   $('stEvt').hidden = phase === 'failed';
-  $('stEvt').innerHTML = phase === 'failed' ? '' : evt?.key === 'misjudgmentHint' ? copyHTML('misjudgmentHint',evt.values) + (evt.penalty ? copyHTML('misjudgmentPenalty') : '') : markdownInline(eventText());
+  $('stEvt').innerHTML = phase === 'failed' ? '' : evt?.key === 'misjudgmentHint' ? copyHTML('misjudgmentHint',evt.values) + (evt.penalty ? copyHTML('misjudgmentPenalty') : '') : markdownInline(eventText()) + (evt?.key==='flagPairCleared'&&evt.groups?.length?' '+copyHTML('defused',{reading:evt.groups.map(id=>label(G.groups[id],false)).join('、')}):'');
 }
 function render(){
   const board = $('board'), hadFocus = board.contains(document.activeElement), ended = phase !== 'playing';
@@ -4073,11 +4074,11 @@ function renderLearn(){
   }).join('') : '';
 }
 /* Pair connections remain on the board until a new board is created. */
-let pairOverlayBoard=null,pairHoveredCell=null,pairTooltipKey='',pairPointer=null;
+let pairOverlayBoard=null,pairHoveredCell=null,pairTooltipKey='',pairPointer=null,pairPresentation=null,pairPresentationTimer=null;
 const pairSeenGroups=new Set();
 function resetPairOverlayBoard(){
   if(pairOverlayBoard===G)return;
-  pairOverlayBoard=G;pairSeenGroups.clear();pairHoveredCell=null;pairTooltipKey='';pairPointer=null;
+  clearPairPresentation();pairOverlayBoard=G;pairSeenGroups.clear();pairHoveredCell=null;pairTooltipKey='';pairPointer=null;
   $('ov').replaceChildren();
   const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;
 }
@@ -4113,12 +4114,32 @@ function pairBounds(g){
   return {left:Math.min(...cells.map(r=>r.left)),right:Math.max(...cells.map(r=>r.right)),top:Math.min(...cells.map(r=>r.top)),bottom:Math.max(...cells.map(r=>r.bottom))};
 }
 function canInspectPairs(){return ['playing','failed','passed'].includes(phase);}
-function hidePairTooltip(){pairPointer=null;pairHoveredCell=null;const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;}
+function clearPairPresentation(){
+  clearTimeout(pairPresentationTimer);pairPresentationTimer=null;pairPresentation=null;
+}
+function showPairPresentation(ids,duration=5000){
+  resetPairOverlayBoard();clearPairPresentation();
+  pairPointer=null;pairPresentation={board:G,ids:[...ids],until:Date.now()+duration};
+  pairPresentationTimer=setTimeout(()=>{clearPairPresentation();renderPairTooltip();},duration);
+  renderPairTooltip();
+}
+function hidePairTooltip(){
+  pairPointer=null;pairHoveredCell=null;
+  if(pairPresentation){renderPairTooltip();return;}
+  const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;
+}
+function inspectPairTap(event,cell){
+  if(event.pointerType!=='touch'&&Date.now()-lastTouch>=900&&gameViewport().width>600)return false;
+  const ids=pairConnectionIds().filter(id=>G.groups[id].cells.includes(cell));
+  if(!ids.length)return false;
+  showPairPresentation(ids);return true;
+}
 function renderPairTooltip(ids=pairConnectionIds()){
   let tip=$('pairReadingTooltip');if(!tip){tip=document.createElement('div');tip.id='pairReadingTooltip';tip.className='pair-reading-tooltip';tip.setAttribute('role','tooltip');tip.hidden=true;$('bwrap').appendChild(tip);}
-  if(!canInspectPairs()||!pairPointer||$('dlg').open||$('mineRecord').open||$('gamePage').hidden){tip.hidden=true;return;}
+  if(pairPresentation&&(pairPresentation.board!==G||Date.now()>=pairPresentation.until))clearPairPresentation();
+  if(!canInspectPairs()||(!pairPointer&&!pairPresentation)||$('dlg').open||$('mineRecord').open||$('gamePage').hidden){tip.hidden=true;return;}
   // The hover target covers both cells, including the space between a diagonal pair.
-  const groups=ids.filter(id=>{const r=pairBounds(G.groups[id]);return r&&pairPointer.x>=r.left&&pairPointer.x<=r.right&&pairPointer.y>=r.top&&pairPointer.y<=r.bottom;});
+  const groups=pairPresentation?pairPresentation.ids.filter(id=>ids.includes(id)):ids.filter(id=>{const r=pairBounds(G.groups[id]);return r&&pairPointer.x>=r.left&&pairPointer.x<=r.right&&pairPointer.y>=r.top&&pairPointer.y<=r.bottom;});
   if(!groups.length){pairHoveredCell=null;tip.hidden=true;return;}
   pairHoveredCell=G.groups[groups[0]].cells[0];
   const key=[gameLocale,publishedRevision,jaPlayer.revision,...groups.map(id=>G.groups[id].w.id),text('tutorialPairRevealFormat')].join('|');
@@ -4143,7 +4164,7 @@ addEventListener('resize',()=>{if(pairPointer)renderPairTooltip();});
 /* ── 对话框 ── */
 let roundExitOpenedAt=0,roundExitAction=null;
 function requestRoundExit(action){
-  if(phase!=='playing'){action();return;}
+  if(phase!=='playing'||!t0){action();return;}
   roundExitAction=action;showRoundExitConfirm();
 }
 function showRoundExitConfirm(){
@@ -4182,6 +4203,7 @@ function dlg(title, body, btns, variant = ''){
   const d = $('dlg');
   d.classList.toggle('failure-dialog', variant === 'failure-dialog');
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
+  hidePairTooltip();
   ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn') || $('dlgX')).focus();
 }
 function showMisjudgmentIntro(){
@@ -4281,6 +4303,7 @@ board.addEventListener('click', ev => {
   const b = ev.target.closest('.c'); if (!b) return;
   if (lpFired) { lpFired = false; return; }
   const i = +b.dataset.i; focusI = i;
+  if(inspectPairTap(ev,i))return;
   act(() => { if (flagMode) toggleFlag(i); else openCell(i); });
 });
 board.addEventListener('contextmenu', ev => {

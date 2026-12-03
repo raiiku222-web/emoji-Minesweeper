@@ -444,7 +444,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
   <div class="win" id="win">
     <nav class="menubar" aria-label="关于作品"><button class="mb" id="bAbout" type="button">关于本作</button></nav>
     <div class="head sunken">
-      <div class="mine-counter"><svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg><span id="mineCellsCaption" class="mine-counter-caption">地雷格数</span></div>
+      <div class="mine-counter"><svg class="led" id="ledL" viewBox="0 0 41 25" role="img"></svg><span id="mineCellsCaption" class="mine-counter-caption">剩余地雷</span></div>
       <button class="face raised" id="face" aria-label="重新开始本关"><svg viewBox="0 0 20 20" id="faceSvg" aria-hidden="true"></svg></button>
       <div class="countdown-frame" id="countdownFrame"><svg class="led" id="ledR" viewBox="0 0 41 25" role="img"></svg><span class="countdown-cut" aria-hidden="true">−3 秒</span></div>
     </div>
@@ -2264,7 +2264,7 @@ const END_CONFIRM_FIELDS = [
 COPY_FIELDS.push({label:'结束游戏 · 确认',fields:END_CONFIRM_FIELDS});
 COPY_SCHEMA.push(...END_CONFIRM_FIELDS);
 const PAIR_UI_FIELDS = [
- {key:'mineCellsCaption',label:'地雷计数器旁的小字',value:'地雷格数',ja:'地雷マス数'},
+ {key:'mineCellsCaption',label:'地雷计数器旁的小字',value:'剩余地雷',ja:'残り の地雷'},
  {key:'roundExitTitle',label:'中断本局确认标题',value:'要结束本局吗？',ja:'このプレイを終了しますか？'},
  {key:'roundExitBody',label:'中断本局确认正文',value:'继续操作会结束当前对局，本关进度将被清除。',ja:'続けると現在のプレイが終了し、このステージの進行状況はリセットされます。'},
  {key:'roundExitContinue',label:'确认中断本局按钮',value:'结束本局并继续',ja:'終了して続ける'},
@@ -4063,11 +4063,11 @@ function renderLearn(){
   }).join('') : '';
 }
 /* Pair connections remain on the board until a new board is created. */
-let pairOverlayBoard=null,pairHoveredCell=null,pairTooltipKey='',pairPointer=null;
+let pairOverlayBoard=null,pairHoveredCell=null,pairTooltipKey='',pairPointer=null,pairPresentation=null,pairPresentationTimer=null;
 const pairSeenGroups=new Set();
 function resetPairOverlayBoard(){
   if(pairOverlayBoard===G)return;
-  pairOverlayBoard=G;pairSeenGroups.clear();pairHoveredCell=null;pairTooltipKey='';pairPointer=null;
+  clearPairPresentation();pairOverlayBoard=G;pairSeenGroups.clear();pairHoveredCell=null;pairTooltipKey='';pairPointer=null;
   $('ov').replaceChildren();
   const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;
 }
@@ -4103,12 +4103,32 @@ function pairBounds(g){
   return {left:Math.min(...cells.map(r=>r.left)),right:Math.max(...cells.map(r=>r.right)),top:Math.min(...cells.map(r=>r.top)),bottom:Math.max(...cells.map(r=>r.bottom))};
 }
 function canInspectPairs(){return ['playing','failed','passed'].includes(phase);}
-function hidePairTooltip(){pairPointer=null;pairHoveredCell=null;const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;}
+function clearPairPresentation(){
+  clearTimeout(pairPresentationTimer);pairPresentationTimer=null;pairPresentation=null;
+}
+function showPairPresentation(ids,duration=5000){
+  resetPairOverlayBoard();clearPairPresentation();
+  pairPointer=null;pairPresentation={board:G,ids:[...ids],until:Date.now()+duration};
+  pairPresentationTimer=setTimeout(()=>{clearPairPresentation();renderPairTooltip();},duration);
+  renderPairTooltip();
+}
+function hidePairTooltip(){
+  pairPointer=null;pairHoveredCell=null;
+  if(pairPresentation){renderPairTooltip();return;}
+  const tip=$('pairReadingTooltip');if(tip)tip.hidden=true;
+}
+function inspectPairTap(event,cell){
+  if(event.pointerType!=='touch'&&Date.now()-lastTouch>=900&&gameViewport().width>600)return false;
+  const ids=pairConnectionIds().filter(id=>G.groups[id].cells.includes(cell));
+  if(!ids.length)return false;
+  showPairPresentation(ids);return true;
+}
 function renderPairTooltip(ids=pairConnectionIds()){
   let tip=$('pairReadingTooltip');if(!tip){tip=document.createElement('div');tip.id='pairReadingTooltip';tip.className='pair-reading-tooltip';tip.setAttribute('role','tooltip');tip.hidden=true;$('bwrap').appendChild(tip);}
-  if(!canInspectPairs()||!pairPointer||$('dlg').open||$('mineRecord').open||$('gamePage').hidden){tip.hidden=true;return;}
+  if(pairPresentation&&(pairPresentation.board!==G||Date.now()>=pairPresentation.until))clearPairPresentation();
+  if(!canInspectPairs()||(!pairPointer&&!pairPresentation)||$('dlg').open||$('mineRecord').open||$('gamePage').hidden){tip.hidden=true;return;}
   // The hover target covers both cells, including the space between a diagonal pair.
-  const groups=ids.filter(id=>{const r=pairBounds(G.groups[id]);return r&&pairPointer.x>=r.left&&pairPointer.x<=r.right&&pairPointer.y>=r.top&&pairPointer.y<=r.bottom;});
+  const groups=pairPresentation?pairPresentation.ids.filter(id=>ids.includes(id)):ids.filter(id=>{const r=pairBounds(G.groups[id]);return r&&pairPointer.x>=r.left&&pairPointer.x<=r.right&&pairPointer.y>=r.top&&pairPointer.y<=r.bottom;});
   if(!groups.length){pairHoveredCell=null;tip.hidden=true;return;}
   pairHoveredCell=G.groups[groups[0]].cells[0];
   const key=[gameLocale,publishedRevision,jaPlayer.revision,...groups.map(id=>G.groups[id].w.id),text('tutorialPairRevealFormat')].join('|');
@@ -4133,7 +4153,7 @@ addEventListener('resize',()=>{if(pairPointer)renderPairTooltip();});
 /* ── 对话框 ── */
 let roundExitOpenedAt=0,roundExitAction=null;
 function requestRoundExit(action){
-  if(phase!=='playing'){action();return;}
+  if(phase!=='playing'||!t0){action();return;}
   roundExitAction=action;showRoundExitConfirm();
 }
 function showRoundExitConfirm(){
@@ -4170,6 +4190,7 @@ function dlg(title, body, btns, variant = ''){
   const d = $('dlg');
   d.classList.toggle('failure-dialog', variant === 'failure-dialog');
   if (!d.open) { try { d.showModal(); } catch(e) { d.setAttribute('open', ''); } }
+  hidePairTooltip();
   ($('dlgF').querySelector('.pri') || $('dlgF').querySelector('.btn') || $('dlgX')).focus();
 }
 function closeDlg(){ resumeRoundExit();dialogKind = ''; const d = $('dlg'); try { d.close(); } catch(e) { d.removeAttribute('open'); } }
@@ -4254,6 +4275,7 @@ board.addEventListener('click', ev => {
   const b = ev.target.closest('.c'); if (!b) return;
   if (lpFired) { lpFired = false; return; }
   const i = +b.dataset.i; focusI = i;
+  if(inspectPairTap(ev,i))return;
   act(() => { if (flagMode) toggleFlag(i, 'mode'); else openCell(i); });
 });
 board.addEventListener('contextmenu', ev => {
@@ -4370,7 +4392,7 @@ function discoveryPrevious(){
   G=s.G;N=G.n;phase=s.phase;flagMode=s.flagMode;opened=new Set(s.opened);flags=new Set(s.flags);locked=new Set(s.locked);lit=new Set(s.lit);revealed=new Set(s.revealed);gstate=[...s.gstate];
   fuses=s.fuses.map(f=>{const {left,...rest}=f;return {...rest,gids:[...f.gids],pending:new Set(f.pending),end:Date.now()+left};});
   t0=s.elapsedMs===null?0:Date.now()-s.elapsedMs;elapsed=s.elapsed;evt=s.evt;lastExplosion=s.lastExplosion;fuseSeq=s.fuseSeq;lv=s.lv;maxLv=s.maxLv;currentRound=s.currentRound?{...s.currentRound}:null;
-  misjudgments=0;rejectedFlag=null;failureKind='';observe('previous_step',{from});layout();render();
+  misjudgments=0;rejectedFlag=null;failureKind='';clearPairPresentation();if(discovery.reveal)showPairPresentation([discovery.reveal.gid]);observe('previous_step',{from});layout();render();
 }
 function syncStep(){const next=discoveryStep();if(next!==discovery.step){discovery.step=next;progress();discoveryCheckpoint();observe('step');}}
 function discoveryStart(level=0,keepHistory=false){
@@ -4387,6 +4409,7 @@ function message(key){discovery.feedback=key;discovery.feedbackAt=activeTime();d
 function discoveryRevealPair(gid){
   discovery.reveal={gid,serial:++discovery.revealSerial,started:Date.now(),readyAt:Date.now()+1500,ready:false};
   if(!discovery.shownGroups.includes(gid))discovery.shownGroups.push(gid);
+  showPairPresentation([gid]);
   observe('pair_reveal',{group:G.groups[gid].w.id});progress();
 }
 function discoveryAdvanceReveal(){
@@ -4395,7 +4418,7 @@ function discoveryAdvanceReveal(){
   if(discovery.level===1){if(r.gid===1)discovery.newPairSeen=true;else discovery.secondReady=true;}
   progress();syncStep();
 }
-function discoveryDismissReveal(){discovery.reveal=null;discovery.rejected=null;rejectedFlag=null;}
+function discoveryDismissReveal(){clearPairPresentation();hidePairTooltip();discovery.reveal=null;discovery.rejected=null;rejectedFlag=null;}
 function discoveryRejectFlag(c,key){
   startRoundClock();observe('wrong_flag',{cell:c,decoy:c===0||c===20});
   rejectedFlag={cell:c,until:Date.now()+700};discovery.rejected={cell:c,until:Date.now()+1800};
@@ -4456,9 +4479,7 @@ toggleFlag=function(c,source='shortcut'){
 };
 // Safe flags are rejected above; they never reach the formal misjudgment counter.
 settle=function(){
-  const newlyCleared=G.groups.some((g,id)=>discoveryGroupDone(id)&&!discovery.shownGroups.includes(id));
   lockFlaggedPairs();
-  if(newlyCleared){discovery.feedback='pairCleared';discovery.feedbackAt=activeTime();}
   G.groups.forEach((g,id)=>{if(discoveryGroupDone(id)){record.add(g.w.id);if(!discovery.shownGroups.includes(id))discoveryRevealPair(id);}});
   store.set('encounteredMines.v1',[...record]);
   if(phase==='failed'){fuses=[];render();endLevel();return;}
@@ -4489,7 +4510,7 @@ explode=function(f,why){discovery.failure={cell:f.lit??[...f.pending].flatMap(id
 function feedbackText(){
   const keys={zeroFirst:'tutorialFeedbackZeroFirst',modeFirst:'tutorialFeedbackModeFirst',modeTarget:'tutorialFeedbackModeTarget',shortcutOpen:'tutorialFlagShortcutFeedback',firstTarget:'tutorialFirstFlagTarget',secondTarget:'tutorialSecondFlagTarget',
     soloFirst:'tutorialSoloTarget',soloFlag:'tutorialSoloFlagFeedback',newPairFlag:'tutorialNewPairFlagFeedback',familiarPair:'tutorialFamiliarPairFeedback',wrongReading:'tutorialWrongReading',wrongFuse:'tutorialWrongFuse',wrongPair:'tutorialPairsWrong',
-    pairCleared:'flagPairCleared',igniteFlag:'tutorialIgniteFlagFeedback',igniteTarget:'tutorialIgniteTarget',turnOff:'tutorialIgniteModeOnBody',openedMine:'tutorialFeedbackOpenedMine',retryFirst:'tutorialFeedbackRetryFirst'};
+    igniteFlag:'tutorialIgniteFlagFeedback',igniteTarget:'tutorialIgniteTarget',turnOff:'tutorialIgniteModeOnBody',openedMine:'tutorialFeedbackOpenedMine',retryFirst:'tutorialFeedbackRetryFirst'};
   return keys[discovery.feedback]?th(keys[discovery.feedback]):'';
 }
 function discoveryCards(){return `<div class="discovery-combinations wgrid">${G.groups.map(g=>`<div class="wc">${groupDetails(g.w,g.e)}</div>`).join('')}</div>`;}
