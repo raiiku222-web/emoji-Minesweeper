@@ -308,6 +308,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
 .discovery-feedback .number-note{color:#354568}
 .discovery-feedback:not(:empty){padding-top:8px;margin-top:8px;border-top:1px solid #e8d6bb;color:#87400c}
 .discovery-preview .c:not(.o) .e{font-size:calc(var(--cs)*.46);transform:translateY(-.14em)}
+.discovery-preview #board.without-readings .c .e{transform:none}
 .discovery-preview .cell-reading{position:absolute;left:0;bottom:3px;width:100%;font:700 clamp(9px,calc(var(--cs)*.2),12px)/1.2 sans-serif;white-space:nowrap;color:#222;pointer-events:none}
 .discovery-preview .c.number-range{background:#edf3f8}
 .discovery-preview .c.number-center{background:#fff;outline:2px solid #356d99;outline-offset:-2px}
@@ -3019,7 +3020,12 @@ function copyHTML(key, values = {}){
   const value = key === 'rules' || key === 'controls' ? sections[key] : text(key, safeValues);
   return BLOCK_COPY.has(key) ? markdownBlocks(key === 'rules' ? rulesMarkdown(value) : value) : markdownInline(value);
 }
-function applyFormattedCopy(id, key, values = {}){ $(id).innerHTML = copyHTML(key, values); $(id).classList.add('md-content'); }
+function applyFormattedCopy(id, key, values = {}){
+  const node = $(id), html = copyHTML(key, values);
+  // Preserve the pressed target between pointerdown and click in Safari.
+  if (node.innerHTML !== html) node.innerHTML = html;
+  node.classList.add('md-content');
+}
 const paragraphs = markdownBlocks;
 function helpHTML(){ return copyHTML('rules') + '<div class="muted rules-controls md-content">' + copyHTML('controls') + '</div>'; }
 function aboutHTML(){ return copyHTML('about'); }
@@ -4497,6 +4503,7 @@ function discoveryPaint(){
     }
   }
   const clue=discoveryClueCell();
+  $('board').classList.toggle('without-readings',discovery.level===2);
   document.querySelectorAll('#board .c').forEach(b=>{
     const i=+b.dataset.i,chosen=focus.kind==='cell'&&focus.cell===i;
     b.classList.toggle('guide-focus',chosen&&phase==='playing');
@@ -4507,7 +4514,7 @@ function discoveryPaint(){
     b.classList.toggle('number-range',clue!==null&&discoveryArea(clue).includes(i));
     b.classList.toggle('number-center',clue!==null&&i===clue);
     b.classList.toggle('ghost-flag',chosen&&(['modeFlag','shortcutFlag'].includes(discovery.step))&&!flags.has(i));
-    if(!opened.has(i)&&!b.querySelector('.cell-reading')){const reading=document.createElement('span');reading.className='cell-reading';reading.textContent=READ.get(G.grid[i])||'';b.appendChild(reading);b.setAttribute('aria-label',b.getAttribute('aria-label')+'、'+reading.textContent);}
+    if(discovery.level!==2&&!opened.has(i)&&!b.querySelector('.cell-reading')){const reading=document.createElement('span');reading.className='cell-reading';reading.textContent=READ.get(G.grid[i])||'';b.appendChild(reading);b.setAttribute('aria-label',b.getAttribute('aria-label')+'、'+reading.textContent);}
   });
   const counter=$('discoveryCountdown');if(counter&&fuses.length)counter.textContent=tc('tutorialPageCountdown',{seconds:(remaining(fuses[0])/1000).toFixed(1)});
   discoveryPosition();
