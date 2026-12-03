@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="connect-src https://zufuwfvapexiidqurliz.supabase.co; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Emoji × マインスイーパー</title>
+<title>Emoji Minesweeper</title>
 <style>
 /* VOICE: 老式 Windows 扫雷的那扇灰窗口——熟悉、无害、一本正经
    IDEA: 经典扫雷本身：凸起的灰格、红色数码管、黄色笑脸；只是格子里换成了 Emoji
@@ -325,7 +325,7 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
 .discovery-preview .dbody p{font-size:15px;line-height:1.7}
 @keyframes guide-breathe{0%,100%{box-shadow:0 0 0 1px #df670065,inset 0 0 0 1px #fff7}50%{box-shadow:0 0 0 6px #df670035,inset 0 0 0 3px #fff9}}
 @media(prefers-reduced-motion:reduce){.discovery-preview .c.guide-focus,.discovery-preview #bFlag.control-cue{animation:none}}
-@media(max-width:600px){.discovery-preview .page{padding-top:12px;gap:10px}.discovery-preview .ttl{font-size:clamp(18px,5vw,24px);white-space:nowrap}.discovery-preview .sub,.preview-title-detail{display:none}.discovery-coach{padding:10px 12px}.discovery-coach p{margin:4px 0}.guide-actions{margin-top:7px}}
+@media(max-width:600px){.discovery-preview .page{padding-top:12px;gap:10px}.discovery-preview .ttl{font-size:clamp(18px,5vw,24px);white-space:nowrap}.discovery-preview .sub{display:block;font-size:13px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}.preview-title-detail{display:none}.discovery-coach{padding:10px 12px}.discovery-coach p{margin:4px 0}.guide-actions{margin-top:7px}}
 @media(max-width:380px){.discovery-preview .page{padding:14px 10px 24px}.discovery-coach{padding:11px 12px}.discovery-coach h2{font-size:16px}.discovery-preview .ttl{font-size:22px}.discovery-preview .win{padding:10px}}
 
 .discovery-combinations.wgrid{margin:12px 0 4px;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
@@ -353,8 +353,8 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
  <button class="btn" type="button" data-game-locale="ja" lang="ja" aria-pressed="false">日本語</button>
 </nav>
 <main class="page" id="gamePage">
-  <h1 class="ttl" id="pageTitle">Emoji × マインスイーパー</h1>
-  <p class="sub" id="pageSubtitle">相邻 Emoji 的读音连起来，可能读出被限制的词。</p>
+  <h1 class="ttl" id="pageTitle">扫雷</h1>
+  <p class="sub" id="pageSubtitle">新手教程</p>
   <div class="play-layout">
   <aside class="game-sidebar" aria-label="游戏导航">
     <nav class="side-buttons" aria-label="游戏功能">
@@ -565,6 +565,11 @@ html:lang(ja) .discovery-preview .btn{white-space:normal;word-break:normal;overf
 {
 const memoryStore=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};};
 const discoveryMemory=memoryStore(),discoverySession=memoryStore();
+// Persist only public, published copy; tutorial progress and editor drafts stay isolated.
+const discoveryPublishedCache={
+ getItem(key){try{return globalThis.localStorage.getItem('emojims.tutorial.public-copy.v1.'+key)||discoveryMemory.getItem(key);}catch{return discoveryMemory.getItem(key);}},
+ setItem(key,value){discoveryMemory.setItem(key,value);try{globalThis.localStorage.setItem('emojims.tutorial.public-copy.v1.'+key,value);}catch{}}
+};
 // No authentication, publications, comments or telemetry leave this test file.
 const fetch=async(url,options={})=>{
  const allowed=new URL(String(url));
@@ -810,7 +815,7 @@ const COPY_FIELDS = [
       {
         "key": "title",
         "label": "游戏标题",
-        "value": "Emoji × マインスイーパー"
+        "value": "扫雷"
       },
       {
         "key": "subtitle",
@@ -1727,8 +1732,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPageSubtitle",
     "label": "页面副标题",
-    "value": "独立测试版 · 两关小练习",
-    "ja": "独立テスト版 · 2 つのミニステージ",
+    "value": "新手教程",
+    "ja": "チュートリアル",
     "section": "页面、菜单与状态文字",
     "block": false,
     "hint": ""
@@ -1736,8 +1741,8 @@ const TUTORIAL_COPY_FIELDS = [
   {
     "key": "tutorialPageDocumentTitle",
     "label": "浏览器标题",
-    "value": "新手教程测试版 · 边玩边学",
-    "ja": "チュートリアル・遊んで覚えよう",
+    "value": "Emoji Minesweeper",
+    "ja": "Emoji Minesweeper",
     "section": "页面、菜单与状态文字",
     "block": false,
     "hint": ""
@@ -2356,13 +2361,13 @@ function acceptPublished(value){
     if (adminOpenedAt) editorBaseCopy = {...copy};
     persistCopyDraft();
   }
-  try { discoveryMemory.setItem(LIVE_STORAGE, JSON.stringify({project: CMS_CONNECTION.supabaseUrl, ...published})); } catch(e) {}
+  try { discoveryPublishedCache.setItem(LIVE_STORAGE, JSON.stringify({project: CMS_CONNECTION.supabaseUrl, ...published})); } catch(e) {}
   if (changed) applyCopy();
   updatePublishControls();
   return true;
 }
 try {
-  const cached = JSON.parse(discoveryMemory.getItem(LIVE_STORAGE));
+  const cached = JSON.parse(discoveryPublishedCache.getItem(LIVE_STORAGE));
   if (cached?.project === CMS_CONNECTION.supabaseUrl) {
     const published = parsePublished(cached);
     publishedRevision = published.revision; publishedAt = published.updated_at;
@@ -2382,7 +2387,7 @@ if (!savedDraft) {
 }
 /* 中日文案独立保存；玩家只读取已发布版本，草稿仅供管理员编辑。 */
 const JA_DEFAULTS = {
-  "title": "絵文字マインスイーパー",
+  "title": "マインスイーパー",
   "subtitle": "すべての地雷ペアに旗を立てるか、導火線を解除するとクリア。\n数字は、周囲 8 マスにある地雷マスの数（数字のマス自身は含みません）です。",
   "rulesTitle": "ゲームルール",
   "rules": "読み方に隠れた地雷を見つけ出し、すべての地雷に旗を立てるか解除すればクリアです。\n\n## 1. 地雷はどこにある？\n絵文字にはそれぞれ決まった日本語の読み方があります。左右・上下・斜めに接している2マスが「隣り合うマス」です。隣り合う2マスの絵文字を続けて読んだとき、NGワードが現れたら、その2マスはどちらも「地雷」となり、2つで1組の「地雷ペア」になります。\n\n例：👕「ふく」＋🛷「そり」→ ふ【くそ】り。「くそ」が隠れているため、👕🛷 は地雷ペアになります。同じ絵文字でも、配置によっては安全です。\n\n## 2. どの方向に読む？\n横は左から右、縦は上から下、斜めの 2 方向も上から下へ読みます。逆向きには読みません。\n\n## 3. 数字は何を表す？\n安全なマスを開くと、絵文字が消えて数字が表示されます。数字は、**周りの 8 マスにある地雷の数**です。地雷ペアの数ではありません。\n\n0 のマスを開くと、つながった安全なマスが自動で開きます。\n\n## 4. 地雷を開いてしまったら？\n地雷を開くと火がつき、**10秒の爆発カウントダウン**が始まります。\nカウントダウンが終わる前に、同じ地雷ペアのもう片方を見つけて旗を立てれば、その地雷ペアは解除できます。\n\n## 5. 爆発するのは？カウントダウンが短くなるのは？\n地雷に火がついている間に次のどちらかが起きると、**その場で爆発し、ステージ失敗**となります。\n\n- カウントダウンが終わっても、地雷ペアを解除できていない。\n- 火がついた地雷のもう片方を、旗を立てずに開いてしまった。\n\n次の操作をすると、**爆発カウントダウンが短くなります**。\n\n- **旗の立て間違い：**火がついた地雷の周りに旗を立てたものの、もう片方ではなかった場合、カウントダウンが**3秒**短くなります。複数の火がついた地雷に隣接する場合は、その中で残り時間が最も短いものだけが3秒短くなります。\n- **別の地雷にも火をつけてしまう：**地雷に火がついている間に、別の地雷にも火をつけてしまうと、すでに火がついている地雷のカウントダウンが最大**3秒**短くなります。残り時間が**2秒以上**なら、短縮後も**2秒未満にはなりません**。残りが**2秒未満**の場合は、それ以上短くなりません。\n\n**安全なマスへの誤判定：**まだ開いていない安全なマスに旗を立てると、旗はすぐに戻され、「誤判定」が1回記録されます。1ステージで **3回誤判定すると、そのステージは失敗**です。安全な内容までNGとする、フィルターの誤判定になぞらえたルールです。\n\n## 6. どうすればクリア？\n地雷ペアは、次のいずれかの方法で解除できます。\n\n1. ペアの両方のマスに旗を立てる。\n2. 片方の地雷に火がついたら、時間切れになる前にもう片方に旗を立てて解除する。\n\n**同じ地雷ペアの片方に旗を立てたあとで、もう片方を開くと、その場で爆発してステージ失敗になります。**\n\n**すべての地雷に旗を立てるか解除すればクリア。安全なマスをすべて開く必要はありません。**\n\n## 7. ステージが進むと？\nステージは全部で5つ。ステージごとにNGワードが2つずつ追加され、それまでに出てきた言葉も引き続き登場します。ステージが進むにつれて、盤面のマス数も増えていきます。",
@@ -2489,7 +2494,7 @@ try {
  const requested = new URLSearchParams(location.search).get('lang');
  const stored = discoveryMemory.getItem(GAME_LOCALE_STORAGE);
  gameLocale = ['zh','ja'].includes(requested) ? requested : stored === 'ja' ? 'ja' : 'zh';
- const cached = JSON.parse(discoveryMemory.getItem(JA_LIVE_STORAGE));
+ const cached = JSON.parse(discoveryPublishedCache.getItem(JA_LIVE_STORAGE));
  if (cached?.project === CMS_CONNECTION.supabaseUrl) jaPlayer = parseJaPublished(cached);
 } catch(e) {}
 function playerCopy(){ return gameLocale === 'ja' ? jaPlayer.copy : {...ZH_UI_DEFAULTS,...copy}; }
@@ -2522,7 +2527,7 @@ function acceptPlayerJa(value){
  if (jaPlayer.revision !== null && data.revision < jaPlayer.revision) return false;
  const changed = jaPlayer.revision !== data.revision;
  jaPlayer = data;
- try { discoveryMemory.setItem(JA_LIVE_STORAGE,JSON.stringify({project:CMS_CONNECTION.supabaseUrl,...data})); } catch(e) {}
+ try { discoveryPublishedCache.setItem(JA_LIVE_STORAGE,JSON.stringify({project:CMS_CONNECTION.supabaseUrl,...data})); } catch(e) {}
  if (changed && gameLocale === 'ja') applyCopy();
  return true;
 }
