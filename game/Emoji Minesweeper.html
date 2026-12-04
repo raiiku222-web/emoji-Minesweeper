@@ -291,8 +291,8 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
  .operations>.tb{flex:none}.operations>.rules-body{min-height:0;overflow:auto;overscroll-behavior:contain}
 }
 
-/* Align the desktop heading to the board, independently of unequal side columns. */
-@media(min-width:1000px){#pageTitle,#pageSubtitle,.game-language{transform:translateX(var(--heading-offset,0px))}.game-language{width:max-content;max-width:100%;margin-inline:auto}}
+/* Centre the desktop heading and language controls on the full three-column layout. */
+@media(min-width:1000px){.game-language{width:max-content;max-width:100%;margin-inline:auto}}
 
 
 /* Show this board's mine pairs from the start, alongside the controls. */
@@ -3745,14 +3745,7 @@ function layout(){
     $('gamePage').style.setProperty('--game-width', Math.max(minFrame,cs * N + 30) + 'px');
     w.style.setProperty('--cs', cs + 'px');w.style.setProperty('--n', N);w.style.setProperty('--bv', (cs >= 30 ? 3 : 2) + 'px');
   }
-  function alignHeading(){
-    const frame=w.getBoundingClientRect(),page=$('gamePage').getBoundingClientRect();
-    const offset=(frame.left+frame.width/2-page.left-page.width/2)+'px';
-    $('gamePage').style.setProperty('--heading-offset',offset);
-    $('gameLanguage').style.setProperty('--heading-offset',offset);
-  }
   size(widthSize);
-  alignHeading();
   $('gamePage').style.setProperty('--game-height', w.getBoundingClientRect().height + 'px');
   // Measure real controls and status text after rendering, including wrapped Japanese text.
   // Mobile boards fill their frame; fitting the full page vertically must not shrink the cells.
@@ -3773,7 +3766,6 @@ function layout(){
     if(next===cs)break;
     cs=next;size(cs);
   }
-  alignHeading();
   $('gamePage').style.setProperty('--game-height', w.getBoundingClientRect().height + 'px');
 }
 
