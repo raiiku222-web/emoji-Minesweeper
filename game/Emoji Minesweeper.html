@@ -316,6 +316,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 .pair-connection-end{fill:#b44265;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
 .pair-reading-tooltip{position:fixed;z-index:90;width:max-content;padding:8px 11px;border:2px solid #b44265;border-radius:8px;background:#fffdf5;color:#171310;box-shadow:0 4px 16px #0003;font:700 16px/1.5 Tahoma,Verdana,"Hiragino Sans","Microsoft YaHei",sans-serif;text-align:center;pointer-events:none;overflow-wrap:anywhere}
 .pair-reading-tooltip mark{background:transparent;color:#c82424;font-weight:900;padding:0}
+.resolved-reading{display:block;white-space:nowrap;overflow-wrap:normal;word-break:normal}
 .pair-reading-word{font-size:.85em;color:#a71919;margin-top:3px}
 .pair-reading-item+.pair-reading-item{margin-top:6px;padding-top:6px;border-top:1px solid #e3c2cc}
 @media(min-width:601px){.pair-reveal-bubble{white-space:nowrap;overflow-wrap:normal;max-width:none}.pair-reading-formula{white-space:nowrap;overflow-wrap:normal}}
@@ -2183,7 +2184,7 @@ const END_CONFIRM_FIELDS = [
 COPY_FIELDS.push({label:'结束游戏 · 确认',fields:END_CONFIRM_FIELDS});
 COPY_SCHEMA.push(...END_CONFIRM_FIELDS);
 const PAIR_UI_FIELDS = [
- {key:'mineCellsCaption',label:'地雷计数器旁的小字',value:'剩余地雷',ja:'残り の地雷'},
+ {key:'mineCellsCaption',label:'地雷计数器旁的小字',value:'剩余地雷',ja:'残りの地雷'},
  {key:'roundExitTitle',label:'中断本局确认标题',value:'要结束本局吗？',ja:'このプレイを終了しますか？'},
  {key:'roundExitBody',label:'中断本局确认正文',value:'继续操作会结束当前对局，本关进度将被清除。',ja:'続けると現在のプレイが終了し、このステージの進行状況はリセットされます。'},
  {key:'roundExitContinue',label:'确认中断本局按钮',value:'结束本局并继续',ja:'終了して続ける'},
@@ -4020,7 +4021,7 @@ function renderStatus(){
   $('stMain').hidden = !h;
   $('stMain').innerHTML = h;
   $('stEvt').hidden = phase === 'failed';
-  $('stEvt').innerHTML = phase === 'failed' ? '' : evt?.key === 'misjudgmentHint' ? copyHTML('misjudgmentHint',evt.values) + (evt.penalty ? copyHTML('misjudgmentPenalty') : '') : markdownInline(eventText()) + (evt?.key==='flagPairCleared'&&evt.groups?.length?' '+copyHTML('defused',{reading:evt.groups.map(id=>label(G.groups[id],false)).join('、')}):'');
+  $('stEvt').innerHTML = phase === 'failed' ? '' : evt?.key === 'misjudgmentHint' ? copyHTML('misjudgmentHint',evt.values) + (evt.penalty ? copyHTML('misjudgmentPenalty') : '') : markdownInline(eventText()) + (evt?.key==='flagPairCleared'&&evt.groups?.length?evt.groups.map(id=>'<div class="resolved-reading">'+copyHTML('defused',{reading:label(G.groups[id],false)})+'</div>').join(''):'');
 }
 function render(){
   const board = $('board'), hadFocus = board.contains(document.activeElement), ended = phase !== 'playing';
