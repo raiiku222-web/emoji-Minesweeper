@@ -286,7 +286,10 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 .end-link{display:inline-block;min-height:32px;padding:4px 2px;border:0;background:none;box-shadow:none;color:light-dark(#666,#aaa);font:400 12px/1.4 Tahoma,Verdana,"Hiragino Sans","Microsoft YaHei",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .end-link:hover{color:var(--ink)}.end-link:focus-visible{outline:2px solid #305f9d;outline-offset:2px}
 @media(min-width:1000px){
- .play-layout{grid-template-columns:clamp(160px,16vw,220px) max-content clamp(300px,26vw,400px)}
+ /* Equal side tracks keep the board on the viewport centre despite unequal panels. */
+ .play-layout{width:100%;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)}
+ .play-layout>.game-sidebar{width:min(100%,clamp(160px,16vw,220px));justify-self:end}
+ .play-layout>.operations{width:min(100%,clamp(300px,26vw,400px));justify-self:start}
  .operations{display:flex;flex-direction:column;height:var(--game-height,auto);max-height:var(--game-height,none);min-height:0}
  .operations>.tb{flex:none}.operations>.rules-body{min-height:0;overflow:auto;overscroll-behavior:contain}
 }
@@ -3732,10 +3735,9 @@ function gameViewport(){
 }
 function layout(){
   const viewport = gameViewport();
-  const left = Math.min(220, Math.max(160, viewport.width * .16));
   const right = Math.min(400, Math.max(300, viewport.width * .26));
   const desktop = viewport.width >= 1000;
-  const avail = viewport.width <= 600 ? viewport.width - 46 : desktop ? Math.min(viewport.width - 24 - left - right - 32, 750) - 30 : Math.min(viewport.width - (24 + 128 + 14), 620) - 30;
+  const avail = viewport.width <= 600 ? viewport.width - 46 : desktop ? Math.min(viewport.width - 24 - 2 * right - 32, 750) - 30 : Math.min(viewport.width - (24 + 128 + 14), 620) - 30;
   const preferred = viewport.width <= 600 ? avail / N : desktop ? Math.min(64, Math.max(46, viewport.width * .04)) * (1 - (N - 5) * .015) : 60;
   const widthSize = Math.max(12, Math.min(Math.floor(preferred), Math.floor(avail / N)));
   const w = $('win');
