@@ -76,6 +76,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Tahoma,Verdan
 .live .c.u:active{border-width:1px 0 0 1px;border-color:var(--sh)}
 .c.o,.c.lit,.c.dfd,.c.xp,.c.mine{border-width:1px 0 0 1px;border-color:var(--sh);cursor:default}
 .c:focus-visible{outline:1px dotted #000;outline-offset:calc(var(--bv) * -1 - 2px);z-index:2}
+/* Keep emoji in colour instead of falling back to monochrome text symbols. */
+.e,.em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-variant-emoji:emoji}
 .e{font-size:calc(var(--cs) * .56);line-height:1}
 .c.dfd .e{opacity:.5}
 .c.mine .e,.c.xp .e,.c.revealed-mine .e{opacity:.28}
@@ -300,7 +302,7 @@ html:lang(ja) .level-option{display:flex;flex-wrap:wrap;column-gap:6px;row-gap:2
 .current-pairs-heading>span{font-size:11px;line-height:1.5;color:#444}
 .current-pairs-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
 .current-pair{display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:5px 2px;background:#f4f4ee;border:1px solid #999;border-radius:4px}
-.current-pair-emoji{font:clamp(20px,1.8vw,26px)/1.2 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:nowrap}
+.current-pair-emoji{font:clamp(20px,1.8vw,26px)/1.2 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-variant-emoji:emoji;white-space:nowrap}
 @media(min-width:601px) and (max-width:999px){.current-pairs-list{grid-template-columns:1fr}}
 @media(max-width:600px){.current-pairs{margin-top:10px;padding:8px}.current-pairs-heading{margin-bottom:6px}.current-pairs-list{grid-template-columns:repeat(var(--pair-columns,2),minmax(0,1fr))}.current-pair{min-height:42px}.current-pair-emoji{font-size:26px}}
 
